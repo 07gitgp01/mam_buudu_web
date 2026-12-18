@@ -134,8 +134,10 @@ export class UnionsComponent implements OnInit {
 
   // Création rapide dans le panneau enfants
   showCreateChild = false;
-  createChildForm = { prenoms: '', nomNaissance: '', nomUsage: '', sexe: 'M', dateNaissance: '' };
+  createChildForm = this.emptyChildForm();
   createChildSaving = false;
+  createChildErreur: string | null = null;
+  createChildTouched = false;
 
   saving = false; deleting = false; addingEnfant = false;
   formErreur: string | null = null;
@@ -355,7 +357,8 @@ export class UnionsComponent implements OnInit {
   openEnfantPanel(u: Union): void {
     this.enfantUnionTarget = u; this.enfantsSelectionnes = [];
     this.searchEnfant = ''; this.showCreateChild = false;
-    this.createChildForm = { prenoms: '', nomNaissance: '', nomUsage: '', sexe: 'M', dateNaissance: '' };
+    this.createChildForm = this.emptyChildForm();
+    this.createChildErreur = null; this.createChildTouched = false;
     this.enfantErreur = null;
     this.showEnfantPanel = true;
   }
@@ -366,35 +369,70 @@ export class UnionsComponent implements OnInit {
     this.enfantErreur = null;
   }
 
+  private emptyChildForm() {
+    return { prenoms: '', nomNaissance: '', nomUsage: '', sexe: 'M', nais_annee: '', nais_mois: '' };
+  }
+
+  /** Erreurs de validation du formulaire « Créer l'enfant » (année et mois obligatoires) */
+  get childErrors(): { prenoms?: string; nomNaissance?: string; nais_annee?: string; nais_mois?: string } {
+    const f = this.createChildForm;
+    const str = (v: unknown) => (v ?? '').toString().trim();
+    const e: { prenoms?: string; nomNaissance?: string; nais_annee?: string; nais_mois?: string } = {};
+    if (!str(f.prenoms))      e.prenoms = 'Le prénom est obligatoire.';
+    if (!str(f.nomNaissance)) e.nomNaissance = 'Le nom est obligatoire.';
+    const a = parseInt(str(f.nais_annee), 10);
+    const max = new Date().getFullYear();
+    if (!str(f.nais_annee)) e.nais_annee = 'L\'année est obligatoire.';
+    else if (isNaN(a) || a < 1850 || a > max) e.nais_annee = `Entre 1850 et ${max}.`;
+    if (!str(f.nais_mois)) e.nais_mois = 'Le mois est obligatoire.';
+    return e;
+  }
+
+  get childFormValid(): boolean { return Object.keys(this.childErrors).length === 0; }
+
   /** Crée un nouveau membre et l'ajoute directement comme enfant */
   createAndAddChild(): void {
     if (this.createChildSaving || !this.enfantUnionTarget) return;
-    if (!this.createChildForm.prenoms || !this.createChildForm.nomNaissance) return;
+    this.createChildTouched = true;
+    if (!this.childFormValid) {
+      this.createChildErreur = 'Merci de corriger les champs signalés en rouge.';
+      return;
+    }
+    this.createChildErreur = null;
     this.createChildSaving = true;
+    const f = this.createChildForm;
 
     this.api.createPersonne({
-      prenoms:      this.createChildForm.prenoms,
-      nomNaissance: this.createChildForm.nomNaissance,
-      nomUsage:     this.createChildForm.nomUsage || undefined,
-      sexe:         this.createChildForm.sexe as 'M' | 'F',
-      dateNaissance: this.createChildForm.dateNaissance || null,
+      prenoms:      f.prenoms.trim(),
+      nomNaissance: f.nomNaissance.trim(),
+      nomUsage:     f.nomUsage || undefined,
+      sexe:         f.sexe as 'M' | 'F',
+      dateNaissance: `${f.nais_annee.toString().trim()}-${f.nais_mois}`,
     }).subscribe({
       next: (created) => {
         this.api.addEnfantToUnion(this.enfantUnionTarget!.id, created.id).subscribe({
           next: () => {
             this.createChildSaving = false;
             this.showCreateChild = false;
-            this.createChildForm = { prenoms: '', nomNaissance: '', nomUsage: '', sexe: 'M', dateNaissance: '' };
+            this.createChildTouched = false;
+            this.createChildForm = this.emptyChildForm();
             this.refreshUnions();
             // Aussi rafraîchir les personnes disponibles
             this.api.getPersonnes().subscribe(p => { this.personnes = p; });
           },
-          error: () => { this.createChildSaving = false; },
+          error: (err) => {
+            this.createChildSaving = false;
+            this.createChildErreur = err?.error?.error ?? 'Le membre a été créé mais n\'a pas pu être rattaché au couple.';
+          },
         });
       },
-      error: () => { this.createChildSaving = false; },
+      error: (err) => {
+        this.createChildSaving = false;
+        this.createChildErreur = err?.error?.error ?? 'Erreur lors de la création de l\'enfant.';
+      },
     });
   }
+
 
   get personnesDisponibles(): Personne[] {
     if (!this.enfantUnionTarget) return [];
