@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, V_1, V_2-refonte-graphique]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    name: Build et tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Tests unitaires (Karma, Chrome headless)
+        run: |
+          # Si le projet définit son propre script CI (karma.conf.js personnalisé), on l'utilise.
+          if node -e "process.exit(require('./package.json').scripts['test:ci'] ? 0 : 1)"; then
+            npm run test:ci -- --no-progress
+          else
+            npx ng test --watch=false --no-progress --browsers=ChromeHeadlessNoSandbox
+          fi
+      - name: Build de production (configuration GitHub Pages)
+        run: npx ng build --configuration production,gh-pages --output-path dist/ci
