@@ -94,6 +94,8 @@
         <p>Accédez à l'espace de votre famille</p>
       </div>
 
+      <app-google-login [familleCode]="f['familleCode'].value" (loggedIn)="onGoogleLogin($event)"></app-google-login>
+
       <form [formGroup]="form" (ngSubmit)="submit()">
 
         <!-- Code famille -->
