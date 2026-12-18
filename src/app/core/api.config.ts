@@ -1,8 +1,10 @@
-// En dev : chaîne vide → requêtes relatives (/api/...), le proxy Angular
-// (proxy.conf.json, actif via `ng serve`) les transfère vers localhost:3000.
-// À remettre sur l'URL de prod avant tout déploiement / build de prod.
-// export const API_BASE_URL = '';
-export const API_BASE_URL = 'https://mam-buudu-api.onrender.com';
+import { environment } from '../../environments/environment';
+
+// URL de l'API selon la configuration Angular :
+// - `ng build` (production / gh-pages) → API de prod (Render)
+// - `ng serve` (development) → '' : requêtes relatives, proxy vers localhost:3000
+// Voir src/environments/.
+export const API_BASE_URL = environment.apiBaseUrl;
 
 // Client ID OAuth Google (type « Application Web ») pour « Se connecter avec Google ».
 // Vide → le bouton Google n'est pas affiché. Ce n'est pas un secret : il peut être commité.
