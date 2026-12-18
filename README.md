@@ -62,3 +62,27 @@ For more information on using the Angular CLI, including detailed command refere
 # mam_buudu_web
 Gen tree version web front
 >>>>>>> a85caa9a1a736f9fe7c0f12b8494ecde089fa928
+
+## Tests
+
+**Unitaires** (guards, authentification, intercepteurs, modèles) :
+
+```bash
+npm test          # navigateur avec rechargement
+npm run test:ci   # une passe, Chrome headless (CI / conteneur)
+```
+
+**De bout en bout (Playwright)** : le web tourne avec `ng serve` et parle à une **API locale branchée sur une base de test jetable**. Les appels vers l'API de prod (URL en dur dans `src/app/core/api.config.ts`) sont redirigés vers l'API locale : les tests ne touchent jamais la prod.
+
+```bash
+# 1. API locale (dépôt mam_buudu_api), base de test vide
+export DATABASE_URL=postgresql://postgres:postgres@localhost:5432/mambuudu_test
+npx prisma db push && JWT_SECRET=dev npm run dev
+
+# 2. Tests e2e (lance ng serve si besoin)
+npx playwright install chromium   # la première fois
+npm run e2e
+```
+
+Variables : `E2E_API_URL` (défaut `http://localhost:3000`), `E2E_BASE_URL` (défaut `http://localhost:4200`), `PW_CHROMIUM_PATH` (Chromium déjà installé).
+L'API limite les connexions à 10 par 15 min et par IP : une exécution complète en utilise environ 6. Redémarrez l'API locale si vous enchaînez les exécutions.
