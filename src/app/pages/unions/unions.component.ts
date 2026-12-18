@@ -370,7 +370,7 @@ export class UnionsComponent implements OnInit {
   }
 
   private emptyChildForm() {
-    return { prenoms: '', nomNaissance: '', nomUsage: '', sexe: 'M', nais_annee: '', nais_mois: '' };
+    return { prenoms: '', nomNaissance: '', nomUsage: '', sexe: 'M', nais_annee: '', nais_mois: '', site: '' };
   }
 
   /** Erreurs de validation du formulaire « Créer l'enfant » (année et mois obligatoires) */
@@ -408,6 +408,7 @@ export class UnionsComponent implements OnInit {
       nomUsage:     f.nomUsage || undefined,
       sexe:         f.sexe as 'M' | 'F',
       dateNaissance: `${f.nais_annee.toString().trim()}-${f.nais_mois}`,
+      site:         f.site.trim() || null,
     }).subscribe({
       next: (created) => {
         this.api.addEnfantToUnion(this.enfantUnionTarget!.id, created.id).subscribe({

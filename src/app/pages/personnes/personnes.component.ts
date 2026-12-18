@@ -33,6 +33,7 @@ interface PersonneForm {
   nais_mois: string;
   nais_jour: string;
   lieuNaissance: string;
+  site: string;
   estDecede: boolean;
   deces_annee: string;
   deces_mois: string;
@@ -147,7 +148,7 @@ export class PersonnesComponent implements OnInit {
     return this.toutes.filter((p) => {
       const q = this.searchQuery.toLowerCase();
       const nom = `${p.prenoms ?? ''} ${p.nomUsage ?? p.nomNaissance ?? ''}`.toLowerCase();
-      const matchSearch = !q || nom.includes(q) || (p.lieuNaissance ?? '').toLowerCase().includes(q);
+      const matchSearch = !q || nom.includes(q) || (p.lieuNaissance ?? '').toLowerCase().includes(q) || (p.site ?? '').toLowerCase().includes(q);
       const matchFiltre =
         this.filtreActif === 'tous'    ? true :
         this.filtreActif === 'hommes'  ? p.sexe === 'M' :
@@ -163,7 +164,7 @@ export class PersonnesComponent implements OnInit {
   private emptyForm(): PersonneForm {
     return {
       prenoms: '', nomNaissance: '', nomUsage: '', sexe: 'M',
-      nais_annee: '', nais_mois: '', nais_jour: '', lieuNaissance: '',
+      nais_annee: '', nais_mois: '', nais_jour: '', lieuNaissance: '', site: '',
       estDecede: false,
       deces_annee: '', deces_mois: '', deces_jour: '', lieuDeces: '',
       biographie: '', notes: '',
@@ -194,6 +195,7 @@ export class PersonnesComponent implements OnInit {
       sexe:         p.sexe         ?? 'M',
       nais_annee: ny, nais_mois: nm, nais_jour: nd,
       lieuNaissance: p.lieuNaissance ?? '',
+      site: p.site ?? '',
       estDecede: !!p.dateDeces,
       deces_annee: dy, deces_mois: dm, deces_jour: dd,
       lieuDeces: p.lieuDeces ?? '',
@@ -320,6 +322,7 @@ export class PersonnesComponent implements OnInit {
       sexe:         this.form.sexe         || null,
       dateNaissance: this.buildDateStr(this.form.nais_annee,  this.form.nais_mois,  this.form.nais_jour),
       lieuNaissance: this.form.lieuNaissance || null,
+      site:          this.form.site.trim() || null,
       dateDeces:     this.form.estDecede
         ? this.buildDateStr(this.form.deces_annee, this.form.deces_mois, this.form.deces_jour)
         : null,

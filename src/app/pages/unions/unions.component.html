@@ -387,6 +387,10 @@
           <div class="field-error" *ngIf="createChildTouched && childErrors.nais_mois">{{ childErrors.nais_mois }}</div>
         </div>
       </div>
+      <div class="form-group">
+        <label>Site <span class="optional">(lieu de résidence)</span></label>
+        <input type="text" [(ngModel)]="createChildForm.site" maxlength="200" placeholder="Village, quartier, ville..." class="form-control" />
+      </div>
       <div class="error-state" *ngIf="createChildErreur">
         <span class="material-icons-round">error_outline</span>{{ createChildErreur }}
       </div>
