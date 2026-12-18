@@ -59,3 +59,27 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+
+## Tests
+
+**Unitaires** (guards, authentification, intercepteurs, modèles) :
+
+```bash
+npm test          # navigateur avec rechargement
+npm run test:ci   # une passe, Chrome headless (CI / conteneur)
+```
+
+**De bout en bout (Playwright)** : le web tourne avec `ng serve` et parle à une **API locale branchée sur une base de test jetable**. En développement, l'URL de l'API vient de `src/environments/` : `ng serve` utilise des requêtes relatives (proxy vers `localhost:3000`), seul `ng build` (production) vise l'API de prod. Par sécurité, les e2e redirigent aussi tout appel vers la prod vers l'API locale.
+
+```bash
+# 1. API locale (dépôt mam_buudu_api), base de test vide
+export DATABASE_URL=postgresql://postgres:postgres@localhost:5432/mambuudu_test
+npx prisma db push && JWT_SECRET=dev npm run dev
+
+# 2. Tests e2e (lance ng serve si besoin)
+npx playwright install chromium   # la première fois
+npm run e2e
+```
+
+Variables : `E2E_API_URL` (défaut `http://localhost:3000`), `E2E_BASE_URL` (défaut `http://localhost:4200`), `PW_CHROMIUM_PATH` (Chromium déjà installé).
+L'API limite les connexions à 10 par 15 min et par IP : une exécution complète en utilise environ 6. Redémarrez l'API locale si vous enchaînez les exécutions.
