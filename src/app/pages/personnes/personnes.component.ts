@@ -379,12 +379,13 @@ export class PersonnesComponent implements OnInit {
     if (!str(f.nomNaissance)) e.nomNaissance = 'Le nom de naissance est obligatoire.';
 
     const na = parseInt(str(f.nais_annee), 10);
-    if (!str(f.nais_annee))                         e.nais_annee = 'L\'année est obligatoire.';
-    else if (isNaN(na) || na < 1850 || na > this.currentYear)
+    // Date de naissance facultative : aucune, année seule, année + mois, ou date complète.
+    if (str(f.nais_annee) && (isNaN(na) || na < 1850 || na > this.currentYear))
       e.nais_annee = `Entre 1850 et ${this.currentYear}.`;
-    if (!str(f.nais_mois)) e.nais_mois = 'Le mois est obligatoire.';
+    if (str(f.nais_mois) && !str(f.nais_annee)) e.nais_annee = 'Indiquez l\'année pour préciser le mois.';
     const nj = parseInt(str(f.nais_jour), 10);
     if (str(f.nais_jour) && (isNaN(nj) || nj < 1 || nj > 31)) e.nais_jour = 'Entre 1 et 31.';
+    else if (str(f.nais_jour) && !str(f.nais_mois)) e.nais_mois = 'Indiquez le mois pour préciser le jour.';
 
     if (f.estDecede && str(f.deces_annee)) {
       const da = parseInt(str(f.deces_annee), 10);
@@ -392,6 +393,10 @@ export class PersonnesComponent implements OnInit {
       else if (!isNaN(na) && da < na) e.deces_annee = 'Antérieure à la naissance.';
       const dj = parseInt(str(f.deces_jour), 10);
       if (str(f.deces_jour) && (isNaN(dj) || dj < 1 || dj > 31)) e.deces_jour = 'Entre 1 et 31.';
+    }
+    if (f.estDecede) {
+      if (str(f.deces_mois) && !str(f.deces_annee)) e.deces_annee = 'Indiquez l\'année pour préciser le mois.';
+      if (str(f.deces_jour) && !str(f.deces_mois) && !e.deces_jour) e.deces_mois = 'Indiquez le mois pour préciser le jour.';
     }
 
     this.fieldErrors = e;

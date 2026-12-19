@@ -373,7 +373,7 @@ export class UnionsComponent implements OnInit {
     return { prenoms: '', nomNaissance: '', nomUsage: '', sexe: 'M', nais_annee: '', nais_mois: '', site: '' };
   }
 
-  /** Erreurs de validation du formulaire « Créer l'enfant » (année et mois obligatoires) */
+  /** Erreurs de validation du formulaire « Créer l'enfant » (date de naissance facultative) */
   get childErrors(): { prenoms?: string; nomNaissance?: string; nais_annee?: string; nais_mois?: string } {
     const f = this.createChildForm;
     const str = (v: unknown) => (v ?? '').toString().trim();
@@ -382,9 +382,9 @@ export class UnionsComponent implements OnInit {
     if (!str(f.nomNaissance)) e.nomNaissance = 'Le nom est obligatoire.';
     const a = parseInt(str(f.nais_annee), 10);
     const max = new Date().getFullYear();
-    if (!str(f.nais_annee)) e.nais_annee = 'L\'année est obligatoire.';
-    else if (isNaN(a) || a < 1850 || a > max) e.nais_annee = `Entre 1850 et ${max}.`;
-    if (!str(f.nais_mois)) e.nais_mois = 'Le mois est obligatoire.';
+    // Date facultative : aucune, année seule ou année + mois.
+    if (str(f.nais_annee) && (isNaN(a) || a < 1850 || a > max)) e.nais_annee = `Entre 1850 et ${max}.`;
+    if (str(f.nais_mois) && !str(f.nais_annee)) e.nais_annee = 'Indiquez l\'année pour préciser le mois.';
     return e;
   }
 
@@ -407,7 +407,9 @@ export class UnionsComponent implements OnInit {
       nomNaissance: f.nomNaissance.trim(),
       nomUsage:     f.nomUsage || undefined,
       sexe:         f.sexe as 'M' | 'F',
-      dateNaissance: `${f.nais_annee.toString().trim()}-${f.nais_mois}`,
+      dateNaissance: !f.nais_annee.toString().trim() ? null
+                   : f.nais_mois ? `${f.nais_annee.toString().trim()}-${f.nais_mois}`
+                   : f.nais_annee.toString().trim(),
       site:         f.site.trim() || null,
     }).subscribe({
       next: (created) => {

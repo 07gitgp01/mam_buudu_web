@@ -372,13 +372,13 @@
       </div>
       <div class="form-row-2">
         <div class="form-group">
-          <label>Année de naissance <span class="required">*</span></label>
+          <label>Année de naissance</label>
           <input type="number" [(ngModel)]="createChildForm.nais_annee" placeholder="2000" min="1850" class="form-control"
                  [class.input-error]="createChildTouched && childErrors.nais_annee" />
           <div class="field-error" *ngIf="createChildTouched && childErrors.nais_annee">{{ childErrors.nais_annee }}</div>
         </div>
         <div class="form-group">
-          <label>Mois <span class="required">*</span></label>
+          <label>Mois</label>
           <select [(ngModel)]="createChildForm.nais_mois" class="form-control"
                   [class.input-error]="createChildTouched && childErrors.nais_mois">
             <option value="">—</option>
