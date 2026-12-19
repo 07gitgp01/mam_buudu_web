@@ -33,6 +33,7 @@ interface PersonneForm {
   nais_mois: string;
   nais_jour: string;
   lieuNaissance: string;
+  site: string;
   estDecede: boolean;
   deces_annee: string;
   deces_mois: string;
@@ -73,6 +74,8 @@ export class PersonnesComponent implements OnInit {
   form: PersonneForm = this.emptyForm();
   saving = false;
   formErreur: string | null = null;
+  /** Erreurs de validation par champ (affichées sous chaque champ) */
+  fieldErrors: Partial<Record<keyof PersonneForm, string>> = {};
 
   /* ---- Photo ---- */
   selectedFile: File | null = null;
@@ -145,7 +148,7 @@ export class PersonnesComponent implements OnInit {
     return this.toutes.filter((p) => {
       const q = this.searchQuery.toLowerCase();
       const nom = `${p.prenoms ?? ''} ${p.nomUsage ?? p.nomNaissance ?? ''}`.toLowerCase();
-      const matchSearch = !q || nom.includes(q) || (p.lieuNaissance ?? '').toLowerCase().includes(q);
+      const matchSearch = !q || nom.includes(q) || (p.lieuNaissance ?? '').toLowerCase().includes(q) || (p.site ?? '').toLowerCase().includes(q);
       const matchFiltre =
         this.filtreActif === 'tous'    ? true :
         this.filtreActif === 'hommes'  ? p.sexe === 'M' :
@@ -161,7 +164,7 @@ export class PersonnesComponent implements OnInit {
   private emptyForm(): PersonneForm {
     return {
       prenoms: '', nomNaissance: '', nomUsage: '', sexe: 'M',
-      nais_annee: '', nais_mois: '', nais_jour: '', lieuNaissance: '',
+      nais_annee: '', nais_mois: '', nais_jour: '', lieuNaissance: '', site: '',
       estDecede: false,
       deces_annee: '', deces_mois: '', deces_jour: '', lieuDeces: '',
       biographie: '', notes: '',
@@ -176,6 +179,7 @@ export class PersonnesComponent implements OnInit {
     this.photoPreview = null;
     this.photoToDelete = false;
     this.formErreur = null;
+    this.fieldErrors = {};
     this.showForm = true;
   }
 
@@ -191,6 +195,7 @@ export class PersonnesComponent implements OnInit {
       sexe:         p.sexe         ?? 'M',
       nais_annee: ny, nais_mois: nm, nais_jour: nd,
       lieuNaissance: p.lieuNaissance ?? '',
+      site: p.site ?? '',
       estDecede: !!p.dateDeces,
       deces_annee: dy, deces_mois: dm, deces_jour: dd,
       lieuDeces: p.lieuDeces ?? '',
@@ -202,6 +207,7 @@ export class PersonnesComponent implements OnInit {
     this.photoPreview = p.photoUrl;
     this.photoToDelete = false;
     this.formErreur = null;
+    this.fieldErrors = {};
     this.showForm = true;
   }
 
@@ -301,15 +307,12 @@ export class PersonnesComponent implements OnInit {
   savePersonne(): void {
     if (this.saving) return;
 
-    if (!this.form.prenoms.trim() || !this.form.nomNaissance.trim()) {
-      this.formErreur = 'Le prénom et le nom de naissance sont requis.';
-      return;
-    }
-    if (!this.form.nais_annee || !this.form.nais_mois) {
-      this.formErreur = 'L\'année et le mois de naissance sont requis.';
+    if (!this.validateForm()) {
+      this.formErreur = 'Merci de corriger les champs signalés en rouge.';
       return;
     }
     this.formErreur = null;
+    this.fieldErrors = {};
     this.saving = true;
 
     const body = {
@@ -319,6 +322,7 @@ export class PersonnesComponent implements OnInit {
       sexe:         this.form.sexe         || null,
       dateNaissance: this.buildDateStr(this.form.nais_annee,  this.form.nais_mois,  this.form.nais_jour),
       lieuNaissance: this.form.lieuNaissance || null,
+      site:          this.form.site.trim() || null,
       dateDeces:     this.form.estDecede
         ? this.buildDateStr(this.form.deces_annee, this.form.deces_mois, this.form.deces_jour)
         : null,
@@ -365,11 +369,57 @@ export class PersonnesComponent implements OnInit {
 
   /* ===== Utils ===== */
 
+  /** Valide le formulaire et remplit fieldErrors. Retourne true si tout est valide. */
+  validateForm(): boolean {
+    const f = this.form;
+    const e: Partial<Record<keyof PersonneForm, string>> = {};
+    const str = (v: unknown) => (v ?? '').toString().trim();
+
+    if (!str(f.prenoms))      e.prenoms = 'Le prénom est obligatoire.';
+    if (!str(f.nomNaissance)) e.nomNaissance = 'Le nom de naissance est obligatoire.';
+
+    const na = parseInt(str(f.nais_annee), 10);
+    // Date de naissance facultative : aucune, année seule, année + mois, ou date complète.
+    if (str(f.nais_annee) && (isNaN(na) || na < 1850 || na > this.currentYear))
+      e.nais_annee = `Entre 1850 et ${this.currentYear}.`;
+    if (str(f.nais_mois) && !str(f.nais_annee)) e.nais_annee = 'Indiquez l\'année pour préciser le mois.';
+    const nj = parseInt(str(f.nais_jour), 10);
+    if (str(f.nais_jour) && (isNaN(nj) || nj < 1 || nj > 31)) e.nais_jour = 'Entre 1 et 31.';
+    else if (str(f.nais_jour) && !str(f.nais_mois)) e.nais_mois = 'Indiquez le mois pour préciser le jour.';
+
+    if (f.estDecede && str(f.deces_annee)) {
+      const da = parseInt(str(f.deces_annee), 10);
+      if (isNaN(da) || da < 1850 || da > this.currentYear) e.deces_annee = `Entre 1850 et ${this.currentYear}.`;
+      else if (!isNaN(na) && da < na) e.deces_annee = 'Antérieure à la naissance.';
+      const dj = parseInt(str(f.deces_jour), 10);
+      if (str(f.deces_jour) && (isNaN(dj) || dj < 1 || dj > 31)) e.deces_jour = 'Entre 1 et 31.';
+    }
+    if (f.estDecede) {
+      if (str(f.deces_mois) && !str(f.deces_annee)) e.deces_annee = 'Indiquez l\'année pour préciser le mois.';
+      if (str(f.deces_jour) && !str(f.deces_mois) && !e.deces_jour) e.deces_mois = 'Indiquez le mois pour préciser le jour.';
+    }
+
+    this.fieldErrors = e;
+    return Object.keys(e).length === 0;
+  }
+
+  /** Efface l'erreur d'un champ dès que l'utilisateur le modifie */
+  clearFieldError(field: keyof PersonneForm): void {
+    if (this.fieldErrors[field]) {
+      const { [field]: _, ...rest } = this.fieldErrors;
+      this.fieldErrors = rest;
+      if (Object.keys(rest).length === 0) this.formErreur = null;
+    }
+  }
+
   buildDateStr(annee: string, mois: string, jour: string): string | null {
-    if (!annee) return null;
-    if (!mois)  return annee;
-    if (!jour)  return `${annee}-${mois}`;
-    return `${annee}-${mois}-${jour}`;
+    const a = (annee ?? '').toString().trim();
+    const m = (mois  ?? '').toString().trim();
+    const j = (jour  ?? '').toString().trim();
+    if (!a) return null;
+    if (!m) return a;
+    if (!j) return `${a}-${m.padStart(2, '0')}`;
+    return `${a}-${m.padStart(2, '0')}-${j.padStart(2, '0')}`;
   }
 
   private splitDate(dateStr: string | null): [string, string, string] {

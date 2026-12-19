@@ -9,6 +9,7 @@ export interface Personne {
   sexe: Sexe | null;
   dateNaissance: string | null;   // format: YYYY, YYYY-MM ou YYYY-MM-DD
   lieuNaissance: string | null;
+  site?: string | null;           // site / lieu de résidence
   dateDeces: string | null;
   lieuDeces: string | null;
   biographie: string | null;
