@@ -5,6 +5,7 @@ import {
   getNomComplet, getAgeLabel, getPhotoUrl,
 } from '../../../models/personne.model';
 import { Union } from '../../../models/union.model';
+import { compterGenerations } from '../../../models/generations';
 import { ApiService } from '../../../services/api.service';
 
 export interface UnionBranch {
@@ -48,7 +49,7 @@ export class FamilleArbreComponent implements OnInit, OnDestroy {
   getPhotoUrl   = getPhotoUrl;
 
   get totalPersonnes(): number { return this._allPersonnes.length; }
-  get totalGenerations(): number { return this.treeDepth(this.treeRoots); }
+  totalGenerations = 0;
 
   trackByNode(_: number, node: TreeNode): string { return node.p1.id; }
   trackByBranch(_: number, branch: UnionBranch): string { return branch.union?.id ?? branch.partner?.id ?? String(_); }
@@ -78,10 +79,10 @@ export class FamilleArbreComponent implements OnInit, OnDestroy {
     this.rootSearchQuery = '';
     this.resetView();
     if (!p) {
-      this.treeRoots = this.buildTree(this._allPersonnes, this._allUnions);
+      this.afficherArbre(this._allPersonnes, this._allUnions);
     } else {
       const sub = this.extractSubtree(p.id);
-      this.treeRoots = this.buildTree(sub.personnes, sub.unions);
+      this.afficherArbre(sub.personnes, sub.unions);
     }
   }
 
@@ -107,9 +108,10 @@ export class FamilleArbreComponent implements OnInit, OnDestroy {
     };
   }
 
-  private treeDepth(nodes: TreeNode[]): number {
-    if (!nodes.length) return 0;
-    return 1 + Math.max(...nodes.map(n => this.treeDepth(n.children)));
+  /** Construit l'arbre affiché et compte ses générations. */
+  private afficherArbre(personnes: Personne[], unions: Union[]): void {
+    this.treeRoots        = this.buildTree(personnes, unions);
+    this.totalGenerations = compterGenerations(personnes, unions);
   }
 
   // ── Canvas ───────────────────────────────────────────────────────────────
@@ -154,7 +156,7 @@ export class FamilleArbreComponent implements OnInit, OnDestroy {
       next: ({ personnes, unions }) => {
         this._allPersonnes = personnes;
         this._allUnions    = unions;
-        this.treeRoots     = this.buildTree(personnes, unions);
+        this.afficherArbre(personnes, unions);
         this.loading       = false;
       },
       error: () => {

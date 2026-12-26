@@ -99,10 +99,8 @@ export class JeuxComponent implements OnInit, OnDestroy {
     const avecAnnee = ps.filter(p => extractAnnee(p.dateNaissance) !== null);
     for (const p of this.shuffle(avecAnnee).slice(0, 4)) {
       const annee = extractAnnee(p.dateNaissance)!;
-      const distracteurs = this.shuffle(
-        ps.filter(x => x.id !== p.id).map(x => String(extractAnnee(x.dateNaissance) || 0)).filter(a => a !== '0' && a !== String(annee))
-      ).slice(0, 3);
-      if (distracteurs.length < 3) continue;
+      const distracteurs = this.distracteurs(String(annee), avecAnnee.map(x => String(extractAnnee(x.dateNaissance))));
+      if (!distracteurs.length) continue;
       questions.push({
         question: `En quelle année est né${p.sexe === 'F' ? 'e' : ''} ${getNomComplet(p)} ?`,
         reponse: String(annee),
@@ -115,9 +113,8 @@ export class JeuxComponent implements OnInit, OnDestroy {
     for (const p of this.shuffle(avecAnnee).slice(0, 4)) {
       const annee = extractAnnee(p.dateNaissance)!;
       const nom = getNomComplet(p);
-      const faux = this.shuffle(ps.filter(x => x.id !== p.id && extractAnnee(x.dateNaissance) !== annee))
-        .slice(0, 3).map(x => getNomComplet(x));
-      if (faux.length < 3) continue;
+      const faux = this.distracteurs(nom, ps.filter(x => extractAnnee(x.dateNaissance) !== annee).map(getNomComplet));
+      if (!faux.length) continue;
       questions.push({
         question: `Qui est né${ps.find(x => x.id === p.id)?.sexe === 'F' ? 'e' : ''} en ${annee} ?`,
         reponse: nom,
@@ -130,9 +127,8 @@ export class JeuxComponent implements OnInit, OnDestroy {
     const avecLieu = ps.filter(p => p.lieuNaissance);
     for (const p of this.shuffle(avecLieu).slice(0, 3)) {
       const nom = getNomComplet(p);
-      const faux = this.shuffle(avecLieu.filter(x => x.id !== p.id && x.lieuNaissance !== p.lieuNaissance))
-        .slice(0, 3).map(x => x.lieuNaissance!);
-      if (faux.length < 3) continue;
+      const faux = this.distracteurs(p.lieuNaissance!, avecLieu.map(x => x.lieuNaissance!));
+      if (!faux.length) continue;
       questions.push({
         question: `Dans quelle ville est né${p.sexe === 'F' ? 'e' : ''} ${nom} ?`,
         reponse: p.lieuNaissance!,
@@ -154,6 +150,21 @@ export class JeuxComponent implements OnInit, OnDestroy {
     }
 
     return this.shuffle(questions).slice(0, 10);
+  }
+
+  /**
+   * Jusqu'à 3 mauvaises réponses, toutes différentes entre elles et de la bonne
+   * (« Kaya » et « kaya » comptent pour la même). Il peut y en avoir moins de 3
+   * si la famille n'a pas assez de valeurs distinctes.
+   */
+  private distracteurs(reponse: string, candidats: string[]): string[] {
+    const cle = (s: string) => s.trim().toLocaleLowerCase('fr');
+    const vus = new Set([cle(reponse)]);
+    return this.shuffle(candidats).filter(c => {
+      if (!cle(c) || vus.has(cle(c))) return false;
+      vus.add(cle(c));
+      return true;
+    }).slice(0, 3);
   }
 
   /* ─── Timer ─── */
