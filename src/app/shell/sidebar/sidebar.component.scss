@@ -81,9 +81,13 @@
   .material-icons-round { font-size: 20px !important; }
 }
 
+.brand-mini { color: var(--sb-text-hi, #1E293B); }
+
 .sidebar:not(.expanded) .sidebar-header {
+  flex-direction: column;
   justify-content: center;
-  padding: 14px 0;
+  gap: 8px;
+  padding: 14px 0 10px;
 }
 
 /* ===== NAVIGATION ===== */
@@ -281,7 +285,7 @@
     .brand { display: flex; }
     .nav-label { display: block !important; }
     .nav-item { justify-content: flex-start !important; padding: 12px 16px !important; }
-    .sidebar-header { justify-content: space-between !important; padding: 14px 12px !important; }
+    .sidebar-header { flex-direction: row !important; justify-content: space-between !important; padding: 14px 12px !important; }
     .theme-picker { display: flex; }
     .user-section { justify-content: flex-start !important; padding: 12px 14px !important; }
     .user-info { display: flex; }

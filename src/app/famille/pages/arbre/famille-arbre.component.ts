@@ -8,6 +8,7 @@ import { Union } from '../../../models/union.model';
 import { compterGenerations } from '../../../models/generations';
 import { ApiService } from '../../../services/api.service';
 import { AuthService } from '../../../services/auth.service';
+import { ajouterBandeauLogo } from '../../../shared/logo-export';
 
 export interface UnionBranch {
   union: Union;
@@ -655,7 +656,8 @@ export class FamilleArbreComponent implements OnInit, OnDestroy {
     try {
       const h2c = (await import('html2canvas')).default;
       const { jsPDF } = await import('jspdf');
-      const canvas  = await h2c(this.treeVisual.nativeElement, { backgroundColor: '#F5F3FF', scale: 1.5, useCORS: true });
+      const arbre   = await h2c(this.treeVisual.nativeElement, { backgroundColor: '#F5F3FF', scale: 1.5, useCORS: true });
+      const canvas  = ajouterBandeauLogo(arbre, '#F5F3FF', 1.5);
       const imgData = canvas.toDataURL('image/jpeg', 0.85);
       const pdf     = new jsPDF({ orientation: canvas.width > canvas.height ? 'landscape' : 'portrait', unit: 'px', format: [canvas.width, canvas.height] });
       pdf.addImage(imgData, 'JPEG', 0, 0, canvas.width, canvas.height);

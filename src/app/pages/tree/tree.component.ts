@@ -11,6 +11,7 @@ import { forkJoin, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
+import { ajouterBandeauLogo } from '../../shared/logo-export';
 import { ToastService } from '../../core/toast.service';
 
 /** Branche d'union pour une personne polygame */
@@ -854,9 +855,10 @@ export class TreeComponent implements OnInit, OnDestroy {
     if (!this.treeVisual || this.exporting) return;
     this.exporting = true;
     try {
-      const canvas = await html2canvas(this.treeVisual.nativeElement, {
+      const arbre = await html2canvas(this.treeVisual.nativeElement, {
         backgroundColor: '#F0F4FF', scale: 2, useCORS: true, logging: false,
       });
+      const canvas = ajouterBandeauLogo(arbre, '#F0F4FF', 2);
       canvas.toBlob(blob => {
         if (!blob) return;
         const url = URL.createObjectURL(blob);
@@ -870,7 +872,8 @@ export class TreeComponent implements OnInit, OnDestroy {
     if (!this.treeVisual || this.exporting) return;
     this.exporting = true;
     try {
-      const canvas  = await html2canvas(this.treeVisual.nativeElement, { backgroundColor: '#F0F4FF', scale: 2, useCORS: true, logging: false });
+      const arbre   = await html2canvas(this.treeVisual.nativeElement, { backgroundColor: '#F0F4FF', scale: 2, useCORS: true, logging: false });
+      const canvas  = ajouterBandeauLogo(arbre, '#F0F4FF', 2);
       const imgData = canvas.toDataURL('image/png');
       const pdf     = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
       const pw = pdf.internal.pageSize.getWidth();

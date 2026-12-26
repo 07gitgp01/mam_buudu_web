@@ -14,6 +14,15 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Mam Buudu">
   <meta name="description" content="Votre arbre généalogique familial — connectez les générations à travers le temps.">
+  <!-- Aperçu des liens partagés (WhatsApp, Facebook…) : l'image doit avoir une adresse complète -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mam Buudu">
+  <meta property="og:title" content="Mam Buudu — Arbre Généalogique">
+  <meta property="og:description" content="Votre arbre généalogique familial — connectez les générations à travers le temps.">
+  <meta property="og:image" content="https://07gitgp01.github.io/mam_buudu_web/icons/partage.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -33,6 +42,11 @@
   </script>
 </head>
 <body>
-  <app-root></app-root>
+  <!-- Le logo s'affiche pendant le chargement ; Angular le remplace au démarrage. -->
+  <app-root>
+    <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#F0FDF4">
+      <img src="favicon.svg" width="88" height="88" alt="Mam Buudu">
+    </div>
+  </app-root>
 </body>
 </html>
