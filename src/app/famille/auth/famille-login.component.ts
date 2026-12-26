@@ -71,6 +71,10 @@ export class FamilleLoginComponent {
     return this.activeTab === 'email' ? 'email' : this.activeTab === 'username' ? 'badge' : 'phone';
   }
 
+  onGoogleLogin(): void {
+    this.router.navigate(['/famille']);
+  }
+
   submit(): void {
     if (this.activeTab === 'telephone') this.updatePhoneIdentifiant();
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }

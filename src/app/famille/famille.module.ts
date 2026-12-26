@@ -1,3 +1,4 @@
+import { GoogleLoginComponent } from '../core/google/google-login.component';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
@@ -30,6 +31,7 @@ import { FamilleGalerieComponent }  from './pages/galerie/famille-galerie.compon
     FamilleGalerieComponent,
   ],
   imports: [
+    GoogleLoginComponent,
     CommonModule,
     RouterModule,
     FormsModule,
