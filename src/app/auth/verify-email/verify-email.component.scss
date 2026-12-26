@@ -6,7 +6,7 @@
   align-items: center;
   justify-content: center;
   padding: 32px 20px;
-  background: linear-gradient(145deg, #0A1FA8 0%, #1445F5 55%, #2563EB 100%);
+  background: linear-gradient(160deg, #0A1020 0%, #0E2417 55%, #123B27 100%);
 }
 
 .auth-card {
@@ -42,7 +42,7 @@
   .material-icons-round { font-size: 36px !important; }
 
   &.loading {
-    background: #EEF2FF;
+    background: #F0FDF4;
   }
   &.success {
     background: #ECFDF5;
@@ -56,8 +56,8 @@
 
 .spinner-lg {
   width: 36px; height: 36px;
-  border: 3px solid #C7D2FE;
-  border-top-color: #1445F5;
+  border: 3px solid #BBF7D0;
+  border-top-color: #15803D;
   border-radius: 50%;
   animation: spin 0.75s linear infinite;
 }
@@ -88,7 +88,7 @@
   text-decoration: none;
   transition: color 0.15s;
   .material-icons-round { font-size: 16px !important; }
-  &:hover { color: #1445F5; }
+  &:hover { color: #15803D; }
 }
 
 @keyframes cardFadeIn {
