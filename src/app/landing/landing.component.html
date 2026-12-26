@@ -1,14 +1,14 @@
 <!-- ===== NAVBAR ===== -->
-<nav class="landing-nav">
+<nav class="landing-nav" [class.solid]="scrolled || navOpen">
   <a routerLink="/" class="nav-logo">
-    <app-logo [size]="32"></app-logo>
+    <app-logo [size]="34" [variante]="scrolled || navOpen ? 'couleur' : 'clair'"></app-logo>
     <span>Mam Buudu</span>
   </a>
   <div class="nav-links">
-    <a href="#features" class="nav-link">Fonctionnalités</a>
-    <a href="#familles" class="nav-link">Familles</a>
-    <a href="#tarifs" class="nav-link">Tarifs</a>
-    <a href="#temoignages" class="nav-link">Témoignages</a>
+    <a href="#fonctions" class="nav-link">Fonctionnalités</a>
+    <a href="#acces" class="nav-link">Accès</a>
+    <a href="#application" class="nav-link">Application</a>
+    <a *ngIf="plans.length > 0" href="#tarifs" class="nav-link">Tarifs</a>
     <a href="#faq" class="nav-link">FAQ</a>
   </div>
   <div class="nav-actions">
@@ -68,17 +68,17 @@
     </button>
   </div>
   <div class="nms-links">
-    <a href="#features" class="nms-link" (click)="navOpen=false">
+    <a href="#fonctions" class="nms-link" (click)="navOpen=false">
       <span class="material-icons-round">star</span>Fonctionnalités
     </a>
-    <a href="#familles" class="nms-link" (click)="navOpen=false">
-      <span class="material-icons-round">family_restroom</span>Familles
+    <a href="#acces" class="nms-link" (click)="navOpen=false">
+      <span class="material-icons-round">vpn_key</span>Accès
     </a>
-    <a href="#tarifs" class="nms-link" (click)="navOpen=false">
+    <a href="#application" class="nms-link" (click)="navOpen=false">
+      <span class="material-icons-round">smartphone</span>Application
+    </a>
+    <a *ngIf="plans.length > 0" href="#tarifs" class="nms-link" (click)="navOpen=false">
       <span class="material-icons-round">sell</span>Tarifs
-    </a>
-    <a href="#temoignages" class="nms-link" (click)="navOpen=false">
-      <span class="material-icons-round">format_quote</span>Témoignages
     </a>
     <a href="#faq" class="nms-link" (click)="navOpen=false">
       <span class="material-icons-round">help_outline</span>FAQ
@@ -114,169 +114,167 @@
 
 <!-- ===== HERO ===== -->
 <section class="hero">
-  <div class="hero-sparks">
-    <div class="spark" style="left:12%; animation-delay:0s"></div>
-    <div class="spark" style="left:24%; animation-delay:1.4s; width:4px; height:4px;"></div>
-    <div class="spark" style="left:38%; animation-delay:2.6s"></div>
-    <div class="spark" style="left:55%; animation-delay:0.7s; width:4px; height:4px;"></div>
-    <div class="spark" style="left:68%; animation-delay:3.4s"></div>
-    <div class="spark" style="left:81%; animation-delay:1.9s; width:4px; height:4px;"></div>
-  </div>
-
-  <div class="hero-inner">
-    <div>
-      <span class="hero-badge fade-up-1">
-        <span class="material-icons-round">auto_awesome</span>
-        Application généalogique africaine
-      </span>
-      <h1 class="hero-title fade-up-2">
-        L'histoire de votre<br/>
-        <span class="accent">famille</span>,<br/>
-        préservée pour toujours
-      </h1>
-      <p class="hero-sub fade-up-3">
-        Construisez l'arbre généalogique de votre famille, partagez vos stories et connectez les générations à travers le temps.
+  <img class="hero-scene" src="landing/scene_village.svg" alt="" aria-hidden="true">
+  <div class="hero-veil"></div>
+  <div class="container hero-inner">
+    <div class="hero-text">
+      <a href="#application" class="hero-pill">
+        <strong>Bientôt</strong> L'application Android et iPhone
+        <span class="material-icons-round">arrow_forward</span>
+      </a>
+      <h1>L'histoire de votre famille, <em>racontée par les siens</em></h1>
+      <p class="hero-sub">
+        L'arbre, les photos et la voix des aînés, réunis dans un espace réservé à votre famille. Au village comme à l'étranger.
       </p>
-
-      <div class="hero-entries fade-up-4">
-        <ng-container *ngIf="!isLoggedIn">
-          <a routerLink="/auth/login" [queryParams]="{mode: 'viewonly'}" class="entry-card">
-            <div class="entry-icon famille"><span class="material-icons-round">family_restroom</span></div>
-            <div class="entry-info"><strong>Espace Famille</strong><span>Pour les membres de la famille</span></div>
-            <span class="material-icons-round arrow">arrow_forward</span>
-          </a>
-          <a routerLink="/auth/login" class="entry-card">
-            <div class="entry-icon admin"><span class="material-icons-round">admin_panel_settings</span></div>
-            <div class="entry-info"><strong>Espace Admin</strong><span>Pour les gestionnaires</span></div>
-            <span class="material-icons-round arrow">arrow_forward</span>
-          </a>
-        </ng-container>
-        <ng-container *ngIf="isLoggedIn">
-          <a [routerLink]="dashboardRoute" class="entry-card">
-            <div class="entry-icon famille"><span class="material-icons-round">dashboard</span></div>
-            <div class="entry-info"><strong>Retour à mon espace</strong><span>{{ userName }}</span></div>
-            <span class="material-icons-round arrow">arrow_forward</span>
-          </a>
-          <button class="entry-card" (click)="logout()">
-            <div class="entry-icon admin"><span class="material-icons-round">logout</span></div>
-            <div class="entry-info"><strong>Se déconnecter</strong><span>Quitter la session</span></div>
-            <span class="material-icons-round arrow">arrow_forward</span>
-          </button>
-        </ng-container>
+      <div class="hero-actions" *ngIf="!isLoggedIn">
+        <a routerLink="/auth/register" class="btn btn-or">
+          Créer l'arbre de ma famille <span class="material-icons-round">arrow_forward</span>
+        </a>
+        <a routerLink="/auth/login" [queryParams]="{mode: 'viewonly'}" class="btn btn-verre">J'ai un code famille</a>
       </div>
+      <div class="hero-actions" *ngIf="isLoggedIn">
+        <a [routerLink]="dashboardRoute" class="btn btn-or">
+          Retour à mon espace <span class="material-icons-round">arrow_forward</span>
+        </a>
+        <span class="hero-user">{{ userName }}</span>
+      </div>
+      <ul class="hero-points">
+        <li>Gratuit jusqu'à 50 membres</li>
+        <li>Privé par défaut</li>
+        <li>Unions multiples</li>
+      </ul>
     </div>
-
-    <div class="hero-tree-wrap">
-      <svg width="480" height="560" viewBox="0 0 480 560" fill="none">
-        <!-- Racines -->
-        <path class="tree-line g-root" d="M240 520 C 220 500, 200 495, 175 505" stroke="#8B4513" stroke-width="3" fill="none" opacity="0.55"/>
-        <path class="tree-line g-root" d="M240 520 C 260 500, 280 495, 305 505" stroke="#8B4513" stroke-width="3" fill="none" opacity="0.55"/>
-        <path class="tree-line g-root" d="M240 520 L 240 545" stroke="#8B4513" stroke-width="4" opacity="0.55"/>
-        <!-- Tronc + génération 1 -->
-        <path class="tree-line g-trunk" d="M240 520 L 240 400" stroke="#8B4513" stroke-width="7" stroke-linecap="round"/>
-        <path class="tree-line g-trunk" d="M240 400 C 210 380, 180 365, 150 340" stroke="#8B4513" stroke-width="5" fill="none" stroke-linecap="round"/>
-        <path class="tree-line g-trunk" d="M240 400 C 270 380, 300 365, 330 340" stroke="#8B4513" stroke-width="5" fill="none" stroke-linecap="round"/>
-        <path class="tree-line g-trunk" d="M240 400 L 240 330" stroke="#8B4513" stroke-width="5" stroke-linecap="round"/>
-        <!-- Génération 2 -->
-        <path class="tree-line g-1" d="M150 340 C 130 315, 115 300, 95 280" stroke="#8B4513" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-        <path class="tree-line g-1" d="M150 340 C 155 310, 150 290, 140 265" stroke="#8B4513" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-        <path class="tree-line g-1" d="M330 340 C 350 315, 365 300, 385 280" stroke="#8B4513" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-        <path class="tree-line g-1" d="M330 340 C 325 310, 330 290, 340 265" stroke="#8B4513" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-        <path class="tree-line g-1" d="M240 330 C 225 305, 225 290, 235 265" stroke="#8B4513" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-        <path class="tree-line g-1" d="M240 330 C 255 305, 255 290, 245 265" stroke="#8B4513" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-        <!-- Génération 3 (fines) -->
-        <path class="tree-line g-2" d="M95 280 C 85 260, 82 245, 88 225" stroke="#8B4513" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-        <path class="tree-line g-2" d="M140 265 C 135 245, 138 230, 148 210" stroke="#8B4513" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-        <path class="tree-line g-2" d="M385 280 C 395 260, 398 245, 392 225" stroke="#8B4513" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-        <path class="tree-line g-2" d="M340 265 C 345 245, 342 230, 332 210" stroke="#8B4513" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-        <path class="tree-line g-2" d="M235 265 C 225 240, 228 222, 220 200" stroke="#8B4513" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-        <path class="tree-line g-2" d="M245 265 C 255 240, 252 222, 260 200" stroke="#8B4513" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-
-        <!-- Feuillage -->
-        <circle class="leaf" style="animation-delay:1.4s, 1.9s" cx="88" cy="220" r="16" fill="#2E7D32"/>
-        <circle class="leaf" style="animation-delay:1.5s, 2.1s" cx="148" cy="205" r="14" fill="#81C784"/>
-        <circle class="leaf" style="animation-delay:1.6s, 1.7s" cx="220" cy="196" r="16" fill="#2E7D32"/>
-        <circle class="leaf" style="animation-delay:1.65s, 2.4s" cx="260" cy="196" r="14" fill="#81C784"/>
-        <circle class="leaf" style="animation-delay:1.55s, 2.0s" cx="332" cy="205" r="14" fill="#2E7D32"/>
-        <circle class="leaf" style="animation-delay:1.45s, 1.85s" cx="392" cy="220" r="16" fill="#81C784"/>
-
-        <circle class="leaf" style="animation-delay:1.0s, 2.6s" cx="95" cy="280" r="9" fill="#3B82F6" opacity="0.85"/>
-        <circle class="leaf" style="animation-delay:1.05s, 2.2s" cx="140" cy="265" r="8" fill="#EC4899" opacity="0.85"/>
-        <circle class="leaf" style="animation-delay:0.75s, 2.8s" cx="240" cy="330" r="9" fill="#F59E0B" opacity="0.85"/>
-        <circle class="leaf" style="animation-delay:1.05s, 2.35s" cx="340" cy="265" r="8" fill="#EC4899" opacity="0.85"/>
-        <circle class="leaf" style="animation-delay:1.0s, 1.95s" cx="385" cy="280" r="9" fill="#3B82F6" opacity="0.85"/>
-
-        <circle class="leaf" style="animation-delay:0.65s, 3.0s" cx="150" cy="340" r="10" fill="#8B5CF6" opacity="0.9"/>
-        <circle class="leaf" style="animation-delay:0.65s, 2.5s" cx="330" cy="340" r="10" fill="#8B5CF6" opacity="0.9"/>
-      </svg>
+    <div class="hero-phone">
+        <div class="phone">
+          <div class="phone-screen">
+            <span class="phone-bar" aria-hidden="true">9:41</span>
+            <img src="landing/accueil.webp" width="640" height="1385" alt="Accueil de l'application Mam Buudu : la famille Sawadogo, 13 membres">
+          </div>
+        </div>
+        <div class="hero-notif" aria-hidden="true">
+          <span class="material-icons-round">cake</span>
+          <div><strong>Anniversaire de Salamata</strong><small>Demain, pensez à l'appeler</small></div>
+        </div>
     </div>
   </div>
 </section>
 
-<!-- ===== STATS ===== -->
-<section class="stats-section">
-  <div class="container stats-grid">
-    <div class="stat-box">
-      <div class="stat-icon"><span class="material-icons-round">family_restroom</span></div>
-      <div><div class="stat-number">{{ formatStat(stats.familles) }}+</div><div class="stat-label">Familles</div></div>
-    </div>
-    <div class="stat-box">
-      <div class="stat-icon"><span class="material-icons-round">people</span></div>
-      <div><div class="stat-number">{{ formatStat(stats.membres) }}+</div><div class="stat-label">Membres</div></div>
-    </div>
-    <div class="stat-box">
-      <div class="stat-icon"><span class="material-icons-round">favorite</span></div>
-      <div><div class="stat-number">{{ formatStat(stats.unions) }}+</div><div class="stat-label">Unions</div></div>
-    </div>
-    <div class="stat-box">
-      <div class="stat-icon"><span class="material-icons-round">auto_stories</span></div>
-      <div><div class="stat-number">{{ formatStat(stats.stories) }}+</div><div class="stat-label">Stories</div></div>
-    </div>
+<!-- ===== REPÈRES ===== -->
+<section class="reperes">
+  <div class="container">
+    <dl class="reperes-grid">
+      <div *ngFor="let r of reperes">
+        <dt>{{ r.theme }}</dt>
+        <dd><strong>{{ r.valeur }}</strong> {{ r.unite }}</dd>
+        <dd class="reperes-texte">{{ r.texte }}</dd>
+      </div>
+    </dl>
   </div>
 </section>
 
-<!-- ===== SOLUTION ===== -->
-<section class="solution">
+<!-- ===== FONCTIONNALITÉS ===== -->
+<section class="bloc" id="fonctions">
   <div class="container">
     <div class="sec-head">
-      <span class="sec-tag">Notre solution</span>
-      <h2>Mam Buudu simplifie la généalogie, pour toutes les familles.</h2>
-      <p>De la création de l'arbre au partage des stories — une solution complète, accessible en ligne ou hors ligne.</p>
-    </div>
-    <div class="sol-grid">
-      <div class="sol-card">
-        <div class="sol-icon"><span class="material-icons-round">account_tree</span></div>
-        <h3>Sans code, sans effort</h3>
-        <p>Construisez votre arbre généalogique facilement, sans aucune compétence technique. En ligne ou hors ligne.</p>
+      <div>
+        <span class="eyebrow">Ce que vous gardez</span>
+        <h2>Les noms, les voix et les grands jours</h2>
       </div>
-      <div class="sol-card">
-        <div class="sol-icon"><span class="material-icons-round">share</span></div>
-        <h3>Partage en famille</h3>
-        <p>Invitez les membres, partagez les stories et connectez les générations en temps réel, depuis n'importe où.</p>
-      </div>
+      <p>Un arbre seul ne dit pas tout. Mam Buudu relie chaque personne à ses souvenirs et aux moments qui ont compté.</p>
     </div>
+    <div class="piliers">
+      <article class="pilier" *ngFor="let p of piliers">
+        <div class="pilier-visuel">
+          <img [src]="p.image" alt="" loading="lazy" width="640" height="1385">
+        </div>
+        <div class="pilier-corps">
+          <h3><span class="material-icons-round">{{ p.icone }}</span>{{ p.titre }}</h3>
+          <ul>
+            <li *ngFor="let l of p.points">{{ l }}</li>
+          </ul>
+        </div>
+      </article>
+    </div>
+
+    <h3 class="etapes-titre">De la première fiche à toute la famille</h3>
+    <ol class="etapes">
+      <li *ngFor="let e of etapes; let i = index">
+        <span class="etape-num">{{ i + 1 }}</span>
+        <div><strong>{{ e.titre }}</strong><p>{{ e.texte }}</p></div>
+      </li>
+    </ol>
   </div>
 </section>
 
-<!-- ===== FEATURES ===== -->
-<section class="features" id="features">
+<!-- ===== ACCÈS ===== -->
+<section class="bloc bloc-teinte" id="acces">
   <div class="container">
-    <div class="feat-layout">
-      <div class="feat-left">
-        <span class="sec-tag">Bienvenue sur Mam Buudu</span>
-        <h2>Généalogie nouvelle génération</h2>
-        <p>Construite pour équiper chaque famille d'outils modernes pour préserver et partager leur histoire. Nous remplaçons les albums éparpillés et la mémoire orale par une plateforme numérique sécurisée, accessible à toute la famille.</p>
+    <div class="sec-head">
+      <div>
+        <span class="eyebrow">Accès et confidentialité</span>
+        <h2>Un seul code, et chacun a sa place</h2>
       </div>
-      <div class="feat-grid">
-        <div class="feat-card" *ngFor="let f of features">
-          <div class="feat-icon" [style.background]="f.color + '18'">
-            <span class="material-icons-round" [style.color]="f.color">{{ f.icon }}</span>
-          </div>
-          <h4>{{ f.title }}</h4>
-          <p>{{ f.desc }}</p>
+      <p>Vous partagez le code de la famille, puis vous décidez qui complète l'arbre et qui le consulte.</p>
+    </div>
+    <div class="panneau relais">
+      <div class="relais-col">
+        <div class="relais-carte" *ngFor="let r of roles.slice(0, 2)">
+          <span class="material-icons-round">{{ r.icone }}</span>
+          <div><strong>{{ r.titre }}</strong><small>{{ r.texte }}</small></div>
+        </div>
+      </div>
+      <div class="relais-centre">
+        <app-logo [size]="58" variante="clair"></app-logo>
+        <strong>Votre famille</strong>
+        <small>un code unique</small>
+      </div>
+      <div class="relais-col">
+        <div class="relais-carte" *ngFor="let r of roles.slice(2)">
+          <span class="material-icons-round">{{ r.icone }}</span>
+          <div><strong>{{ r.titre }}</strong><small>{{ r.texte }}</small></div>
         </div>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- ===== APPLICATION MOBILE ===== -->
+<section class="bloc" id="application">
+  <div class="container">
+    <div class="panneau appli">
+      <div class="appli-texte">
+        <span class="eyebrow eyebrow-clair">Application mobile</span>
+        <h2>Toute la famille <em>dans votre poche</em></h2>
+        <p>Enregistrez la voix d'un aîné sur place, ajoutez une naissance le jour même, retrouvez un cousin en deux gestes.</p>
+        <div class="stores">
+          <span class="store"><span class="material-icons-round">shop</span><span><small>Bientôt sur</small>Google Play</span></span>
+          <span class="store"><span class="material-icons-round">apple</span><span><small>Bientôt sur</small>App Store</span></span>
+        </div>
+        <p class="appli-note">En attendant, le site s'utilise aussi depuis le navigateur du téléphone.</p>
+      </div>
+      <div class="appli-phone">
+        <div class="phone phone-penche">
+          <div class="phone-screen">
+            <span class="phone-bar" aria-hidden="true">9:41</span>
+            <img src="landing/arbre.webp" width="640" height="1385" alt="Arbre par générations dans l'application" loading="lazy">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="galerie-titre">Une seule application pour tout</h3>
+    <div class="galerie" tabindex="0" role="group" aria-label="Écrans de l'application">
+      <figure *ngFor="let e of ecrans">
+        <div class="phone">
+          <div class="phone-screen">
+            <span class="phone-bar" aria-hidden="true">9:41</span>
+            <img [src]="e.image" [alt]="e.alt" loading="lazy" width="640" height="1385">
+          </div>
+        </div>
+        <figcaption><strong>{{ e.titre }}</strong>{{ e.texte }}</figcaption>
+      </figure>
+    </div>
+    <p class="galerie-note">Écrans de l'application, avec une famille de démonstration.</p>
   </div>
 </section>
 
@@ -284,9 +282,11 @@
 <section class="pricing" id="tarifs" *ngIf="plans.length > 0">
   <div class="container">
     <div class="sec-head">
-      <span class="sec-tag">Tarifs</span>
-      <h2>Un plan pour chaque famille</h2>
-      <p>Commencez gratuitement, évoluez quand votre arbre grandit. Sans engagement.</p>
+      <div>
+        <span class="eyebrow">Tarifs</span>
+        <h2>Un plan pour chaque famille</h2>
+      </div>
+      <p>Commencez gratuitement, évoluez quand votre arbre grandit.</p>
     </div>
     <div class="pricing-grid">
       <div class="price-card" *ngFor="let p of plans" [class.price-card-highlight]="p.nom === 'premium'">
@@ -294,7 +294,7 @@
         <h3 class="price-label">{{ p.label }}</h3>
         <div class="price-value">
           <span class="price-amount">{{ formatPrix(p) }}</span>
-          <span class="price-period" *ngIf="p.prix > 0">/an</span>
+          <span class="price-period" *ngIf="p.prix > 0">/mois</span>
         </div>
         <ul class="price-features">
           <li *ngFor="let f of p.features">
@@ -309,101 +309,13 @@
   </div>
 </section>
 
-<!-- ===== FAMILLES ===== -->
-<section class="familles" id="familles">
-  <div class="container">
-    <div class="sec-head">
-      <span class="sec-tag">Familles</span>
-      <h2>Des familles qui nous font confiance</h2>
-      <p>Rejoignez des centaines de familles qui ont choisi Mam Buudu pour préserver leur patrimoine.</p>
-    </div>
-    <div class="fam-grid">
-      <div class="fam-card" *ngFor="let f of familles">
-        <div class="fam-head">
-          <div class="fam-avatar" [style.background]="f.color + '22'" [style.color]="f.color">{{ f.initiale }}</div>
-          <div>
-            <p class="fam-name">Famille {{ f.nom }}</p>
-            <span class="fam-origin"><span class="material-icons-round">place</span>{{ f.origine }}</span>
-          </div>
-        </div>
-        <div class="fam-stats">
-          <div class="fam-stat"><span class="fam-stat-val" [style.color]="f.color">{{ f.membres }}</span><span class="fam-stat-label">Membres</span></div>
-          <div class="fam-stat"><span class="fam-stat-val" [style.color]="f.color">{{ f.generations }}</span><span class="fam-stat-label">Générations</span></div>
-          <div class="fam-stat"><span class="fam-stat-val" [style.color]="f.color">{{ f.unions }}</span><span class="fam-stat-label">Unions</span></div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ===== TESTIMONIALS ===== -->
-<section class="testimonials" id="temoignages">
-  <div class="container">
-    <div class="sec-head">
-      <span class="sec-tag sec-tag-dark">Témoignages</span>
-      <h2>Ce que disent nos utilisateurs</h2>
-      <p>Ils ont choisi Mam Buudu pour connecter leur famille à travers les générations.</p>
-    </div>
-    <div class="testi-wrap" *ngIf="testimonials[currentSlide] as t">
-      <div class="testi-card">
-        <span class="material-icons-round testi-quote-icon">format_quote</span>
-        <p class="testi-text">{{ t.texte }}</p>
-        <div class="testi-author">
-          <div class="testi-avatar" [style.background]="t.color + '33'" [style.color]="t.color">{{ t.initiale }}</div>
-          <div><div class="testi-name">{{ t.nom }}</div><div class="testi-role">{{ t.role }}</div></div>
-        </div>
-      </div>
-      <div class="testi-dots">
-        <button class="testi-dot" *ngFor="let s of testimonials; let i = index"
-                [class.active]="i === currentSlide" (click)="goToSlide(i)"></button>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ===== APPLICATION MOBILE ===== -->
-<section class="mobile-download">
-  <div class="container mobile-download-inner">
-    <div class="mdl-text">
-      <span class="sec-tag">Application mobile</span>
-      <h2>Emportez l'arbre de votre famille partout</h2>
-      <p>L'application mobile Mam Buudu est en cours de finalisation pour Android et iOS — retrouvez votre arbre, vos stories et vos proches, même hors connexion.</p>
-      <div class="mdl-badges">
-        <span class="store-badge store-badge-soon">
-          <span class="material-icons-round">apple</span>
-          <span class="store-badge-text"><small>Bientôt sur</small>App Store</span>
-        </span>
-        <span class="store-badge store-badge-soon">
-          <span class="material-icons-round">shop</span>
-          <span class="store-badge-text"><small>Bientôt sur</small>Google Play</span>
-        </span>
-      </div>
-    </div>
-    <div class="mdl-visual">
-      <svg width="220" height="300" viewBox="0 0 220 300" fill="none">
-        <rect x="10" y="10" width="200" height="280" rx="28" fill="#0F2A1E" stroke="#123B27" stroke-width="2"/>
-        <rect x="20" y="34" width="180" height="232" rx="10" fill="#F0FDF4"/>
-        <circle cx="110" cy="22" r="3" fill="#123B27"/>
-        <circle cx="60" cy="90" r="16" fill="#81C784"/>
-        <circle cx="110" cy="70" r="20" fill="#2E7D32"/>
-        <circle cx="160" cy="90" r="16" fill="#81C784"/>
-        <path d="M60 106 L60 140 M110 90 L110 140 M160 106 L160 140" stroke="#8B4513" stroke-width="3"/>
-        <path d="M60 140 L110 140 L160 140" stroke="#8B4513" stroke-width="3"/>
-        <rect x="40" y="150" width="140" height="10" rx="5" fill="#DCFCE7"/>
-        <rect x="40" y="170" width="100" height="10" rx="5" fill="#DCFCE7"/>
-        <rect x="40" y="190" width="120" height="10" rx="5" fill="#DCFCE7"/>
-      </svg>
-    </div>
-  </div>
-</section>
-
 <!-- ===== FAQ ===== -->
 <section class="faq" id="faq">
   <div class="container">
     <div class="faq-head">
       <div>
-        <span class="sec-tag">FAQ</span>
-        <h2>Foire aux questions</h2>
+        <span class="eyebrow">FAQ</span>
+        <h2>Vos questions</h2>
       </div>
       <div class="faq-toggle-all">
         <button class="faq-toggle-btn" (click)="setAllFaq(true)">Développer tout</button>
@@ -412,8 +324,7 @@
     </div>
     <div class="faq-list">
       <div class="faq-item" *ngFor="let f of faqs; let i = index" [class.open]="f.open">
-        <button class="faq-question" (click)="toggleFaq(i)">
-          <span class="faq-num">{{ (i + 1).toString().padStart(2, '0') }}/</span>
+        <button class="faq-question" (click)="toggleFaq(i)" [attr.aria-expanded]="f.open">
           <span class="faq-question-text">{{ f.question }}</span>
           <span class="material-icons-round faq-icon">{{ f.open ? 'remove' : 'add' }}</span>
         </button>
@@ -427,20 +338,17 @@
 
 <!-- ===== CTA FINAL ===== -->
 <section class="cta">
-  <div class="container">
-    <div class="cta-box">
-      <h2>Prêt à connecter votre famille ?</h2>
-      <p>Rejoignez des milliers de familles qui préservent leur histoire avec Mam Buudu.</p>
-      <div class="cta-actions">
-        <a routerLink="/auth/login" [queryParams]="{mode: 'viewonly'}" class="cta-btn cta-btn-primary">
-          <span class="material-icons-round">family_restroom</span>
-          Accéder à mon espace famille
-        </a>
-        <a routerLink="/auth/login" class="cta-btn cta-btn-ghost">
-          <span class="material-icons-round">admin_panel_settings</span>
-          Espace administrateur
-        </a>
-      </div>
+  <img class="hero-scene" src="landing/scene_village.svg" alt="" aria-hidden="true" loading="lazy">
+  <div class="hero-veil"></div>
+  <div class="container cta-inner">
+    <h2>Commencez par un nom. <em>La famille fera le reste.</em></h2>
+    <p>Vous, un parent, un grand-parent : la première fiche se remplit même sans date de naissance.</p>
+    <div class="hero-actions">
+      <a [routerLink]="isLoggedIn ? dashboardRoute : '/auth/register'" class="btn btn-or">
+        {{ isLoggedIn ? 'Retour à mon espace' : "Créer l'arbre de ma famille" }}
+        <span class="material-icons-round">arrow_forward</span>
+      </a>
+      <a *ngIf="!isLoggedIn" routerLink="/auth/login" [queryParams]="{mode: 'viewonly'}" class="btn btn-verre">J'ai un code famille</a>
     </div>
   </div>
 </section>
