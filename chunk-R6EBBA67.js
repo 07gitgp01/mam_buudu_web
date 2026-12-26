@@ -1,0 +1,1 @@
+import{a as o}from"./chunk-WVY62M2R.js";import{A as r,ob as t}from"./chunk-TABGJMA3.js";function f(n){return()=>{let i=r(o),a=r(t),e=i.getUser()?.role;return e&&n.includes(e)?!0:(a.navigate(e==="membre"||e==="viewonly"?["/famille"]:["/app/home"]),!1)}}export{f as a};
