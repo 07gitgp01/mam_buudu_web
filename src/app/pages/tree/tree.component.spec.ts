@@ -21,7 +21,8 @@ const PERSONNES = [
 const UNIONS = [union('u1', ['Fati', 'Boukary'], ['Awa']), union('u2', ['Ousmane'], ['Boukary'])];
 
 const api = { getPersonnes: () => of(PERSONNES), getUnions: () => of(UNIONS) } as unknown as ApiService;
-const auth = { getUser: () => ({ personneId: 'Awa' }) } as unknown as AuthService;
+let personneLiee: string | null = null;
+const auth = { getUser: () => ({ personneId: personneLiee }) } as unknown as AuthService;
 
 // Les mêmes modèles d'arbre existent côté gestionnaire et côté famille.
 const arbres = {
@@ -32,10 +33,16 @@ const arbres = {
 for (const [espace, creer] of Object.entries(arbres)) {
   describe(`Modèles d'arbre (${espace})`, () => {
     let arbre: ReturnType<typeof creer>;
-    beforeEach(() => { arbre = creer(); arbre.ngOnInit(); });
+    beforeEach(() => { personneLiee = null; arbre = creer(); arbre.ngOnInit(); });
     afterEach(() => arbre.ngOnDestroy());
 
-    it('Ancêtres : part de la personne liée au compte et remonte les générations', () => {
+    it('Ancêtres : part de la personne liée au compte', () => {
+      personneLiee = 'Boukary';
+      arbre.setViewMode('ancetres');
+      expect(arbre.ancetresRoot?.personne?.id).toBe('Boukary');
+    });
+
+    it("Ancêtres : sinon, part de l'ascendance la plus longue et remonte les générations", () => {
       arbre.setViewMode('ancetres');
       expect(arbre.ancetresRoot?.personne?.id).toBe('Awa');
       expect(arbre.ancetresRoot?.pere?.personne?.id).toBe('Boukary');

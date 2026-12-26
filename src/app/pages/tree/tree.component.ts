@@ -168,11 +168,33 @@ export class TreeComponent implements OnInit, OnDestroy {
     return list.slice(0, 30);
   }
 
+  /** Sans personne liée au compte : celle dont l'ascendance connue remonte le plus loin. */
+  private ascendanceLaPlusLongue(): string {
+    const parents = new Map<string, string[]>();
+    for (const u of this.allUnions) {
+      for (const f of u.filiations) {
+        if (!parents.has(f.enfantId)) parents.set(f.enfantId, u.participants.map(p => p.personneId));
+      }
+    }
+    const remontee = (id: string, chemin: Set<string>): number => {
+      if (chemin.has(id)) return 0; // boucle dans les données
+      const suite = new Set(chemin).add(id);
+      return Math.max(0, ...(parents.get(id) ?? []).map(p => 1 + remontee(p, suite)));
+    };
+    let meilleur = '';
+    let record = -1;
+    for (const p of this.allPersonnes) {
+      const n = remontee(p.id, new Set());
+      if (n > record) { record = n; meilleur = p.id; }
+    }
+    return meilleur;
+  }
+
   private initAncetresRoot(): void {
     const linkedId = this.auth.getUser()?.personneId;
     const defaultPerson = (linkedId && this.allPersonnes.some(p => p.id === linkedId))
       ? linkedId
-      : this.allPersonnes[0]?.id ?? '';
+      : this.ascendanceLaPlusLongue();
     this.setAncetresRoot(defaultPerson ? this.allPersonnes.find(p => p.id === defaultPerson) ?? null : null);
   }
 
