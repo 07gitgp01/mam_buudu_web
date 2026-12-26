@@ -110,10 +110,24 @@
           </span>
         </div>
 
-        <!-- Onglets identifiant -->
+        <!-- Mode de connexion -->
+        <div class="form-group">
+          <div class="mode-switch">
+            <button type="button" class="mode-btn" [class.active]="loginMode === 'membre'"
+                    (click)="setMode('membre')">
+              <span class="material-icons-round">person</span> Compte personnel
+            </button>
+            <button type="button" class="mode-btn" [class.active]="loginMode === 'viewonly'"
+                    (click)="setMode('viewonly')">
+              <span class="material-icons-round">visibility</span> Accès invité
+            </button>
+          </div>
+        </div>
+
+        <!-- Onglets identifiant (compte personnel uniquement) -->
         <div class="form-group">
           <label>Identifiant</label>
-          <div class="id-tabs">
+          <div class="id-tabs" *ngIf="loginMode === 'membre'">
             <button type="button" class="id-tab" [class.active]="activeTab === 'email'" (click)="setTab('email')">
               <span class="material-icons-round">email</span> Email
             </button>
@@ -213,11 +227,6 @@
       <div class="auth-footer">
         <p>Pas encore de compte ? <a routerLink="/auth/register">Créer un espace familial</a></p>
         <div class="footer-links">
-          <a routerLink="/famille/login" class="footer-link">
-            <span class="material-icons-round">people</span>
-            Espace famille
-          </a>
-          <span class="footer-sep">·</span>
           <a routerLink="/" class="footer-link">
             <span class="material-icons-round">home</span>
             Accueil

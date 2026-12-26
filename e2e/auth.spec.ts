@@ -22,10 +22,11 @@ test.describe('Connexion et accès par rôle', () => {
     await expect(page).toHaveURL(/\/auth\/login/);
   });
 
-  test("le lien lecture seule se connecte depuis l'espace famille", async ({ page }) => {
-    await page.goto('/famille/login');
+  test("le lien lecture seule se connecte depuis l'accès invité", async ({ page }) => {
+    await page.goto('/famille/login'); // ancien lien : redirigé vers la connexion unifiée
+    await expect(page).toHaveURL(/\/auth\/login/);
     await page.locator('[formcontrolname=familleCode]').fill(seed.code);
-    await page.locator('button', { hasText: /Username/ }).click();
+    await page.getByRole('button', { name: /Accès invité/ }).click();
     await page.locator('[formcontrolname=identifiant]').fill(seed.viewonly.username);
     await page.locator('[formcontrolname=password]').fill(seed.viewonly.password);
     await page.locator('button[type=submit]').click();

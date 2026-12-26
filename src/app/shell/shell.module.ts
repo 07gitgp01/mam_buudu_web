@@ -20,6 +20,7 @@ import { InviterComponent } from '../pages/inviter/inviter.component';
 import { HistoriqueComponent } from '../pages/historique/historique.component';
 import { GalerieComponent } from '../pages/galerie/galerie.component';
 import { LogoComponent } from '../shared/logo.component';
+import { RecipientPickerComponent } from '../shared/recipient-picker.component';
 
 @NgModule({
   declarations: [
@@ -39,6 +40,6 @@ import { LogoComponent } from '../shared/logo.component';
     HistoriqueComponent,
     GalerieComponent,
   ],
-  imports: [CommonModule, LogoComponent, RouterModule, FormsModule, ShellRoutingModule],
+  imports: [CommonModule, LogoComponent, RouterModule, FormsModule, ShellRoutingModule, RecipientPickerComponent],
 })
 export class ShellModule {}

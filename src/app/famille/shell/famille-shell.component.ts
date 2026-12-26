@@ -27,8 +27,10 @@ const PAGE_LABELS: Record<string, { label: string; icon: string }> = {
 })
 export class FamilleShellComponent implements OnInit, OnDestroy {
   sidebarOpen  = false;
+  isExpanded   = true;
   showUserMenu = false;
   currentPage  = PAGE_LABELS['/famille/home'];
+  isFullBleed  = false;
 
   /* ── Notifications ── */
   notifOpen  = false;
@@ -67,6 +69,7 @@ export class FamilleShellComponent implements OnInit, OnDestroy {
       .subscribe((e: NavigationEnd) => {
         const base = '/' + e.urlAfterRedirects.split('/').slice(1, 3).join('/');
         this.currentPage = PAGE_LABELS[base] ?? { label: 'Famille', icon: 'account_tree' };
+        this.isFullBleed = base === '/famille/arbre';
       });
   }
 
@@ -147,6 +150,10 @@ export class FamilleShellComponent implements OnInit, OnDestroy {
 
   logout(): void {
     this.auth.logout();
-    this.router.navigate(['/famille/login']);
+    this.router.navigate(['/auth/login']);
+  }
+
+  toggleExpand(): void {
+    this.isExpanded = !this.isExpanded;
   }
 }
