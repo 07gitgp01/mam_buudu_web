@@ -72,7 +72,7 @@ npm test          # navigateur avec rechargement
 npm run test:ci   # une passe, Chrome headless (CI / conteneur)
 ```
 
-**De bout en bout (Playwright)** : le web tourne avec `ng serve` et parle à une **API locale branchée sur une base de test jetable**. Les appels vers l'API de prod (URL en dur dans `src/app/core/api.config.ts`) sont redirigés vers l'API locale : les tests ne touchent jamais la prod.
+**De bout en bout (Playwright)** : le web tourne avec `ng serve` et parle à une **API locale branchée sur une base de test jetable**. En développement, l'URL de l'API vient de `src/environments/` : `ng serve` utilise des requêtes relatives (proxy vers `localhost:3000`), seul `ng build` (production) vise l'API de prod. Par sécurité, les e2e redirigent aussi tout appel vers la prod vers l'API locale.
 
 ```bash
 # 1. API locale (dépôt mam_buudu_api), base de test vide

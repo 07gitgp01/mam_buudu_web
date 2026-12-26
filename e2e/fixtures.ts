@@ -6,8 +6,9 @@ import { API_URL, PROD_API, Seed } from './api';
 export const seed: Seed = JSON.parse(readFileSync(join(__dirname, '.seed.json'), 'utf8'));
 
 /**
- * Le web appelle l'URL de prod en dur (src/app/core/api.config.ts) :
- * on redirige ces appels vers l'API locale pour ne JAMAIS toucher la prod.
+ * Avec `ng serve`, le web appelle /api en relatif (proxy → localhost:3000).
+ * Filet de sécurité : si un build de prod est testé, ses appels vers l'API
+ * de prod sont redirigés vers l'API locale, pour ne JAMAIS toucher la prod.
  * Toute erreur 5xx de l'API pendant un test le fait échouer.
  */
 export const test = base.extend<{ serverErrors: string[] }>({
