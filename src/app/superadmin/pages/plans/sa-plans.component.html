@@ -89,6 +89,7 @@
             <div class="sa-plan-prix">
               {{ p.prix === 0 ? 'Gratuit' : (p.prix | number) + ' FCFA' }}
               @if (p.prix > 0) { <small>/mois</small> }
+              @if (p.prix > 0 && p.prixAnnuel) { <br/><small>{{ p.prixAnnuel | number }} FCFA /an</small> }
             </div>
           </div>
 
@@ -120,7 +121,7 @@
             <div class="sa-plan-edit">
               <label>Label <span class="required">*</span></label>
               <input [(ngModel)]="p._editLabel" required/>
-              <label>Prix (FCFA) <span class="required">*</span></label>
+              <label>Prix (FCFA/mois) <span class="required">*</span></label>
               <input type="number" [(ngModel)]="p._editPrix" min="0" required/>
               <label>Max personnes (vide = illimité)</label>
               <input type="number" [(ngModel)]="p._editMax"/>

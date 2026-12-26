@@ -3,7 +3,8 @@ import { Router } from '@angular/router';
 import { catchError, of } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import { ApiService } from '../services/api.service';
-import { Plan } from '../models/plateforme.model';
+import { Periode, Plan } from '../models/plateforme.model';
+import { moisOfferts, montantPlan, offreAnnuelleDisponible } from '../models/tarifs';
 import { ThemeService } from '../services/theme.service';
 
 @Component({
@@ -94,6 +95,10 @@ export class LandingComponent implements OnInit {
 
   /* ---- Tarifs ---- */
   plans: Plan[] = [];
+  periode: Periode = 'mois';
+
+  get offreAnnuelle(): boolean { return offreAnnuelleDisponible(this.plans); }
+  get moisOfferts(): number { return moisOfferts(this.plans); }
 
   /* ---- FAQ ---- */
   faqs: { question: string; reponse: string; open: boolean }[] = [
@@ -136,9 +141,14 @@ export class LandingComponent implements OnInit {
     this.faqs.forEach(f => f.open = open);
   }
 
+  /** « /an » seulement si le montant affiché est bien annuel. */
+  unitePrix(plan: Plan): string {
+    return this.periode === 'annee' && plan.prixAnnuel ? '/an' : '/mois';
+  }
+
   formatPrix(plan: Plan): string {
     if (plan.prix === 0) return 'Gratuit';
-    return `${plan.prix.toLocaleString('fr-FR')} FCFA`;
+    return `${montantPlan(plan, this.periode).toLocaleString('fr-FR')} FCFA`;
   }
 
   navOpen = false;

@@ -3,6 +3,7 @@ export interface SaPlan {
   nom: string;
   label: string;
   prix: number;
+  prixAnnuel?: number;
   maxPersonnes: number | null;
   features: string[];
   _count?: { subscriptions: number };
