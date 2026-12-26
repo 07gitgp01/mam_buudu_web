@@ -49,7 +49,7 @@
   justify-content: center;
   flex-shrink: 0;
 
-  .material-icons-round { color: var(--primary); font-size: 18px !important; }
+  app-logo { color: var(--sb-text-hi, #1E293B); }
 }
 
 .brand-text {

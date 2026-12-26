@@ -8,6 +8,7 @@ import { RegisterComponent } from './register/register.component';
 import { ForgotPasswordComponent } from './forgot-password/forgot-password.component';
 import { ResetPasswordComponent } from './reset-password/reset-password.component';
 import { VerifyEmailComponent } from './verify-email/verify-email.component';
+import { LogoComponent } from '../shared/logo.component';
 
 @NgModule({
   declarations: [
@@ -17,6 +18,6 @@ import { VerifyEmailComponent } from './verify-email/verify-email.component';
     ResetPasswordComponent,
     VerifyEmailComponent,
   ],
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, AuthRoutingModule],
+  imports: [CommonModule, LogoComponent, FormsModule, ReactiveFormsModule, RouterModule, AuthRoutingModule],
 })
 export class AuthModule {}

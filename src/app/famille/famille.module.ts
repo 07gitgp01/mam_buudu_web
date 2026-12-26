@@ -15,6 +15,7 @@ import { FamilleTimelineComponent } from './pages/timeline/famille-timeline.comp
 import { FamilleProfilComponent }   from './pages/profil/famille-profil.component';
 import { FamilleInviterComponent }  from './pages/inviter/famille-inviter.component';
 import { FamilleGalerieComponent }  from './pages/galerie/famille-galerie.component';
+import { LogoComponent } from '../shared/logo.component';
 
 @NgModule({
   declarations: [
@@ -31,6 +32,7 @@ import { FamilleGalerieComponent }  from './pages/galerie/famille-galerie.compon
   ],
   imports: [
     CommonModule,
+    LogoComponent,
     RouterModule,
     FormsModule,
     ReactiveFormsModule,
