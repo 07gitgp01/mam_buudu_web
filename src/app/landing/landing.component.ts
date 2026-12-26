@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, of } from 'rxjs';
 import { AuthService } from '../services/auth.service';
@@ -6,31 +6,13 @@ import { ApiService } from '../services/api.service';
 import { Plan } from '../models/plateforme.model';
 import { ThemeService } from '../services/theme.service';
 
-interface FamilleCard {
-  nom: string;
-  initiale: string;
-  membres: number;
-  generations: number;
-  unions: number;
-  origine: string;
-  color: string;
-}
-
-interface Testimonial {
-  nom: string;
-  initiale: string;
-  role: string;
-  texte: string;
-  color: string;
-}
-
 @Component({
   selector: 'app-landing',
   templateUrl: './landing.component.html',
   styleUrl: './landing.component.scss',
   standalone: false,
 })
-export class LandingComponent implements OnInit, OnDestroy {
+export class LandingComponent implements OnInit {
   constructor(
     private auth: AuthService,
     private router: Router,
@@ -58,54 +40,56 @@ export class LandingComponent implements OnInit, OnDestroy {
     this.themeMenuOpen = false;
   }
 
-  /* ---- Stats animés ---- */
-  stats = { familles: 0, membres: 0, unions: 0, stories: 0 };
-  private targets = { familles: 420, membres: 18500, unions: 6200, stories: 34000 };
-  private interval: ReturnType<typeof setInterval> | null = null;
+  /* ---- Barre de navigation : transparente sur le héros, pleine ensuite ---- */
+  scrolled = false;
 
-  /* ---- Carousel témoignages ---- */
-  currentSlide = 0;
-  private slideTimer: ReturnType<typeof setInterval> | null = null;
+  @HostListener('window:scroll')
+  onScroll(): void {
+    this.scrolled = window.scrollY > 24;
+  }
 
-  familles: FamilleCard[] = [
-    { nom: 'Diallo',   initiale: 'D', membres: 127, generations: 5, unions: 38, origine: 'Guinée',    color: '#3B82F6' },
-    { nom: 'Konaté',   initiale: 'K', membres: 83,  generations: 4, unions: 25, origine: 'Mali',       color: '#8B5CF6' },
-    { nom: 'Baldé',    initiale: 'B', membres: 61,  generations: 3, unions: 18, origine: 'Sénégal',    color: '#EC4899' },
-    { nom: 'Traoré',   initiale: 'T', membres: 204, generations: 6, unions: 61, origine: 'Côte d\'Ivoire', color: '#F59E0B' },
-    { nom: 'Coulibaly',initiale: 'C', membres: 95,  generations: 4, unions: 29, origine: 'Burkina',    color: '#10B981' },
-    { nom: 'Camara',   initiale: 'C', membres: 48,  generations: 3, unions: 14, origine: 'Sierra Leone', color: '#6366F1' },
+  /* ---- Contenu ---- */
+  readonly reperes = [
+    { theme: 'Pour commencer', valeur: '50',  unite: 'membres gratuits', texte: 'de quoi réunir trois ou quatre générations' },
+    { theme: 'Souvenirs',      valeur: '3',   unite: 'formats',          texte: 'photo, vidéo et récit audio' },
+    { theme: 'Dates',          valeur: '0',   unite: 'date obligatoire', texte: "une année suffit, ou rien si personne ne s'en souvient" },
+    { theme: 'Accès',          valeur: '1',   unite: 'code famille',     texte: 'à partager avec vos proches' },
   ];
 
-  testimonials: Testimonial[] = [
+  readonly piliers = [
     {
-      nom: 'Ibrahim Diallo', initiale: 'ID', color: '#3B82F6',
-      role: 'Père de famille, Conakry',
-      texte: 'Mam Buudu a révolutionné la façon dont notre famille préserve son histoire. En quelques clics, mes enfants peuvent explorer cinq générations d\'ancêtres. C\'est un cadeau extraordinaire.',
+      icone: 'account_tree', titre: "L'arbre", image: 'landing/arbre.webp',
+      points: ['Plusieurs unions par personne', 'Coépouses et enfants de chaque lit', 'Lieu de naissance et de résidence', 'Export GEDCOM'],
     },
     {
-      nom: 'Fatoumata Konaté', initiale: 'FK', color: '#EC4899',
-      role: 'Enseignante, Bamako',
-      texte: 'L\'arbre généalogique est tellement beau et intuitif ! Toute la famille a été émerveillée lors de notre réunion annuelle. Mes tantes de 80 ans ont retrouvé des cousins perdus de vue depuis 30 ans.',
+      icone: 'mic', titre: 'Les souvenirs', image: 'landing/stories.webp',
+      points: ['La voix des aînés, enregistrée', 'Photos et vidéos de famille', 'Réactions et commentaires', 'Conservés dans les archives'],
     },
     {
-      nom: 'Oumar Baldé', initiale: 'OB', color: '#8B5CF6',
-      role: 'Ingénieur, Dakar',
-      texte: 'La fonctionnalité de synchronisation est parfaite. Mon frère à Paris, ma sœur à Montréal et moi à Dakar — on met tous à jour l\'arbre en temps réel. Notre famille est plus connectée que jamais.',
-    },
-    {
-      nom: 'Mariama Traoré', initiale: 'MT', color: '#F59E0B',
-      role: 'Médecin, Abidjan',
-      texte: 'Les stories familiales sont une fonctionnalité magnifique. Grand-mère a pu partager ses souvenirs et recettes traditionnelles. Ces moments sont désormais préservés pour nos petits-enfants.',
+      icone: 'event', titre: 'Les grands moments', image: 'landing/evenements.webp',
+      points: ['Naissances, mariages, décès', 'Réussites et voyages', "Rappels d'anniversaire", "Frise remplie depuis l'arbre"],
     },
   ];
 
-  features = [
-    { icon: 'account_tree',   title: 'Arbre généalogique', desc: 'Visualisez votre famille sur plusieurs générations avec un arbre interactif et élégant.',      color: '#3B82F6' },
-    { icon: 'auto_stories',   title: 'Stories familiales', desc: 'Partagez photos, anecdotes et traditions. Vos souvenirs racontés et préservés pour toujours.', color: '#8B5CF6' },
-    { icon: 'timeline',       title: 'Ligne du temps',     desc: 'Revivez les grands moments : naissances, mariages, accomplissements. Une histoire vivante.',    color: '#EC4899' },
-    { icon: 'lock',           title: 'Privé & Sécurisé',   desc: 'Vos données familiales sont chiffrées et accessibles uniquement aux membres invités.',          color: '#10B981' },
-    { icon: 'phone_android',  title: 'Application mobile', desc: 'Disponible sur Android et iOS. Votre famille dans votre poche, où que vous soyez.',             color: '#F59E0B' },
-    { icon: 'group_add',      title: 'Multi-rôles',        desc: 'Administrateurs, gestionnaires, membres — chaque rôle adapté à ses besoins.',                   color: '#6366F1' },
+  readonly etapes = [
+    { titre: "Créez l'espace",        texte: 'Un compte, le nom de la famille, et votre code est prêt.' },
+    { titre: 'Ajoutez les premiers',  texte: 'Vous, vos parents, vos grands-parents. Les dates peuvent attendre.' },
+    { titre: 'Partagez le code',      texte: 'Oncles, tantes et cousins vous rejoignent où qu\'ils soient.' },
+    { titre: 'Faites parler les aînés', texte: 'Chaque récit reste attaché à la mémoire de la famille.' },
+  ];
+
+  readonly roles = [
+    { icone: 'admin_panel_settings', titre: 'Administrateur', texte: "gère l'espace et les rôles" },
+    { icone: 'edit_note',            titre: 'Gestionnaire',   texte: "complète l'arbre" },
+    { icone: 'groups',               titre: 'Membre',         texte: 'consulte et partage ses souvenirs' },
+    { icone: 'visibility',           titre: 'Consultation',   texte: 'regarde, sans rien modifier' },
+  ];
+
+  readonly ecrans = [
+    { image: 'landing/accueil.webp',    titre: "L'accueil",      texte: 'La famille et ses nouvelles, dès l\'ouverture.', alt: "Écran d'accueil de l'application" },
+    { image: 'landing/arbre.webp',      titre: "L'arbre",        texte: 'Génération par génération, ou en graphe.',       alt: "Écran de l'arbre par générations" },
+    { image: 'landing/stories.webp',    titre: 'Les stories',    texte: 'Récits, photos et voix de la famille.',          alt: 'Écran des stories familiales' },
+    { image: 'landing/evenements.webp', titre: 'Les événements', texte: 'La frise des naissances et des unions.',         alt: 'Écran de la frise des événements' },
   ];
 
   /* ---- Tarifs ---- */
@@ -115,7 +99,7 @@ export class LandingComponent implements OnInit, OnDestroy {
   faqs: { question: string; reponse: string; open: boolean }[] = [
     {
       question: "Qu'est-ce que Mam Buudu ?",
-      reponse: "Mam Buudu est une plateforme de généalogie familiale qui vous permet de construire l'arbre de votre famille, de partager des stories et souvenirs, et de suivre les événements marquants — accessible en ligne comme hors ligne.",
+      reponse: "Mam Buudu est une plateforme de généalogie familiale qui vous permet de construire l'arbre de votre famille, de partager des stories et souvenirs et de suivre les événements marquants, depuis un ordinateur ou un téléphone.",
       open: true,
     },
     {
@@ -176,57 +160,7 @@ export class LandingComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.animateCounters();
-    this.startSlideTimer();
+    this.onScroll();
     this.api.getPlans().pipe(catchError(() => of([]))).subscribe(plans => this.plans = plans);
-  }
-
-  ngOnDestroy(): void {
-    if (this.interval) clearInterval(this.interval);
-    if (this.slideTimer) clearInterval(this.slideTimer);
-  }
-
-  private animateCounters(): void {
-    const duration = 2000;
-    const steps = 60;
-    const stepTime = duration / steps;
-    let step = 0;
-
-    this.interval = setInterval(() => {
-      step++;
-      const progress = step / steps;
-      const eased = 1 - Math.pow(1 - progress, 3);
-      this.stats.familles = Math.round(this.targets.familles * eased);
-      this.stats.membres   = Math.round(this.targets.membres   * eased);
-      this.stats.unions    = Math.round(this.targets.unions    * eased);
-      this.stats.stories   = Math.round(this.targets.stories   * eased);
-      if (step >= steps) {
-        this.stats = { ...this.targets };
-        clearInterval(this.interval!);
-      }
-    }, stepTime);
-  }
-
-  private startSlideTimer(): void {
-    this.slideTimer = setInterval(() => {
-      this.nextSlide();
-    }, 5000);
-  }
-
-  nextSlide(): void {
-    this.currentSlide = (this.currentSlide + 1) % this.testimonials.length;
-  }
-
-  prevSlide(): void {
-    this.currentSlide = (this.currentSlide - 1 + this.testimonials.length) % this.testimonials.length;
-  }
-
-  goToSlide(i: number): void {
-    this.currentSlide = i;
-  }
-
-  formatStat(n: number): string {
-    if (n >= 1000) return (n / 1000).toFixed(1).replace('.0', '') + 'k';
-    return n.toString();
   }
 }
