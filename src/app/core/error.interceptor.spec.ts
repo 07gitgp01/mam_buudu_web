@@ -68,12 +68,12 @@ describe('errorInterceptor', () => {
     expect(router.navigate).toHaveBeenCalledWith(['/auth/login']);
   });
 
-  it('401 : renvoie un membre ou le lien lecture seule vers /famille/login', () => {
+  it("401 : renvoie le lien lecture seule vers l'accès invité", () => {
     loginAs('viewonly');
     setup();
     http.get('/api/personnes').subscribe({ error: () => {} });
     ctrl.expectOne('/api/personnes').flush({}, { status: 401, statusText: 'U' });
-    expect(router.navigate).toHaveBeenCalledWith(['/famille/login']);
+    expect(router.navigate).toHaveBeenCalledWith(['/auth/login'], { queryParams: { mode: 'viewonly' } });
   });
 
   it('401 sur une route superadmin : ne touche pas à la session famille', () => {

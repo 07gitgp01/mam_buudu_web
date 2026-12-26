@@ -40,10 +40,10 @@ describe('Guards de navigation', () => {
   });
 
   describe('clientGuard (espace famille)', () => {
-    it('renvoie vers /famille/login sans session', () => {
+    it('renvoie vers /auth/login sans session', () => {
       loginAs(null);
       expect(run(clientGuard)).toBeFalse();
-      expect(router.navigate).toHaveBeenCalledWith(['/famille/login']);
+      expect(router.navigate).toHaveBeenCalledWith(['/auth/login']);
     });
   });
 

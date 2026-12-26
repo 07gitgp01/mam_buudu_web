@@ -30,7 +30,7 @@
       </div>
     </div>
     <ng-container *ngIf="!isLoggedIn">
-      <a routerLink="/famille/login" class="btn-nav-famille">
+      <a routerLink="/auth/login" [queryParams]="{mode: 'viewonly'}" class="btn-nav-famille">
         <span class="material-icons-round">people</span>
         Espace Famille
       </a>
@@ -94,7 +94,7 @@
   </div>
   <div class="nms-actions">
     <ng-container *ngIf="!isLoggedIn">
-      <a routerLink="/famille/login" class="nms-btn nms-btn-famille" (click)="navOpen=false">
+      <a routerLink="/auth/login" [queryParams]="{mode: 'viewonly'}" class="nms-btn nms-btn-famille" (click)="navOpen=false">
         <span class="material-icons-round">people</span>Espace Famille
       </a>
       <a routerLink="/auth/login" class="nms-btn nms-btn-admin" (click)="navOpen=false">
@@ -130,7 +130,7 @@
         <a routerLink="/auth/register" class="btn btn-or">
           Créer l'arbre de ma famille <span class="material-icons-round">arrow_forward</span>
         </a>
-        <a routerLink="/famille/login" class="btn btn-verre">J'ai un code famille</a>
+        <a routerLink="/auth/login" [queryParams]="{mode: 'viewonly'}" class="btn btn-verre">J'ai un code famille</a>
       </div>
       <div class="hero-actions" *ngIf="isLoggedIn">
         <a [routerLink]="dashboardRoute" class="btn btn-or">
@@ -348,7 +348,7 @@
         {{ isLoggedIn ? 'Retour à mon espace' : "Créer l'arbre de ma famille" }}
         <span class="material-icons-round">arrow_forward</span>
       </a>
-      <a *ngIf="!isLoggedIn" routerLink="/famille/login" class="btn btn-verre">J'ai un code famille</a>
+      <a *ngIf="!isLoggedIn" routerLink="/auth/login" [queryParams]="{mode: 'viewonly'}" class="btn btn-verre">J'ai un code famille</a>
     </div>
   </div>
 </section>
@@ -363,7 +363,7 @@
       <span class="footer-by">par Pbs</span>
     </div>
     <div class="footer-links">
-      <a routerLink="/famille/login">Espace Famille</a>
+      <a routerLink="/auth/login" [queryParams]="{mode: 'viewonly'}">Espace Famille</a>
       <a routerLink="/auth/login">Administration</a>
       <a routerLink="/auth/register">Créer un espace</a>
     </div>

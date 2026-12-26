@@ -34,5 +34,15 @@ for (const role of ['membre', 'viewonly'] as const) {
       await loginAs(page, session(), '/famille/arbre');
       await expect(page.getByText('Boukary').first()).toBeVisible();
     });
+
+    test("propose les quatre modèles d'arbre", async ({ page }) => {
+      await loginAs(page, session(), '/famille/arbre');
+      await page.getByRole('button', { name: /Ancêtres/ }).click();
+      await expect(page.locator('.an-card').first()).toBeVisible();
+      await page.getByRole('button', { name: /Éventail/ }).click();
+      await expect(page.locator('.fan-root')).toBeVisible();
+      await page.getByRole('button', { name: /Liste/ }).click();
+      await expect(page.getByRole('table')).toContainText('Boukary');
+    });
   });
 }

@@ -17,6 +17,7 @@ import { FamilleProfilComponent }   from './pages/profil/famille-profil.componen
 import { FamilleInviterComponent }  from './pages/inviter/famille-inviter.component';
 import { FamilleGalerieComponent }  from './pages/galerie/famille-galerie.component';
 import { LogoComponent } from '../shared/logo.component';
+import { RecipientPickerComponent } from '../shared/recipient-picker.component';
 
 @NgModule({
   declarations: [
@@ -39,6 +40,7 @@ import { LogoComponent } from '../shared/logo.component';
     FormsModule,
     ReactiveFormsModule,
     FamilleRoutingModule,
+    RecipientPickerComponent,
   ],
 })
 export class FamilleModule {}

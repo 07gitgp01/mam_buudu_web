@@ -84,10 +84,24 @@
           </span>
         </div>
 
-        <!-- Onglets identifiant -->
+        <!-- Mode de connexion -->
+        <div class="form-group">
+          <div class="fl-mode-switch">
+            <button type="button" class="fl-mode-btn" [class.active]="loginMode === 'membre'"
+                    (click)="setMode('membre')">
+              <span class="material-icons-round">person</span> Compte personnel
+            </button>
+            <button type="button" class="fl-mode-btn" [class.active]="loginMode === 'viewonly'"
+                    (click)="setMode('viewonly')">
+              <span class="material-icons-round">visibility</span> Accès invité
+            </button>
+          </div>
+        </div>
+
+        <!-- Onglets identifiant (compte personnel uniquement) -->
         <div class="form-group">
           <label>Identifiant</label>
-          <div class="fl-tabs">
+          <div class="fl-tabs" *ngIf="loginMode === 'membre'">
             <button type="button" class="fl-tab" [class.active]="activeTab === 'email'"
                     (click)="setTab('email')">
               <span class="material-icons-round">email</span> Email
