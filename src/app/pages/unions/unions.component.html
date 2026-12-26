@@ -334,22 +334,33 @@
   <div class="panel-body">
     <p class="panel-subtitle">Sélectionnez ou créez les enfants de ce couple</p>
 
-    <!-- Bouton toggle création rapide -->
-    <button class="qa-create-toggle" (click)="showCreateChild = !showCreateChild">
-      <span class="material-icons-round">{{ showCreateChild ? 'expand_less' : 'person_add' }}</span>
-      {{ showCreateChild ? 'Sélectionner un existant' : 'Créer un nouveau membre' }}
-    </button>
+    <!-- Bascule : sélectionner un membre existant / créer l'enfant -->
+    <div class="child-mode-switch">
+      <button type="button" class="qa-create-toggle" [class.active]="!showCreateChild" (click)="showCreateChild = false">
+        <span class="material-icons-round">group</span>
+        Choisir un membre existant
+      </button>
+      <button type="button" class="qa-create-toggle" [class.active]="showCreateChild" (click)="showCreateChild = true">
+        <span class="material-icons-round">person_add</span>
+        Créer l'enfant
+      </button>
+    </div>
 
-    <!-- Formulaire création rapide -->
+    <!-- Formulaire « Créer l'enfant » -->
     <div class="qa-create-form" *ngIf="showCreateChild">
+      <p class="form-legend"><span class="required">*</span> Champs obligatoires</p>
       <div class="form-group">
-        <label>Prénom(s) <span style="color:#EF4444">*</span></label>
-        <input type="text" [(ngModel)]="createChildForm.prenoms" placeholder="Prénom(s)" class="form-control" />
+        <label>Prénom(s) <span class="required">*</span></label>
+        <input type="text" [(ngModel)]="createChildForm.prenoms" placeholder="Prénom(s)" class="form-control"
+               [class.input-error]="createChildTouched && childErrors.prenoms" />
+        <div class="field-error" *ngIf="createChildTouched && childErrors.prenoms">{{ childErrors.prenoms }}</div>
       </div>
       <div class="form-row-2">
         <div class="form-group">
-          <label>Nom <span style="color:#EF4444">*</span></label>
-          <input type="text" [(ngModel)]="createChildForm.nomNaissance" placeholder="Nom" class="form-control" />
+          <label>Nom <span class="required">*</span></label>
+          <input type="text" [(ngModel)]="createChildForm.nomNaissance" placeholder="Nom" class="form-control"
+                 [class.input-error]="createChildTouched && childErrors.nomNaissance" />
+          <div class="field-error" *ngIf="createChildTouched && childErrors.nomNaissance">{{ childErrors.nomNaissance }}</div>
         </div>
         <div class="form-group">
           <label>Sexe</label>
@@ -359,17 +370,30 @@
           </select>
         </div>
       </div>
-      <div class="form-group">
-        <label>Année de naissance</label>
-        <input type="number" [(ngModel)]="createChildForm.dateNaissance" placeholder="2000" class="form-control" />
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Année de naissance</label>
+          <input type="number" [(ngModel)]="createChildForm.nais_annee" placeholder="2000" min="1850" class="form-control"
+                 [class.input-error]="createChildTouched && childErrors.nais_annee" />
+          <div class="field-error" *ngIf="createChildTouched && childErrors.nais_annee">{{ childErrors.nais_annee }}</div>
+        </div>
+        <div class="form-group">
+          <label>Mois</label>
+          <select [(ngModel)]="createChildForm.nais_mois" class="form-control"
+                  [class.input-error]="createChildTouched && childErrors.nais_mois">
+            <option value="">—</option>
+            <option *ngFor="let m of mois" [value]="m.val">{{ m.label }}</option>
+          </select>
+          <div class="field-error" *ngIf="createChildTouched && childErrors.nais_mois">{{ childErrors.nais_mois }}</div>
+        </div>
       </div>
-      <button class="btn-primary" style="width:100%"
-              (click)="createAndAddChild()"
-              [disabled]="createChildSaving || !createChildForm.prenoms || !createChildForm.nomNaissance">
-        <span class="material-icons-round spin" *ngIf="createChildSaving">sync</span>
-        <span class="material-icons-round" *ngIf="!createChildSaving">child_care</span>
-        {{ createChildSaving ? 'Création...' : 'Créer et ajouter comme enfant' }}
-      </button>
+      <div class="form-group">
+        <label>Site <span class="optional">(lieu de résidence)</span></label>
+        <input type="text" [(ngModel)]="createChildForm.site" maxlength="200" placeholder="Village, quartier, ville..." class="form-control" />
+      </div>
+      <div class="error-state" *ngIf="createChildErreur">
+        <span class="material-icons-round">error_outline</span>{{ createChildErreur }}
+      </div>
     </div>
 
     <!-- Sélection d'un membre existant -->
@@ -418,7 +442,12 @@
   </div>
   <div class="panel-footer">
     <button class="btn-ghost" (click)="closeEnfantPanel()">Annuler</button>
-    <button class="btn-primary" (click)="ajouterEnfants()" [disabled]="addingEnfant || enfantsSelectionnes.length === 0">
+<button class="btn-primary" *ngIf="showCreateChild" (click)="createAndAddChild()" [disabled]="createChildSaving">
+      <span class="material-icons-round spin" *ngIf="createChildSaving">sync</span>
+      <span class="material-icons-round" *ngIf="!createChildSaving">child_care</span>
+      {{ createChildSaving ? 'Création...' : 'Créer l\'enfant' }}
+    </button>
+    <button class="btn-primary" *ngIf="!showCreateChild" (click)="ajouterEnfants()" [disabled]="addingEnfant || enfantsSelectionnes.length === 0">
       <span class="material-icons-round spin" *ngIf="addingEnfant">sync</span>
       Ajouter ({{ enfantsSelectionnes.length }} sélectionné{{ enfantsSelectionnes.length > 1 ? 's' : '' }})
     </button>

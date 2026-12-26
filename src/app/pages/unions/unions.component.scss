@@ -441,6 +441,18 @@
   &:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
 }
 
+.child-mode-switch {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 4px;
+  .qa-create-toggle {
+    justify-content: center; border-style: solid;
+    background: var(--bg-muted); color: var(--text-secondary, inherit); border-color: var(--border);
+    &.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  }
+}
+
+.required { color: #DC2626; }
+.form-legend { font-size: 12px; color: var(--text-muted); margin: 0; }
+
 .qa-create-form {
   background: var(--bg-muted); border: 1px solid var(--border);
   border-radius: 12px; padding: 14px; margin-bottom: 12px;
