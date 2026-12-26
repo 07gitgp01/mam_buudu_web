@@ -27,7 +27,11 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
           const role = auth.getUser()?.role;
           auth.logout();
           toast.error('Votre session a expiré. Reconnectez-vous.');
-          router.navigate([role === 'membre' || role === 'viewonly' ? '/famille/login' : '/auth/login']);
+          if (role === 'viewonly') {
+            router.navigate(['/auth/login'], { queryParams: { mode: 'viewonly' } });
+          } else {
+            router.navigate(['/auth/login']);
+          }
           return throwError(() => err);
         }
 
