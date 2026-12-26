@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ApiService } from '../../services/api.service';
 import { QrcodeService } from '../../services/qrcode.service';
+import { LOGO_SVG } from '../../shared/logo-export';
 
 @Component({
   selector: 'app-inviter',
@@ -102,6 +103,7 @@ export class InviterComponent implements OnInit {
       <html>
         <head><title>QR invitation — ${this.familleNom}</title></head>
         <body style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;margin:0;font-family:sans-serif;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;font-size:22px;font-weight:600;color:#0E3B24">${LOGO_SVG}Mam Buudu</div>
           <img src="${this.qrUrl}" style="width:280px;height:280px" />
           <p style="margin-top:12px;font-size:18px;">Famille ${this.familleNom} — Code ${this.familleCode}</p>
         </body>

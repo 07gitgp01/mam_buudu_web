@@ -53,7 +53,7 @@
   &.fs-expanded { width: 260px; }
 }
 
-.fs-sidebar:not(.fs-expanded) .fs-brand { justify-content: center; padding: 4px 0 28px; }
+.fs-sidebar:not(.fs-expanded) .fs-brand { flex-direction: column; justify-content: center; gap: 8px; padding: 4px 0 20px; }
 .fs-sidebar:not(.fs-expanded) .fs-nav-item { justify-content: center; padding: 10px; }
 .fs-sidebar:not(.fs-expanded) .fs-home-link { justify-content: center; padding: 9px 0; }
 .fs-sidebar:not(.fs-expanded) .fs-user-card { justify-content: center; padding: 10px 0; }

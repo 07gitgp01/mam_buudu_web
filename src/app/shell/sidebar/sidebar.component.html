@@ -8,6 +8,7 @@
       </div>
       <span class="brand-text">Mam Buudu</span>
     </div>
+    <app-logo class="brand-mini" *ngIf="!isExpanded" [size]="30" variante="theme"></app-logo>
     <button class="toggle-btn" (click)="toggle()" [title]="isExpanded ? 'Réduire' : 'Agrandir'" [attr.aria-label]="isExpanded ? 'Réduire le menu' : 'Agrandir le menu'">
       <span class="material-icons-round">{{ isExpanded ? 'menu_open' : 'menu' }}</span>
     </button>

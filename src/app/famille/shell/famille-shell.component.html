@@ -12,7 +12,7 @@
   <aside class="fs-sidebar" [class.fs-sidebar-open]="sidebarOpen" [class.fs-expanded]="isExpanded">
     <div class="fs-sidebar-top">
       <div class="fs-brand">
-        <app-logo *ngIf="isExpanded" [size]="30" variante="theme"></app-logo>
+        <app-logo [size]="30" variante="theme"></app-logo>
         <span class="fs-brand-name" *ngIf="isExpanded">Mam Buudu</span>
         <!-- Bouton réduire/agrandir sur desktop -->
         <button class="fs-toggle-btn" (click)="toggleExpand()" [title]="isExpanded ? 'Réduire' : 'Agrandir'" [attr.aria-label]="isExpanded ? 'Réduire le menu' : 'Agrandir le menu'">
