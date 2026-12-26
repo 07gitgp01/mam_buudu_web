@@ -2,7 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { forkJoin } from 'rxjs';
 import { Personne } from '../../models/personne.model';
 import { Famille } from '../../models/utilisateur.model';
-import { Membre, Plan, Subscription } from '../../models/plateforme.model';
+import { Membre, Periode, Plan, Subscription } from '../../models/plateforme.model';
+import { moisOfferts, montantPlan, offreAnnuelleDisponible } from '../../models/tarifs';
 import { ApiService } from '../../services/api.service';
 import { QrcodeService } from '../../services/qrcode.service';
 
@@ -35,6 +36,7 @@ export class AdminComponent implements OnInit {
   subscription: Subscription | null = null;
   plans: Plan[] = [];
   showPlanModal  = false;
+  periode: Periode = 'mois';
   checkoutLoading: string | null = null;
 
   viewonlyCreds: { viewonlyUsername: string; viewonlyPassword: string; familleCode: string } | null = null;
@@ -302,10 +304,27 @@ export class AdminComponent implements OnInit {
     return (planId: string) => this.subscription?.plan?.id === planId;
   }
 
+  get offreAnnuelle(): boolean { return offreAnnuelleDisponible(this.plans); }
+  get moisOfferts(): number { return moisOfferts(this.plans); }
+
+  montant(plan: Plan): string { return montantPlan(plan, this.periode).toLocaleString('fr-FR'); }
+
+  /** Le plan actuel se prolonge s'il a une échéance (pas s'il a été accordé sans limite). */
+  peutProlonger(plan: Plan): boolean {
+    return plan.prix > 0 && this.isCurrentPlan(plan.id) && !!this.subscription?.dateFin;
+  }
+
+  libelleChoix(plan: Plan): string {
+    if (plan.prix === 0) return this.isCurrentPlan(plan.id) ? 'Plan actuel' : 'Gratuit';
+    if (this.checkoutLoading === plan.id) return 'Redirection…';
+    if (this.peutProlonger(plan)) return this.periode === 'annee' ? "Prolonger d'un an" : "Prolonger d'un mois";
+    return this.isCurrentPlan(plan.id) ? 'Plan actuel' : 'Choisir ce plan';
+  }
+
   choosePlan(planId: string): void {
     if (planId === 'plan_gratuit' || this.checkoutLoading) return;
     this.checkoutLoading = planId;
-    this.api.checkoutPlan(planId).subscribe({
+    this.api.checkoutPlan(planId, this.periode).subscribe({
       next: ({ paymentUrl }) => {
         this.checkoutLoading = null;
         window.location.href = paymentUrl;

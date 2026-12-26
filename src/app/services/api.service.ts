@@ -6,7 +6,7 @@ import { Personne } from '../models/personne.model';
 import { Union } from '../models/union.model';
 import { Famille } from '../models/utilisateur.model';
 import { Story, PaginatedStories } from '../models/story.model';
-import { Membre, Plan, Subscription, NotificationItem } from '../models/plateforme.model';
+import { Membre, Periode, Plan, Subscription, NotificationItem } from '../models/plateforme.model';
 import { PaginatedActivity } from '../models/activity.model';
 import { PaginatedPhotos } from '../models/photo.model';
 
@@ -234,8 +234,8 @@ export class ApiService {
     return this.http.get<Plan[]>(`${this.base}/api/subscription/plans`);
   }
 
-  checkoutPlan(planId: string): Observable<{ paymentUrl: string; transactionId: string }> {
-    return this.http.post<{ paymentUrl: string; transactionId: string }>(`${this.base}/api/subscription/checkout`, { planId });
+  checkoutPlan(planId: string, periode: Periode = 'mois'): Observable<{ paymentUrl: string; transactionId: string }> {
+    return this.http.post<{ paymentUrl: string; transactionId: string }>(`${this.base}/api/subscription/checkout`, { planId, periode });
   }
 
   /* === Export === */

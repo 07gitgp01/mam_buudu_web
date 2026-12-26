@@ -285,6 +285,10 @@
             </p>
           </div>
 
+          <p class="adm-echeance" *ngIf="subscription.dateFin && subscription.statut === 'actif'">
+            Actif jusqu'au {{ subscription.dateFin | date:'dd/MM/yyyy' }}
+          </p>
+
           <!-- Bouton upgrade -->
           <button class="adm-upgrade-btn" (click)="showPlanModal = true" *ngIf="subscription.plan?.prix === 0">
             <span class="material-icons-round">bolt</span>
@@ -387,6 +391,13 @@
         </button>
       </div>
 
+      <div class="plan-periode" role="group" aria-label="Période de paiement" *ngIf="offreAnnuelle">
+        <button type="button" [class.active]="periode === 'mois'" [attr.aria-pressed]="periode === 'mois'" (click)="periode = 'mois'">Au mois</button>
+        <button type="button" [class.active]="periode === 'annee'" [attr.aria-pressed]="periode === 'annee'" (click)="periode = 'annee'">
+          À l'année <span *ngIf="moisOfferts > 0">{{ moisOfferts }} mois offerts</span>
+        </button>
+      </div>
+
       <div class="plan-cards">
         <div class="plan-card"
              *ngFor="let plan of plans"
@@ -399,8 +410,8 @@
           <div class="plan-card-header">
             <h4>{{ plan.label }}</h4>
             <div class="plan-price">
-              <span class="plan-price-amount">{{ plan.prix | number }}</span>
-              <span class="plan-price-unit">{{ plan.prix === 0 ? 'FCFA' : 'FCFA/mois' }}</span>
+              <span class="plan-price-amount">{{ montant(plan) }}</span>
+              <span class="plan-price-unit">{{ plan.prix === 0 ? 'FCFA' : periode === 'annee' && plan.prixAnnuel ? 'FCFA/an' : 'FCFA/mois' }}</span>
             </div>
             <p class="plan-limit">
               {{ plan.maxPersonnes === null ? 'Membres illimités' : plan.maxPersonnes + ' membres max' }}
@@ -415,14 +426,14 @@
           </ul>
 
           <button class="plan-choose-btn"
-                  [class.plan-choose-btn--current]="isCurrentPlan(plan.id)"
+                  [class.plan-choose-btn--current]="isCurrentPlan(plan.id) && !peutProlonger(plan)"
                   [class.plan-choose-btn--premium]="plan.nom === 'premium'"
                   [class.plan-choose-btn--plus]="plan.nom === 'famille_plus'"
-                  [disabled]="isCurrentPlan(plan.id) || checkoutLoading !== null || plan.prix === 0"
+                  [disabled]="(isCurrentPlan(plan.id) && !peutProlonger(plan)) || checkoutLoading !== null || plan.prix === 0"
                   (click)="choosePlan(plan.id)">
             <span class="material-icons-round spin" *ngIf="checkoutLoading === plan.id">sync</span>
-            <span class="material-icons-round" *ngIf="checkoutLoading !== plan.id && !isCurrentPlan(plan.id) && plan.prix > 0">bolt</span>
-            {{ isCurrentPlan(plan.id) ? 'Plan actuel' : plan.prix === 0 ? 'Gratuit' : checkoutLoading === plan.id ? 'Redirection…' : 'Choisir ce plan' }}
+            <span class="material-icons-round" *ngIf="checkoutLoading !== plan.id && (!isCurrentPlan(plan.id) || peutProlonger(plan)) && plan.prix > 0">bolt</span>
+            {{ libelleChoix(plan) }}
           </button>
         </div>
       </div>

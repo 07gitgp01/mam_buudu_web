@@ -288,13 +288,19 @@
       </div>
       <p>Commencez gratuitement, évoluez quand votre arbre grandit.</p>
     </div>
+    <div class="periode" role="group" aria-label="Période de paiement" *ngIf="offreAnnuelle">
+      <button type="button" [class.active]="periode === 'mois'" [attr.aria-pressed]="periode === 'mois'" (click)="periode = 'mois'">Au mois</button>
+      <button type="button" [class.active]="periode === 'annee'" [attr.aria-pressed]="periode === 'annee'" (click)="periode = 'annee'">
+        À l'année <span class="periode-offre" *ngIf="moisOfferts > 0">{{ moisOfferts }} mois offerts</span>
+      </button>
+    </div>
     <div class="pricing-grid">
       <div class="price-card" *ngFor="let p of plans" [class.price-card-highlight]="p.nom === 'premium'">
         <span class="price-badge" *ngIf="p.nom === 'premium'">Le plus populaire</span>
         <h3 class="price-label">{{ p.label }}</h3>
         <div class="price-value">
           <span class="price-amount">{{ formatPrix(p) }}</span>
-          <span class="price-period" *ngIf="p.prix > 0">/mois</span>
+          <span class="price-period" *ngIf="p.prix > 0">{{ unitePrix(p) }}</span>
         </div>
         <ul class="price-features">
           <li *ngFor="let f of p.features">

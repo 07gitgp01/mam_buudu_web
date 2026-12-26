@@ -17,10 +17,13 @@ export interface Plan {
   id: string;
   nom: string;
   label: string;
-  prix: number;
+  prix: number; // FCFA par mois
+  prixAnnuel?: number; // FCFA pour 12 mois, calculé par l'API
   maxPersonnes: number | null; // null = illimité
   features: string[];
 }
+
+export type Periode = 'mois' | 'annee';
 
 export interface Subscription {
   plan: Plan | null;
