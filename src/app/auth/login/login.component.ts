@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { AuthService } from '../../services/auth.service';
+import { AuthService, AuthUser } from '../../services/auth.service';
 
 export interface Country { iso: string; name: string; dial: string; }
 
@@ -81,6 +81,18 @@ export class LoginComponent {
            this.activeTab === 'username' ? 'badge'    : 'phone';
   }
 
+  onGoogleLogin(user: AuthUser): void {
+    this.redirectAfterLogin(user.role);
+  }
+
+  private redirectAfterLogin(role: string): void {
+    if (role === 'admin' || role === 'gestionnaire') {
+      this.router.navigate(['/app/home']);
+    } else {
+      this.router.navigate(['/famille']);
+    }
+  }
+
   submit(): void {
     if (this.activeTab === 'telephone') {
       this.updatePhoneIdentifiant();
@@ -89,14 +101,7 @@ export class LoginComponent {
     this.loading = true;
     this.errorMsg = '';
     this.auth.login(this.form.value).subscribe({
-      next: () => {
-        const role = this.auth.getUser()?.role ?? '';
-        if (role === 'admin' || role === 'gestionnaire') {
-          this.router.navigate(['/app/home']);
-        } else {
-          this.router.navigate(['/famille']);
-        }
-      },
+      next: () => this.redirectAfterLogin(this.auth.getUser()?.role ?? ''),
       error: (err) => {
         this.errorMsg = err?.error?.error ?? 'Identifiants incorrects.';
         this.loading = false;

@@ -74,6 +74,8 @@
         <p>Entrez vos identifiants pour rejoindre l'espace familial</p>
       </div>
 
+      <app-google-login [familleCode]="f['familleCode'].value" (loggedIn)="onGoogleLogin()"></app-google-login>
+
       <form [formGroup]="form" (ngSubmit)="submit()">
 
         <!-- Code famille -->
