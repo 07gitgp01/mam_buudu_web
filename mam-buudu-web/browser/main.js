@@ -1,54 +1,50 @@
 import {
-  roleGuard
-} from "./chunk-UTEEPMVE.js";
+  ToastService
+} from "./chunk-OQGG6VTN.js";
 import {
+  roleGuard
+} from "./chunk-UUSVOCS4.js";
+import {
+  ApiService,
   LoadingService,
+  ServiceWorkerModule,
   ThemeService
-} from "./chunk-IWM4FSC5.js";
+} from "./chunk-OQPKGRDY.js";
 import {
   AuthService
-} from "./chunk-FQNE2UNS.js";
+} from "./chunk-3BB7U3NX.js";
 import {
-  ApplicationRef,
+  AsyncPipe,
   BrowserModule,
   Component,
-  Injectable,
-  InjectionToken,
-  Injector,
-  NEVER,
+  HttpErrorResponse,
   NavigationEnd,
   NgForOf,
   NgIf,
   NgModule,
-  NgZone,
-  Observable,
   Renderer2,
   Router,
   RouterLink,
   RouterModule,
   RouterOutlet,
-  RuntimeError,
-  Subject,
+  catchError,
   filter,
   finalize,
-  formatRuntimeError,
   inject,
   isDevMode,
-  makeEnvironmentProviders,
-  map,
+  of,
   platformBrowser,
-  provideAppInitializer,
   provideBrowserGlobalErrorListeners,
   provideHttpClient,
   setClassMetadata,
-  switchMap,
-  take,
+  throwError,
   withInterceptors,
   ɵsetClassDebugInfo,
   ɵɵadvance,
+  ɵɵattribute,
+  ɵɵclassMap,
   ɵɵclassProp,
   ɵɵdefineComponent,
-  ɵɵdefineInjectable,
   ɵɵdefineInjector,
   ɵɵdefineNgModule,
   ɵɵdirectiveInject,
@@ -58,11 +54,12 @@ import {
   ɵɵelementEnd,
   ɵɵelementStart,
   ɵɵgetCurrentView,
-  ɵɵinject,
   ɵɵlistener,
   ɵɵnamespaceHTML,
   ɵɵnamespaceSVG,
   ɵɵnextContext,
+  ɵɵpipe,
+  ɵɵpipeBind1,
   ɵɵproperty,
   ɵɵresetView,
   ɵɵrestoreView,
@@ -71,559 +68,10 @@ import {
   ɵɵtext,
   ɵɵtextInterpolate,
   ɵɵtextInterpolate1
-} from "./chunk-WU2I6PFW.js";
+} from "./chunk-UZMMFXAY.js";
 import {
   __spreadValues
 } from "./chunk-YP43Q66R.js";
-
-// node_modules/@angular/service-worker/fesm2022/service-worker.mjs
-var ERR_SW_NOT_SUPPORTED = "Service workers are disabled or not supported by this browser";
-var NgswCommChannel = class {
-  serviceWorker;
-  worker;
-  registration;
-  events;
-  constructor(serviceWorker, injector) {
-    this.serviceWorker = serviceWorker;
-    if (!serviceWorker) {
-      this.worker = this.events = this.registration = new Observable((subscriber) => subscriber.error(new RuntimeError(5601, (typeof ngDevMode === "undefined" || ngDevMode) && ERR_SW_NOT_SUPPORTED)));
-    } else {
-      let currentWorker = null;
-      const workerSubject = new Subject();
-      this.worker = new Observable((subscriber) => {
-        if (currentWorker !== null) {
-          subscriber.next(currentWorker);
-        }
-        return workerSubject.subscribe((v) => subscriber.next(v));
-      });
-      const updateController = () => {
-        const {
-          controller
-        } = serviceWorker;
-        if (controller === null) {
-          return;
-        }
-        currentWorker = controller;
-        workerSubject.next(currentWorker);
-      };
-      serviceWorker.addEventListener("controllerchange", updateController);
-      updateController();
-      this.registration = this.worker.pipe(switchMap(() => serviceWorker.getRegistration().then((registration) => {
-        if (!registration) {
-          throw new RuntimeError(5601, (typeof ngDevMode === "undefined" || ngDevMode) && ERR_SW_NOT_SUPPORTED);
-        }
-        return registration;
-      })));
-      const _events = new Subject();
-      this.events = _events.asObservable();
-      const messageListener = (event) => {
-        const {
-          data
-        } = event;
-        if (data?.type) {
-          _events.next(data);
-        }
-      };
-      serviceWorker.addEventListener("message", messageListener);
-      const appRef = injector?.get(ApplicationRef, null, {
-        optional: true
-      });
-      appRef?.onDestroy(() => {
-        serviceWorker.removeEventListener("controllerchange", updateController);
-        serviceWorker.removeEventListener("message", messageListener);
-      });
-    }
-  }
-  postMessage(action, payload) {
-    return new Promise((resolve) => {
-      this.worker.pipe(take(1)).subscribe((sw) => {
-        sw.postMessage(__spreadValues({
-          action
-        }, payload));
-        resolve();
-      });
-    });
-  }
-  postMessageWithOperation(type, payload, operationNonce) {
-    const waitForOperationCompleted = this.waitForOperationCompleted(operationNonce);
-    const postMessage = this.postMessage(type, payload);
-    return Promise.all([postMessage, waitForOperationCompleted]).then(([, result]) => result);
-  }
-  generateNonce() {
-    return Math.round(Math.random() * 1e7);
-  }
-  eventsOfType(type) {
-    let filterFn;
-    if (typeof type === "string") {
-      filterFn = (event) => event.type === type;
-    } else {
-      filterFn = (event) => type.includes(event.type);
-    }
-    return this.events.pipe(filter(filterFn));
-  }
-  nextEventOfType(type) {
-    return this.eventsOfType(type).pipe(take(1));
-  }
-  waitForOperationCompleted(nonce) {
-    return new Promise((resolve, reject) => {
-      this.eventsOfType("OPERATION_COMPLETED").pipe(filter((event) => event.nonce === nonce), take(1), map((event) => {
-        if (event.result !== void 0) {
-          return event.result;
-        }
-        throw new Error(event.error);
-      })).subscribe({
-        next: resolve,
-        error: reject
-      });
-    });
-  }
-  get isEnabled() {
-    return !!this.serviceWorker;
-  }
-};
-var SwPush = class _SwPush {
-  sw;
-  /**
-   * Emits the payloads of the received push notification messages.
-   */
-  messages;
-  /**
-   * Emits the payloads of the received push notification messages as well as the action the user
-   * interacted with. If no action was used the `action` property contains an empty string `''`.
-   *
-   * Note that the `notification` property does **not** contain a
-   * [Notification][Mozilla Notification] object but rather a
-   * [NotificationOptions](https://notifications.spec.whatwg.org/#dictdef-notificationoptions)
-   * object that also includes the `title` of the [Notification][Mozilla Notification] object.
-   *
-   * [Mozilla Notification]: https://developer.mozilla.org/en-US/docs/Web/API/Notification
-   *
-   * @see [Notification click handling](ecosystem/service-workers/push-notifications#notification-click-handling)
-   *
-   */
-  notificationClicks;
-  /**
-   * Emits the payloads of notifications that were closed, along with the action (if any)
-   * associated with the close event. If no action was used, the `action` property contains
-   * an empty string `''`.
-   *
-   * Note that the `notification` property does **not** contain a
-   * [Notification][Mozilla Notification] object but rather a
-   * [NotificationOptions](https://notifications.spec.whatwg.org/#dictdef-notificationoptions)
-   * object that also includes the `title` of the [Notification][Mozilla Notification] object.
-   *
-   * [Mozilla Notification]: https://developer.mozilla.org/en-US/docs/Web/API/Notification
-   */
-  notificationCloses;
-  /**
-   * Emits updates to the push subscription, including both the previous (`oldSubscription`)
-   * and current (`newSubscription`) values. Either subscription may be `null`, depending on
-   * the context:
-   *
-   * - `oldSubscription` is `null` if no previous subscription existed.
-   * - `newSubscription` is `null` if the subscription was invalidated and not replaced.
-   *
-   * This stream allows clients to react to automatic changes in push subscriptions,
-   * such as those triggered by browser expiration or key rotation.
-   *
-   * [Push API]: https://w3c.github.io/push-api
-   */
-  pushSubscriptionChanges;
-  /**
-   * Emits the currently active
-   * [PushSubscription](https://developer.mozilla.org/en-US/docs/Web/API/PushSubscription)
-   * associated to the Service Worker registration or `null` if there is no subscription.
-   */
-  subscription;
-  /**
-   * True if the Service Worker is enabled (supported by the browser and enabled via
-   * `ServiceWorkerModule`).
-   */
-  get isEnabled() {
-    return this.sw.isEnabled;
-  }
-  pushManager = null;
-  subscriptionChanges = new Subject();
-  constructor(sw) {
-    this.sw = sw;
-    if (!sw.isEnabled) {
-      this.messages = NEVER;
-      this.notificationClicks = NEVER;
-      this.notificationCloses = NEVER;
-      this.pushSubscriptionChanges = NEVER;
-      this.subscription = NEVER;
-      return;
-    }
-    this.messages = this.sw.eventsOfType("PUSH").pipe(map((message) => message.data));
-    this.notificationClicks = this.sw.eventsOfType("NOTIFICATION_CLICK").pipe(map((message) => message.data));
-    this.notificationCloses = this.sw.eventsOfType("NOTIFICATION_CLOSE").pipe(map((message) => message.data));
-    this.pushSubscriptionChanges = this.sw.eventsOfType("PUSH_SUBSCRIPTION_CHANGE").pipe(map((message) => message.data));
-    this.pushManager = this.sw.registration.pipe(map((registration) => registration.pushManager));
-    const workerDrivenSubscriptions = this.pushManager.pipe(switchMap((pm) => pm.getSubscription()));
-    this.subscription = new Observable((subscriber) => {
-      const workerDrivenSubscription = workerDrivenSubscriptions.subscribe(subscriber);
-      const subscriptionChanges = this.subscriptionChanges.subscribe(subscriber);
-      return () => {
-        workerDrivenSubscription.unsubscribe();
-        subscriptionChanges.unsubscribe();
-      };
-    });
-  }
-  /**
-   * Subscribes to Web Push Notifications,
-   * after requesting and receiving user permission.
-   *
-   * @param options An object containing the `serverPublicKey` string.
-   * @returns A Promise that resolves to the new subscription object.
-   */
-  requestSubscription(options) {
-    if (!this.sw.isEnabled || this.pushManager === null) {
-      return Promise.reject(new Error(ERR_SW_NOT_SUPPORTED));
-    }
-    const pushOptions = {
-      userVisibleOnly: true
-    };
-    let key = this.decodeBase64(options.serverPublicKey.replace(/_/g, "/").replace(/-/g, "+"));
-    let applicationServerKey = new Uint8Array(new ArrayBuffer(key.length));
-    for (let i = 0; i < key.length; i++) {
-      applicationServerKey[i] = key.charCodeAt(i);
-    }
-    pushOptions.applicationServerKey = applicationServerKey;
-    return new Promise((resolve, reject) => {
-      this.pushManager.pipe(switchMap((pm) => pm.subscribe(pushOptions)), take(1)).subscribe({
-        next: (sub) => {
-          this.subscriptionChanges.next(sub);
-          resolve(sub);
-        },
-        error: reject
-      });
-    });
-  }
-  /**
-   * Unsubscribes from Service Worker push notifications.
-   *
-   * @returns A Promise that is resolved when the operation succeeds, or is rejected if there is no
-   *          active subscription or the unsubscribe operation fails.
-   */
-  unsubscribe() {
-    if (!this.sw.isEnabled) {
-      return Promise.reject(new Error(ERR_SW_NOT_SUPPORTED));
-    }
-    const doUnsubscribe = (sub) => {
-      if (sub === null) {
-        throw new RuntimeError(5602, (typeof ngDevMode === "undefined" || ngDevMode) && "Not subscribed to push notifications.");
-      }
-      return sub.unsubscribe().then((success) => {
-        if (!success) {
-          throw new RuntimeError(5603, (typeof ngDevMode === "undefined" || ngDevMode) && "Unsubscribe failed!");
-        }
-        this.subscriptionChanges.next(null);
-      });
-    };
-    return new Promise((resolve, reject) => {
-      this.subscription.pipe(take(1), switchMap(doUnsubscribe)).subscribe({
-        next: resolve,
-        error: reject
-      });
-    });
-  }
-  decodeBase64(input) {
-    return atob(input);
-  }
-  static \u0275fac = function SwPush_Factory(__ngFactoryType__) {
-    return new (__ngFactoryType__ || _SwPush)(\u0275\u0275inject(NgswCommChannel));
-  };
-  static \u0275prov = /* @__PURE__ */ \u0275\u0275defineInjectable({
-    token: _SwPush,
-    factory: _SwPush.\u0275fac
-  });
-};
-(() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(SwPush, [{
-    type: Injectable
-  }], () => [{
-    type: NgswCommChannel
-  }], null);
-})();
-var SwUpdate = class _SwUpdate {
-  sw;
-  /**
-   * Emits a `VersionDetectedEvent` event whenever a new version is detected on the server.
-   *
-   * Emits a `VersionInstallationFailedEvent` event whenever checking for or downloading a new
-   * version fails.
-   *
-   * Emits a `VersionReadyEvent` event whenever a new version has been downloaded and is ready for
-   * activation.
-   *
-   * @see [Version updates](ecosystem/service-workers/communications#version-updates)
-   *
-   */
-  versionUpdates;
-  /**
-   * Emits an `UnrecoverableStateEvent` event whenever the version of the app used by the service
-   * worker to serve this client is in a broken state that cannot be recovered from without a full
-   * page reload.
-   */
-  unrecoverable;
-  /**
-   * True if the Service Worker is enabled (supported by the browser and enabled via
-   * `ServiceWorkerModule`).
-   */
-  get isEnabled() {
-    return this.sw.isEnabled;
-  }
-  ongoingCheckForUpdate = null;
-  constructor(sw) {
-    this.sw = sw;
-    if (!sw.isEnabled) {
-      this.versionUpdates = NEVER;
-      this.unrecoverable = NEVER;
-      return;
-    }
-    this.versionUpdates = this.sw.eventsOfType(["VERSION_DETECTED", "VERSION_INSTALLATION_FAILED", "VERSION_READY", "NO_NEW_VERSION_DETECTED"]);
-    this.unrecoverable = this.sw.eventsOfType("UNRECOVERABLE_STATE");
-  }
-  /**
-   * Checks for an update and waits until the new version is downloaded from the server and ready
-   * for activation.
-   *
-   * @returns a promise that
-   * - resolves to `true` if a new version was found and is ready to be activated.
-   * - resolves to `false` if no new version was found
-   * - rejects if any error occurs
-   */
-  checkForUpdate() {
-    if (!this.sw.isEnabled) {
-      return Promise.reject(new Error(ERR_SW_NOT_SUPPORTED));
-    }
-    if (this.ongoingCheckForUpdate) {
-      return this.ongoingCheckForUpdate;
-    }
-    const nonce = this.sw.generateNonce();
-    this.ongoingCheckForUpdate = this.sw.postMessageWithOperation("CHECK_FOR_UPDATES", {
-      nonce
-    }, nonce).finally(() => {
-      this.ongoingCheckForUpdate = null;
-    });
-    return this.ongoingCheckForUpdate;
-  }
-  /**
-   * Updates the current client (i.e. browser tab) to the latest version that is ready for
-   * activation.
-   *
-   * In most cases, you should not use this method and instead should update a client by reloading
-   * the page.
-   *
-   * <div class="docs-alert docs-alert-important">
-   *
-   * Updating a client without reloading can easily result in a broken application due to a version
-   * mismatch between the application shell and other page resources,
-   * such as lazy-loaded chunks, whose filenames may change between
-   * versions.
-   *
-   * Only use this method, if you are certain it is safe for your specific use case.
-   *
-   * </div>
-   *
-   * @returns a promise that
-   *  - resolves to `true` if an update was activated successfully
-   *  - resolves to `false` if no update was available (for example, the client was already on the
-   *    latest version).
-   *  - rejects if any error occurs
-   */
-  activateUpdate() {
-    if (!this.sw.isEnabled) {
-      return Promise.reject(new RuntimeError(5601, (typeof ngDevMode === "undefined" || ngDevMode) && ERR_SW_NOT_SUPPORTED));
-    }
-    const nonce = this.sw.generateNonce();
-    return this.sw.postMessageWithOperation("ACTIVATE_UPDATE", {
-      nonce
-    }, nonce);
-  }
-  static \u0275fac = function SwUpdate_Factory(__ngFactoryType__) {
-    return new (__ngFactoryType__ || _SwUpdate)(\u0275\u0275inject(NgswCommChannel));
-  };
-  static \u0275prov = /* @__PURE__ */ \u0275\u0275defineInjectable({
-    token: _SwUpdate,
-    factory: _SwUpdate.\u0275fac
-  });
-};
-(() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(SwUpdate, [{
-    type: Injectable
-  }], () => [{
-    type: NgswCommChannel
-  }], null);
-})();
-var SCRIPT = new InjectionToken(ngDevMode ? "NGSW_REGISTER_SCRIPT" : "");
-function ngswAppInitializer() {
-  if (false) {
-    return;
-  }
-  const options = inject(SwRegistrationOptions);
-  if (!("serviceWorker" in navigator && options.enabled !== false)) {
-    return;
-  }
-  const script = inject(SCRIPT);
-  const ngZone = inject(NgZone);
-  const appRef = inject(ApplicationRef);
-  ngZone.runOutsideAngular(() => {
-    const sw = navigator.serviceWorker;
-    const onControllerChange = () => sw.controller?.postMessage({
-      action: "INITIALIZE"
-    });
-    sw.addEventListener("controllerchange", onControllerChange);
-    appRef.onDestroy(() => {
-      sw.removeEventListener("controllerchange", onControllerChange);
-    });
-  });
-  ngZone.runOutsideAngular(() => {
-    let readyToRegister;
-    const {
-      registrationStrategy
-    } = options;
-    if (typeof registrationStrategy === "function") {
-      readyToRegister = new Promise((resolve) => registrationStrategy().subscribe(() => resolve()));
-    } else {
-      const [strategy, ...args] = (registrationStrategy || "registerWhenStable:30000").split(":");
-      switch (strategy) {
-        case "registerImmediately":
-          readyToRegister = Promise.resolve();
-          break;
-        case "registerWithDelay":
-          readyToRegister = delayWithTimeout(+args[0] || 0);
-          break;
-        case "registerWhenStable":
-          readyToRegister = Promise.race([appRef.whenStable(), delayWithTimeout(+args[0])]);
-          break;
-        default:
-          throw new RuntimeError(5600, (typeof ngDevMode === "undefined" || ngDevMode) && `Unknown ServiceWorker registration strategy: ${options.registrationStrategy}`);
-      }
-    }
-    readyToRegister.then(() => {
-      if (appRef.destroyed) {
-        return;
-      }
-      navigator.serviceWorker.register(script, {
-        scope: options.scope,
-        updateViaCache: options.updateViaCache,
-        type: options.type
-      }).catch((err) => console.error(formatRuntimeError(5604, (typeof ngDevMode === "undefined" || ngDevMode) && "Service worker registration failed with: " + err)));
-    });
-  });
-}
-function delayWithTimeout(timeout) {
-  return new Promise((resolve) => setTimeout(resolve, timeout));
-}
-function ngswCommChannelFactory(opts, injector) {
-  const isBrowser = true;
-  return new NgswCommChannel(isBrowser && opts.enabled !== false ? navigator.serviceWorker : void 0, injector);
-}
-var SwRegistrationOptions = class {
-  /**
-   * Whether the ServiceWorker will be registered and the related services (such as `SwPush` and
-   * `SwUpdate`) will attempt to communicate and interact with it.
-   *
-   * Default: true
-   */
-  enabled;
-  /**
-   * The value of the setting used to determine the circumstances in which the browser
-   * will consult the HTTP cache when it tries to update the service worker or any scripts that are imported via importScripts().
-   * [ServiceWorkerRegistration.updateViaCache](https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerRegistration/updateViaCache)
-   */
-  updateViaCache;
-  /**
-   * The type of the ServiceWorker script to register.
-   * [ServiceWorkerRegistration#type](https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerContainer/register#type)
-   * - `classic`: Registers the script as a classic worker. ES module features such as `import` and `export` are NOT allowed in the script.
-   * - `module`: Registers the script as an ES module. Allows use of `import`/`export` syntax and module features.
-   *
-   * @default 'classic'
-   */
-  type;
-  /**
-   * A URL that defines the ServiceWorker's registration scope; that is, what range of URLs it can
-   * control. It will be used when calling
-   * [ServiceWorkerContainer#register()](https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerContainer/register).
-   */
-  scope;
-  /**
-   * Defines the ServiceWorker registration strategy, which determines when it will be registered
-   * with the browser.
-   *
-   * The default behavior of registering once the application stabilizes (i.e. as soon as there are
-   * no pending micro- and macro-tasks) is designed to register the ServiceWorker as soon as
-   * possible but without affecting the application's first time load.
-   *
-   * Still, there might be cases where you want more control over when the ServiceWorker is
-   * registered (for example, there might be a long-running timeout or polling interval, preventing
-   * the app from stabilizing). The available option are:
-   *
-   * - `registerWhenStable:<timeout>`: Register as soon as the application stabilizes (no pending
-   *     micro-/macro-tasks) but no later than `<timeout>` milliseconds. If the app hasn't
-   *     stabilized after `<timeout>` milliseconds (for example, due to a recurrent asynchronous
-   *     task), the ServiceWorker will be registered anyway.
-   *     If `<timeout>` is omitted, the ServiceWorker will only be registered once the app
-   *     stabilizes.
-   * - `registerImmediately`: Register immediately.
-   * - `registerWithDelay:<timeout>`: Register with a delay of `<timeout>` milliseconds. For
-   *     example, use `registerWithDelay:5000` to register the ServiceWorker after 5 seconds. If
-   *     `<timeout>` is omitted, is defaults to `0`, which will register the ServiceWorker as soon
-   *     as possible but still asynchronously, once all pending micro-tasks are completed.
-   * - An Observable factory function: A function that returns an `Observable`.
-   *     The function will be used at runtime to obtain and subscribe to the `Observable` and the
-   *     ServiceWorker will be registered as soon as the first value is emitted.
-   *
-   * Default: 'registerWhenStable:30000'
-   */
-  registrationStrategy;
-};
-function provideServiceWorker(script, options = {}) {
-  return makeEnvironmentProviders([SwPush, SwUpdate, {
-    provide: SCRIPT,
-    useValue: script
-  }, {
-    provide: SwRegistrationOptions,
-    useValue: options
-  }, {
-    provide: NgswCommChannel,
-    useFactory: ngswCommChannelFactory,
-    deps: [SwRegistrationOptions, Injector]
-  }, provideAppInitializer(ngswAppInitializer)]);
-}
-var ServiceWorkerModule = class _ServiceWorkerModule {
-  /**
-   * Register the given Angular Service Worker script.
-   *
-   * If `enabled` is set to `false` in the given options, the module will behave as if service
-   * workers are not supported by the browser, and the service worker will not be registered.
-   */
-  static register(script, options = {}) {
-    return {
-      ngModule: _ServiceWorkerModule,
-      providers: [provideServiceWorker(script, options)]
-    };
-  }
-  static \u0275fac = function ServiceWorkerModule_Factory(__ngFactoryType__) {
-    return new (__ngFactoryType__ || _ServiceWorkerModule)();
-  };
-  static \u0275mod = /* @__PURE__ */ \u0275\u0275defineNgModule({
-    type: _ServiceWorkerModule
-  });
-  static \u0275inj = /* @__PURE__ */ \u0275\u0275defineInjector({
-    providers: [SwPush, SwUpdate]
-  });
-};
-(() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(ServiceWorkerModule, [{
-    type: NgModule,
-    args: [{
-      providers: [SwPush, SwUpdate]
-    }]
-  }], null, null);
-})();
 
 // src/app/core/auth.guard.ts
 var authGuard = () => {
@@ -635,15 +83,109 @@ var authGuard = () => {
 };
 
 // src/app/landing/landing.component.ts
-function LandingComponent_ng_container_14_Template(rf, ctx) {
+function LandingComponent_div_23_div_7_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r3 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 156);
+    \u0275\u0275listener("click", function LandingComponent_div_23_div_7_Template_div_click_0_listener() {
+      \u0275\u0275restoreView(_r3);
+      const ctx_r1 = \u0275\u0275nextContext(2);
+      return \u0275\u0275resetView(ctx_r1.themeMenuOpen = false);
+    });
+    \u0275\u0275elementEnd();
+  }
+}
+function LandingComponent_div_23_div_8_button_1_span_4_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "span", 162);
+    \u0275\u0275text(1, "check");
+    \u0275\u0275elementEnd();
+  }
+}
+function LandingComponent_div_23_div_8_button_1_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r4 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "button", 159);
+    \u0275\u0275listener("click", function LandingComponent_div_23_div_8_button_1_Template_button_click_0_listener() {
+      const t_r5 = \u0275\u0275restoreView(_r4).$implicit;
+      const ctx_r1 = \u0275\u0275nextContext(3);
+      return \u0275\u0275resetView(ctx_r1.selectTheme(t_r5.name));
+    });
+    \u0275\u0275element(1, "span", 151);
+    \u0275\u0275elementStart(2, "span", 160);
+    \u0275\u0275text(3);
+    \u0275\u0275elementEnd();
+    \u0275\u0275template(4, LandingComponent_div_23_div_8_button_1_span_4_Template, 2, 0, "span", 161);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const t_r5 = ctx.$implicit;
+    const ctx_r1 = \u0275\u0275nextContext(3);
+    \u0275\u0275classProp("active", ctx_r1.themeService.current === t_r5.name);
+    \u0275\u0275attribute("aria-selected", ctx_r1.themeService.current === t_r5.name);
+    \u0275\u0275advance();
+    \u0275\u0275styleProp("background", t_r5.color);
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(t_r5.label);
+    \u0275\u0275advance();
+    \u0275\u0275property("ngIf", ctx_r1.themeService.current === t_r5.name);
+  }
+}
+function LandingComponent_div_23_div_8_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 157);
+    \u0275\u0275template(1, LandingComponent_div_23_div_8_button_1_Template, 5, 7, "button", 158);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext(2);
+    \u0275\u0275advance();
+    \u0275\u0275property("ngForOf", ctx_r1.themeService.themes);
+  }
+}
+function LandingComponent_div_23_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r1 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 149)(1, "button", 150);
+    \u0275\u0275listener("click", function LandingComponent_div_23_Template_button_click_1_listener() {
+      \u0275\u0275restoreView(_r1);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.toggleThemeMenu());
+    });
+    \u0275\u0275element(2, "span", 151);
+    \u0275\u0275elementStart(3, "span", 152);
+    \u0275\u0275text(4);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(5, "span", 153);
+    \u0275\u0275text(6, "expand_more");
+    \u0275\u0275elementEnd()();
+    \u0275\u0275template(7, LandingComponent_div_23_div_7_Template, 1, 0, "div", 154)(8, LandingComponent_div_23_div_8_Template, 2, 1, "div", 155);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext();
+    \u0275\u0275advance();
+    \u0275\u0275classProp("open", ctx_r1.themeMenuOpen);
+    \u0275\u0275attribute("aria-expanded", ctx_r1.themeMenuOpen);
+    \u0275\u0275advance();
+    \u0275\u0275styleProp("background", ctx_r1.currentThemeColor);
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(ctx_r1.currentThemeLabel);
+    \u0275\u0275advance(3);
+    \u0275\u0275property("ngIf", ctx_r1.themeMenuOpen);
+    \u0275\u0275advance();
+    \u0275\u0275property("ngIf", ctx_r1.themeMenuOpen);
+  }
+}
+function LandingComponent_ng_container_24_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementContainerStart(0);
-    \u0275\u0275elementStart(1, "a", 111)(2, "span", 2);
+    \u0275\u0275elementStart(1, "a", 163)(2, "span", 19);
     \u0275\u0275text(3, "people");
     \u0275\u0275elementEnd();
     \u0275\u0275text(4, " Espace Famille ");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(5, "a", 112)(6, "span", 2);
+    \u0275\u0275elementStart(5, "a", 164)(6, "span", 19);
     \u0275\u0275text(7, "manage_accounts");
     \u0275\u0275elementEnd();
     \u0275\u0275text(8, " Administration ");
@@ -651,22 +193,22 @@ function LandingComponent_ng_container_14_Template(rf, ctx) {
     \u0275\u0275elementContainerEnd();
   }
 }
-function LandingComponent_ng_container_15_Template(rf, ctx) {
+function LandingComponent_ng_container_25_Template(rf, ctx) {
   if (rf & 1) {
-    const _r1 = \u0275\u0275getCurrentView();
+    const _r6 = \u0275\u0275getCurrentView();
     \u0275\u0275elementContainerStart(0);
-    \u0275\u0275elementStart(1, "a", 113)(2, "span", 2);
+    \u0275\u0275elementStart(1, "a", 165)(2, "span", 19);
     \u0275\u0275text(3, "dashboard");
     \u0275\u0275elementEnd();
     \u0275\u0275text(4, " Mon espace ");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(5, "button", 114);
-    \u0275\u0275listener("click", function LandingComponent_ng_container_15_Template_button_click_5_listener() {
-      \u0275\u0275restoreView(_r1);
+    \u0275\u0275elementStart(5, "button", 166);
+    \u0275\u0275listener("click", function LandingComponent_ng_container_25_Template_button_click_5_listener() {
+      \u0275\u0275restoreView(_r6);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.logout());
     });
-    \u0275\u0275elementStart(6, "span", 2);
+    \u0275\u0275elementStart(6, "span", 19);
     \u0275\u0275text(7, "logout");
     \u0275\u0275elementEnd();
     \u0275\u0275text(8, " Se d\xE9connecter ");
@@ -679,40 +221,74 @@ function LandingComponent_ng_container_15_Template(rf, ctx) {
     \u0275\u0275property("routerLink", ctx_r1.dashboardRoute);
   }
 }
-function LandingComponent_div_19_Template(rf, ctx) {
+function LandingComponent_div_29_Template(rf, ctx) {
   if (rf & 1) {
-    const _r3 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 115);
-    \u0275\u0275listener("click", function LandingComponent_div_19_Template_div_click_0_listener() {
-      \u0275\u0275restoreView(_r3);
+    const _r7 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 167);
+    \u0275\u0275listener("click", function LandingComponent_div_29_Template_div_click_0_listener() {
+      \u0275\u0275restoreView(_r7);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.navOpen = false);
     });
     \u0275\u0275elementEnd();
   }
 }
-function LandingComponent_ng_container_44_Template(rf, ctx) {
+function LandingComponent_div_66_button_4_Template(rf, ctx) {
   if (rf & 1) {
-    const _r4 = \u0275\u0275getCurrentView();
+    const _r8 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "button", 172);
+    \u0275\u0275listener("click", function LandingComponent_div_66_button_4_Template_button_click_0_listener() {
+      const t_r9 = \u0275\u0275restoreView(_r8).$implicit;
+      const ctx_r1 = \u0275\u0275nextContext(2);
+      return \u0275\u0275resetView(ctx_r1.selectTheme(t_r9.name));
+    });
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const t_r9 = ctx.$implicit;
+    const ctx_r1 = \u0275\u0275nextContext(2);
+    \u0275\u0275styleProp("background", t_r9.color);
+    \u0275\u0275classProp("active", ctx_r1.themeService.current === t_r9.name);
+    \u0275\u0275property("title", t_r9.label);
+  }
+}
+function LandingComponent_div_66_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 168)(1, "span", 169);
+    \u0275\u0275text(2, "Th\xE8me");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(3, "div", 170);
+    \u0275\u0275template(4, LandingComponent_div_66_button_4_Template, 1, 5, "button", 171);
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext();
+    \u0275\u0275advance(4);
+    \u0275\u0275property("ngForOf", ctx_r1.themeService.themes);
+  }
+}
+function LandingComponent_ng_container_68_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r10 = \u0275\u0275getCurrentView();
     \u0275\u0275elementContainerStart(0);
-    \u0275\u0275elementStart(1, "a", 116);
-    \u0275\u0275listener("click", function LandingComponent_ng_container_44_Template_a_click_1_listener() {
-      \u0275\u0275restoreView(_r4);
+    \u0275\u0275elementStart(1, "a", 173);
+    \u0275\u0275listener("click", function LandingComponent_ng_container_68_Template_a_click_1_listener() {
+      \u0275\u0275restoreView(_r10);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.navOpen = false);
     });
-    \u0275\u0275elementStart(2, "span", 2);
+    \u0275\u0275elementStart(2, "span", 19);
     \u0275\u0275text(3, "people");
     \u0275\u0275elementEnd();
     \u0275\u0275text(4, "Espace Famille ");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(5, "a", 117);
-    \u0275\u0275listener("click", function LandingComponent_ng_container_44_Template_a_click_5_listener() {
-      \u0275\u0275restoreView(_r4);
+    \u0275\u0275elementStart(5, "a", 174);
+    \u0275\u0275listener("click", function LandingComponent_ng_container_68_Template_a_click_5_listener() {
+      \u0275\u0275restoreView(_r10);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.navOpen = false);
     });
-    \u0275\u0275elementStart(6, "span", 2);
+    \u0275\u0275elementStart(6, "span", 19);
     \u0275\u0275text(7, "manage_accounts");
     \u0275\u0275elementEnd();
     \u0275\u0275text(8, "Administration ");
@@ -720,29 +296,29 @@ function LandingComponent_ng_container_44_Template(rf, ctx) {
     \u0275\u0275elementContainerEnd();
   }
 }
-function LandingComponent_ng_container_45_Template(rf, ctx) {
+function LandingComponent_ng_container_69_Template(rf, ctx) {
   if (rf & 1) {
-    const _r5 = \u0275\u0275getCurrentView();
+    const _r11 = \u0275\u0275getCurrentView();
     \u0275\u0275elementContainerStart(0);
-    \u0275\u0275elementStart(1, "a", 118);
-    \u0275\u0275listener("click", function LandingComponent_ng_container_45_Template_a_click_1_listener() {
-      \u0275\u0275restoreView(_r5);
+    \u0275\u0275elementStart(1, "a", 175);
+    \u0275\u0275listener("click", function LandingComponent_ng_container_69_Template_a_click_1_listener() {
+      \u0275\u0275restoreView(_r11);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.navOpen = false);
     });
-    \u0275\u0275elementStart(2, "span", 2);
+    \u0275\u0275elementStart(2, "span", 19);
     \u0275\u0275text(3, "dashboard");
     \u0275\u0275elementEnd();
     \u0275\u0275text(4, "Mon espace ");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(5, "button", 119);
-    \u0275\u0275listener("click", function LandingComponent_ng_container_45_Template_button_click_5_listener() {
-      \u0275\u0275restoreView(_r5);
+    \u0275\u0275elementStart(5, "button", 176);
+    \u0275\u0275listener("click", function LandingComponent_ng_container_69_Template_button_click_5_listener() {
+      \u0275\u0275restoreView(_r11);
       const ctx_r1 = \u0275\u0275nextContext();
       ctx_r1.logout();
       return \u0275\u0275resetView(ctx_r1.navOpen = false);
     });
-    \u0275\u0275elementStart(6, "span", 2);
+    \u0275\u0275elementStart(6, "span", 19);
     \u0275\u0275text(7, "logout");
     \u0275\u0275elementEnd();
     \u0275\u0275text(8, "Se d\xE9connecter ");
@@ -755,68 +331,68 @@ function LandingComponent_ng_container_45_Template(rf, ctx) {
     \u0275\u0275property("routerLink", ctx_r1.dashboardRoute);
   }
 }
-function LandingComponent_ng_container_103_Template(rf, ctx) {
+function LandingComponent_ng_container_95_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementContainerStart(0);
-    \u0275\u0275elementStart(1, "a", 120)(2, "div", 121)(3, "span", 2);
+    \u0275\u0275elementStart(1, "a", 177)(2, "div", 178)(3, "span", 19);
     \u0275\u0275text(4, "family_restroom");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(5, "div", 122)(6, "strong");
+    \u0275\u0275elementStart(5, "div", 179)(6, "strong");
     \u0275\u0275text(7, "Espace Famille");
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(8, "span");
     \u0275\u0275text(9, "Pour les membres de la famille");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(10, "span", 123);
+    \u0275\u0275elementStart(10, "span", 180);
     \u0275\u0275text(11, "arrow_forward");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(12, "a", 124)(13, "div", 125)(14, "span", 2);
+    \u0275\u0275elementStart(12, "a", 181)(13, "div", 182)(14, "span", 19);
     \u0275\u0275text(15, "admin_panel_settings");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(16, "div", 122)(17, "strong");
+    \u0275\u0275elementStart(16, "div", 179)(17, "strong");
     \u0275\u0275text(18, "Espace Admin");
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(19, "span");
     \u0275\u0275text(20, "Pour les gestionnaires");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(21, "span", 123);
+    \u0275\u0275elementStart(21, "span", 180);
     \u0275\u0275text(22, "arrow_forward");
     \u0275\u0275elementEnd()();
     \u0275\u0275elementContainerEnd();
   }
 }
-function LandingComponent_ng_container_104_Template(rf, ctx) {
+function LandingComponent_ng_container_96_Template(rf, ctx) {
   if (rf & 1) {
-    const _r6 = \u0275\u0275getCurrentView();
+    const _r12 = \u0275\u0275getCurrentView();
     \u0275\u0275elementContainerStart(0);
-    \u0275\u0275elementStart(1, "a", 126)(2, "div", 121)(3, "span", 2);
+    \u0275\u0275elementStart(1, "a", 183)(2, "div", 178)(3, "span", 19);
     \u0275\u0275text(4, "dashboard");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(5, "div", 122)(6, "strong");
+    \u0275\u0275elementStart(5, "div", 179)(6, "strong");
     \u0275\u0275text(7, "Retour \xE0 mon espace");
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(8, "span");
     \u0275\u0275text(9);
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(10, "span", 123);
+    \u0275\u0275elementStart(10, "span", 180);
     \u0275\u0275text(11, "arrow_forward");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(12, "button", 127);
-    \u0275\u0275listener("click", function LandingComponent_ng_container_104_Template_button_click_12_listener() {
-      \u0275\u0275restoreView(_r6);
+    \u0275\u0275elementStart(12, "button", 184);
+    \u0275\u0275listener("click", function LandingComponent_ng_container_96_Template_button_click_12_listener() {
+      \u0275\u0275restoreView(_r12);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.logout());
     });
-    \u0275\u0275elementStart(13, "div", 128)(14, "span", 2);
+    \u0275\u0275elementStart(13, "div", 182)(14, "span", 19);
     \u0275\u0275text(15, "logout");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(16, "div", 122)(17, "strong");
+    \u0275\u0275elementStart(16, "div", 179)(17, "strong");
     \u0275\u0275text(18, "Se d\xE9connecter");
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(19, "span");
     \u0275\u0275text(20, "Quitter la session");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(21, "span", 123);
+    \u0275\u0275elementStart(21, "span", 180);
     \u0275\u0275text(22, "arrow_forward");
     \u0275\u0275elementEnd()();
     \u0275\u0275elementContainerEnd();
@@ -829,135 +405,303 @@ function LandingComponent_ng_container_104_Template(rf, ctx) {
     \u0275\u0275textInterpolate(ctx_r1.userName);
   }
 }
-function LandingComponent_div_212_Template(rf, ctx) {
+function LandingComponent_div_206_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 129)(1, "div", 130)(2, "span", 2);
+    \u0275\u0275elementStart(0, "div", 185)(1, "div", 186)(2, "span", 19);
     \u0275\u0275text(3);
+    \u0275\u0275elementEnd()();
+    \u0275\u0275elementStart(4, "h4");
+    \u0275\u0275text(5);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(6, "p");
+    \u0275\u0275text(7);
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    const f_r13 = ctx.$implicit;
+    \u0275\u0275advance();
+    \u0275\u0275styleProp("background", f_r13.color + "18");
+    \u0275\u0275advance();
+    \u0275\u0275styleProp("color", f_r13.color);
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate(f_r13.icon);
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(f_r13.title);
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(f_r13.desc);
+  }
+}
+function LandingComponent_section_207_div_10_span_1_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "span", 199);
+    \u0275\u0275text(1, "Le plus populaire");
+    \u0275\u0275elementEnd();
+  }
+}
+function LandingComponent_section_207_div_10_span_7_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "span", 200);
+    \u0275\u0275text(1, "/an");
+    \u0275\u0275elementEnd();
+  }
+}
+function LandingComponent_section_207_div_10_li_9_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "li")(1, "span", 19);
+    \u0275\u0275text(2, "check_circle");
+    \u0275\u0275elementEnd();
+    \u0275\u0275text(3);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const f_r14 = ctx.$implicit;
+    \u0275\u0275advance(3);
+    \u0275\u0275textInterpolate1("", f_r14, " ");
+  }
+}
+function LandingComponent_section_207_div_10_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 190);
+    \u0275\u0275template(1, LandingComponent_section_207_div_10_span_1_Template, 2, 0, "span", 191);
+    \u0275\u0275elementStart(2, "h3", 192);
+    \u0275\u0275text(3);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(4, "div", 193)(5, "span", 194);
+    \u0275\u0275text(6);
+    \u0275\u0275elementEnd();
+    \u0275\u0275template(7, LandingComponent_section_207_div_10_span_7_Template, 2, 0, "span", 195);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(8, "ul", 196);
+    \u0275\u0275template(9, LandingComponent_section_207_div_10_li_9_Template, 4, 1, "li", 197);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(10, "a", 198);
+    \u0275\u0275text(11);
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    const p_r15 = ctx.$implicit;
+    const ctx_r1 = \u0275\u0275nextContext(2);
+    \u0275\u0275classProp("price-card-highlight", p_r15.nom === "premium");
+    \u0275\u0275advance();
+    \u0275\u0275property("ngIf", p_r15.nom === "premium");
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(p_r15.label);
+    \u0275\u0275advance(3);
+    \u0275\u0275textInterpolate(ctx_r1.formatPrix(p_r15));
+    \u0275\u0275advance();
+    \u0275\u0275property("ngIf", p_r15.prix > 0);
+    \u0275\u0275advance(2);
+    \u0275\u0275property("ngForOf", p_r15.features);
+    \u0275\u0275advance();
+    \u0275\u0275classProp("price-cta-primary", p_r15.nom === "premium");
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" ", p_r15.prix === 0 ? "Commencer gratuitement" : "Choisir ce plan", " ");
+  }
+}
+function LandingComponent_section_207_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "section", 187)(1, "div", 89)(2, "div", 90)(3, "span", 91);
+    \u0275\u0275text(4, "Tarifs");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(5, "h2");
+    \u0275\u0275text(6, "Un plan pour chaque famille");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(7, "p");
+    \u0275\u0275text(8, "Commencez gratuitement, \xE9voluez quand votre arbre grandit. Sans engagement.");
+    \u0275\u0275elementEnd()();
+    \u0275\u0275elementStart(9, "div", 188);
+    \u0275\u0275template(10, LandingComponent_section_207_div_10_Template, 12, 10, "div", 189);
     \u0275\u0275elementEnd()()();
   }
   if (rf & 2) {
-    const f_r7 = ctx.$implicit;
-    \u0275\u0275advance();
-    \u0275\u0275styleProp("background", f_r7.color + "18")("color", f_r7.color);
-    \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate(f_r7.icon);
+    const ctx_r1 = \u0275\u0275nextContext();
+    \u0275\u0275advance(10);
+    \u0275\u0275property("ngForOf", ctx_r1.plans);
   }
 }
-function LandingComponent_div_223_Template(rf, ctx) {
+function LandingComponent_div_218_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 131)(1, "div", 132)(2, "div", 133);
+    \u0275\u0275elementStart(0, "div", 201)(1, "div", 202)(2, "div", 203);
     \u0275\u0275text(3);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(4, "div", 134)(5, "h3");
+    \u0275\u0275elementStart(4, "div")(5, "p", 204);
     \u0275\u0275text(6);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(7, "span", 135)(8, "span", 2);
+    \u0275\u0275elementStart(7, "span", 205)(8, "span", 19);
     \u0275\u0275text(9, "place");
     \u0275\u0275elementEnd();
     \u0275\u0275text(10);
     \u0275\u0275elementEnd()()();
-    \u0275\u0275elementStart(11, "div", 136)(12, "div", 137)(13, "span", 138);
+    \u0275\u0275elementStart(11, "div", 206)(12, "div", 207)(13, "span", 208);
     \u0275\u0275text(14);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(15, "span", 139);
+    \u0275\u0275elementStart(15, "span", 209);
     \u0275\u0275text(16, "Membres");
     \u0275\u0275elementEnd()();
-    \u0275\u0275element(17, "div", 140);
-    \u0275\u0275elementStart(18, "div", 137)(19, "span", 138);
-    \u0275\u0275text(20);
+    \u0275\u0275elementStart(17, "div", 207)(18, "span", 208);
+    \u0275\u0275text(19);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(21, "span", 139);
-    \u0275\u0275text(22, "G\xE9n\xE9rations");
+    \u0275\u0275elementStart(20, "span", 209);
+    \u0275\u0275text(21, "G\xE9n\xE9rations");
     \u0275\u0275elementEnd()();
-    \u0275\u0275element(23, "div", 140);
-    \u0275\u0275elementStart(24, "div", 137)(25, "span", 138);
-    \u0275\u0275text(26);
+    \u0275\u0275elementStart(22, "div", 207)(23, "span", 208);
+    \u0275\u0275text(24);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(27, "span", 139);
-    \u0275\u0275text(28, "Unions");
+    \u0275\u0275elementStart(25, "span", 209);
+    \u0275\u0275text(26, "Unions");
     \u0275\u0275elementEnd()()()();
   }
   if (rf & 2) {
-    const f_r8 = ctx.$implicit;
+    const f_r16 = ctx.$implicit;
+    \u0275\u0275advance(2);
+    \u0275\u0275styleProp("background", f_r16.color + "22")("color", f_r16.color);
     \u0275\u0275advance();
-    \u0275\u0275styleProp("background", "linear-gradient(135deg," + f_r8.color + "22 0%, " + f_r8.color + "0a 100%)");
-    \u0275\u0275advance();
-    \u0275\u0275styleProp("background", f_r8.color + "22")("color", f_r8.color);
-    \u0275\u0275advance();
-    \u0275\u0275textInterpolate1(" ", f_r8.initiale, " ");
+    \u0275\u0275textInterpolate(f_r16.initiale);
     \u0275\u0275advance(3);
-    \u0275\u0275textInterpolate1("Famille ", f_r8.nom);
+    \u0275\u0275textInterpolate1("Famille ", f_r16.nom);
     \u0275\u0275advance(4);
-    \u0275\u0275textInterpolate1(" ", f_r8.origine);
+    \u0275\u0275textInterpolate(f_r16.origine);
     \u0275\u0275advance(3);
-    \u0275\u0275styleProp("color", f_r8.color);
+    \u0275\u0275styleProp("color", f_r16.color);
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate(f_r8.membres);
-    \u0275\u0275advance(5);
-    \u0275\u0275styleProp("color", f_r8.color);
+    \u0275\u0275textInterpolate(f_r16.membres);
+    \u0275\u0275advance(4);
+    \u0275\u0275styleProp("color", f_r16.color);
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate(f_r8.generations);
-    \u0275\u0275advance(5);
-    \u0275\u0275styleProp("color", f_r8.color);
+    \u0275\u0275textInterpolate(f_r16.generations);
+    \u0275\u0275advance(4);
+    \u0275\u0275styleProp("color", f_r16.color);
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate(f_r8.unions);
+    \u0275\u0275textInterpolate(f_r16.unions);
   }
 }
-function LandingComponent_div_235_Template(rf, ctx) {
+function LandingComponent_div_228_button_15_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 141)(1, "div", 142)(2, "div", 143)(3, "span", 144);
-    \u0275\u0275text(4, "format_quote");
-    \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(5, "p");
-    \u0275\u0275text(6);
-    \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(7, "div", 145)(8, "div", 146);
-    \u0275\u0275text(9);
-    \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(10, "div")(11, "strong");
-    \u0275\u0275text(12);
-    \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(13, "span");
-    \u0275\u0275text(14);
-    \u0275\u0275elementEnd()()()()();
-  }
-  if (rf & 2) {
-    const t_r9 = ctx.$implicit;
-    \u0275\u0275advance(6);
-    \u0275\u0275textInterpolate(t_r9.texte);
-    \u0275\u0275advance(2);
-    \u0275\u0275styleProp("background", t_r9.color + "22")("color", t_r9.color);
-    \u0275\u0275advance();
-    \u0275\u0275textInterpolate1(" ", t_r9.initiale, " ");
-    \u0275\u0275advance(3);
-    \u0275\u0275textInterpolate(t_r9.nom);
-    \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate(t_r9.role);
-  }
-}
-function LandingComponent_button_241_Template(rf, ctx) {
-  if (rf & 1) {
-    const _r10 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "button", 147);
-    \u0275\u0275listener("click", function LandingComponent_button_241_Template_button_click_0_listener() {
-      const i_r11 = \u0275\u0275restoreView(_r10).index;
-      const ctx_r1 = \u0275\u0275nextContext();
-      return \u0275\u0275resetView(ctx_r1.goToSlide(i_r11));
+    const _r17 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "button", 220);
+    \u0275\u0275listener("click", function LandingComponent_div_228_button_15_Template_button_click_0_listener() {
+      const i_r18 = \u0275\u0275restoreView(_r17).index;
+      const ctx_r1 = \u0275\u0275nextContext(2);
+      return \u0275\u0275resetView(ctx_r1.goToSlide(i_r18));
     });
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const i_r11 = ctx.index;
+    const i_r18 = ctx.index;
+    const ctx_r1 = \u0275\u0275nextContext(2);
+    \u0275\u0275classProp("active", i_r18 === ctx_r1.currentSlide);
+  }
+}
+function LandingComponent_div_228_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 210)(1, "div", 211)(2, "span", 212);
+    \u0275\u0275text(3, "format_quote");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(4, "p", 213);
+    \u0275\u0275text(5);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(6, "div", 214)(7, "div", 215);
+    \u0275\u0275text(8);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(9, "div")(10, "div", 216);
+    \u0275\u0275text(11);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(12, "div", 217);
+    \u0275\u0275text(13);
+    \u0275\u0275elementEnd()()()();
+    \u0275\u0275elementStart(14, "div", 218);
+    \u0275\u0275template(15, LandingComponent_div_228_button_15_Template, 1, 2, "button", 219);
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    const t_r19 = ctx.ngIf;
     const ctx_r1 = \u0275\u0275nextContext();
-    \u0275\u0275classProp("active", i_r11 === ctx_r1.currentSlide);
+    \u0275\u0275advance(5);
+    \u0275\u0275textInterpolate(t_r19.texte);
+    \u0275\u0275advance(2);
+    \u0275\u0275styleProp("background", t_r19.color + "33")("color", t_r19.color);
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate(t_r19.initiale);
+    \u0275\u0275advance(3);
+    \u0275\u0275textInterpolate(t_r19.nom);
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(t_r19.role);
+    \u0275\u0275advance(2);
+    \u0275\u0275property("ngForOf", ctx_r1.testimonials);
+  }
+}
+function LandingComponent_div_280_div_8_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 227)(1, "p");
+    \u0275\u0275text(2);
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    const f_r22 = \u0275\u0275nextContext().$implicit;
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(f_r22.reponse);
+  }
+}
+function LandingComponent_div_280_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r20 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 221)(1, "button", 222);
+    \u0275\u0275listener("click", function LandingComponent_div_280_Template_button_click_1_listener() {
+      const i_r21 = \u0275\u0275restoreView(_r20).index;
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.toggleFaq(i_r21));
+    });
+    \u0275\u0275elementStart(2, "span", 223);
+    \u0275\u0275text(3);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(4, "span", 224);
+    \u0275\u0275text(5);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(6, "span", 225);
+    \u0275\u0275text(7);
+    \u0275\u0275elementEnd()();
+    \u0275\u0275template(8, LandingComponent_div_280_div_8_Template, 3, 1, "div", 226);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const f_r22 = ctx.$implicit;
+    const i_r21 = ctx.index;
+    \u0275\u0275classProp("open", f_r22.open);
+    \u0275\u0275advance(3);
+    \u0275\u0275textInterpolate1("", (i_r21 + 1).toString().padStart(2, "0"), "/");
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(f_r22.question);
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(f_r22.open ? "remove" : "add");
+    \u0275\u0275advance();
+    \u0275\u0275property("ngIf", f_r22.open);
   }
 }
 var LandingComponent = class _LandingComponent {
   auth;
   router;
-  constructor(auth, router) {
+  api;
+  themeService;
+  constructor(auth, router, api, themeService) {
     this.auth = auth;
     this.router = router;
+    this.api = api;
+    this.themeService = themeService;
+  }
+  /* ---- Sélecteur de thème ---- */
+  themeMenuOpen = false;
+  get currentThemeColor() {
+    return this.themeService.themes.find((t) => t.name === this.themeService.current)?.color ?? "#15803D";
+  }
+  get currentThemeLabel() {
+    return this.themeService.themes.find((t) => t.name === this.themeService.current)?.label ?? "Th\xE8me";
+  }
+  toggleThemeMenu() {
+    this.themeMenuOpen = !this.themeMenuOpen;
+  }
+  selectTheme(name) {
+    this.themeService.applyColor(name);
+    this.themeMenuOpen = false;
   }
   /* ---- Stats animés ---- */
   stats = { familles: 0, membres: 0, unions: 0, stories: 0 };
@@ -1012,6 +756,50 @@ var LandingComponent = class _LandingComponent {
     { icon: "phone_android", title: "Application mobile", desc: "Disponible sur Android et iOS. Votre famille dans votre poche, o\xF9 que vous soyez.", color: "#F59E0B" },
     { icon: "group_add", title: "Multi-r\xF4les", desc: "Administrateurs, gestionnaires, membres \u2014 chaque r\xF4le adapt\xE9 \xE0 ses besoins.", color: "#6366F1" }
   ];
+  /* ---- Tarifs ---- */
+  plans = [];
+  /* ---- FAQ ---- */
+  faqs = [
+    {
+      question: "Qu'est-ce que Mam Buudu ?",
+      reponse: "Mam Buudu est une plateforme de g\xE9n\xE9alogie familiale qui vous permet de construire l'arbre de votre famille, de partager des stories et souvenirs, et de suivre les \xE9v\xE9nements marquants \u2014 accessible en ligne comme hors ligne.",
+      open: true
+    },
+    {
+      question: "Combien de membres puis-je ajouter gratuitement ?",
+      reponse: "Le plan Gratuit permet de cr\xE9er un arbre jusqu'\xE0 50 membres, avec l'ensemble des fonctionnalit\xE9s de base (stories, export, notifications d'anniversaires).",
+      open: false
+    },
+    {
+      question: "Mes donn\xE9es familiales sont-elles priv\xE9es ?",
+      reponse: "Oui. L'arbre de votre famille est priv\xE9 par d\xE9faut et accessible uniquement aux membres que vous invitez. Vous g\xE9rez qui peut voir et modifier chaque information.",
+      open: false
+    },
+    {
+      question: "Puis-je inviter les membres de ma famille ?",
+      reponse: "Oui, chaque famille dispose d'un code unique \xE0 partager. Les membres invit\xE9s rejoignent l'espace famille avec leur propre compte et un r\xF4le adapt\xE9 (gestionnaire ou membre).",
+      open: false
+    },
+    {
+      question: "Puis-je changer de plan \xE0 tout moment ?",
+      reponse: "Oui, vous pouvez passer \xE0 un plan sup\xE9rieur d\xE8s que votre famille grandit, directement depuis votre espace administrateur.",
+      open: false
+    }
+  ];
+  get allFaqOpen() {
+    return this.faqs.every((f) => f.open);
+  }
+  toggleFaq(i) {
+    this.faqs[i].open = !this.faqs[i].open;
+  }
+  setAllFaq(open) {
+    this.faqs.forEach((f) => f.open = open);
+  }
+  formatPrix(plan) {
+    if (plan.prix === 0)
+      return "Gratuit";
+    return `${plan.prix.toLocaleString("fr-FR")} FCFA`;
+  }
   navOpen = false;
   get isLoggedIn() {
     return this.auth.isLoggedIn();
@@ -1030,6 +818,7 @@ var LandingComponent = class _LandingComponent {
   ngOnInit() {
     this.animateCounters();
     this.startSlideTimer();
+    this.api.getPlans().pipe(catchError(() => of([]))).subscribe((plans) => this.plans = plans);
   }
   ngOnDestroy() {
     if (this.interval)
@@ -1076,337 +865,338 @@ var LandingComponent = class _LandingComponent {
     return n.toString();
   }
   static \u0275fac = function LandingComponent_Factory(__ngFactoryType__) {
-    return new (__ngFactoryType__ || _LandingComponent)(\u0275\u0275directiveInject(AuthService), \u0275\u0275directiveInject(Router));
+    return new (__ngFactoryType__ || _LandingComponent)(\u0275\u0275directiveInject(AuthService), \u0275\u0275directiveInject(Router), \u0275\u0275directiveInject(ApiService), \u0275\u0275directiveInject(ThemeService));
   };
-  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _LandingComponent, selectors: [["app-landing"]], standalone: false, decls: 287, vars: 20, consts: [[1, "landing-nav"], ["routerLink", "/", 1, "nav-logo"], [1, "material-icons-round"], [1, "nav-links"], ["href", "#features", 1, "nav-link"], ["href", "#familles", 1, "nav-link"], ["href", "#temoignages", 1, "nav-link"], [1, "nav-actions"], [4, "ngIf"], ["aria-label", "Menu", 1, "nav-hamburger", 3, "click"], ["class", "nav-mobile-overlay", 3, "click", 4, "ngIf"], [1, "nav-mobile-sheet"], [1, "nms-header"], [1, "nav-logo", "nms-logo"], [1, "nms-close", 3, "click"], [1, "nms-links"], ["href", "#features", 1, "nms-link", 3, "click"], ["href", "#familles", 1, "nms-link", 3, "click"], ["href", "#temoignages", 1, "nms-link", 3, "click"], [1, "nms-actions"], [1, "hero"], [1, "hero-blue"], [1, "hb-bg"], [1, "blob", "blob-1"], [1, "blob", "blob-2"], [1, "blob", "blob-3"], [1, "dots-grid"], [1, "fn-group"], [1, "float-node", "fn-1"], [1, "fn-disc", "fn-disc-blue"], [1, "fn-lbl"], [1, "float-node", "fn-2"], [1, "fn-disc", "fn-disc-pink"], [1, "float-node", "fn-3"], [1, "fn-disc", "fn-disc-green"], [1, "float-node", "fn-4"], [1, "fn-disc", "fn-disc-violet"], [1, "float-node", "fn-5"], [1, "fn-disc", "fn-disc-cyan"], [1, "hero-wave"], ["viewBox", "0 0 1440 90", "fill", "none", "xmlns", "http://www.w3.org/2000/svg", "preserveAspectRatio", "none"], ["d", "M0,45 C360,90 1080,0 1440,45 L1440,90 L0,90 Z", "fill", "#ffffff"], [1, "hero-white"], [1, "hero-badge"], [1, "hero-title"], [1, "gradient-text"], [1, "hero-subtitle"], [1, "hero-entries"], [1, "stats-section"], [1, "container"], [1, "stats-grid"], [1, "stat-item"], [1, "stat-number"], [1, "stat-label"], [1, "stat-icon-bg"], [1, "solution-section"], [1, "sol-floats"], [1, "sf-node"], [1, "sf-disc", "sf-glass-blue"], [1, "sf-node", "sf-main"], [1, "sf-disc", "sf-white"], [1, "sf-disc", "sf-glass-dark"], [1, "sol-arrow-indicator"], [1, "sol-arrow-label"], [1, "section-header-landing", "light"], [1, "section-tag", "light-tag"], [1, "sol-cards"], [1, "sol-card"], [1, "sc-icon"], ["id", "features", 1, "features-section"], [1, "features-layout"], [1, "fl-left"], [1, "welcome-badge"], [1, "wb-chevron", "material-icons-round"], [1, "fl-sub"], [1, "fl-evolving"], [1, "fl-right"], [1, "fl-mission"], [1, "fl-feat-icons"], ["class", "ffi-card", 4, "ngFor", "ngForOf"], ["id", "familles", 1, "showcase-section"], [1, "section-header-landing"], [1, "section-tag"], [1, "familles-carousel"], ["class", "famille-card", 4, "ngFor", "ngForOf"], ["id", "temoignages", 1, "testimonials-section"], [1, "testimonial-carousel"], [1, "testimonial-track"], ["class", "testimonial-slide", 4, "ngFor", "ngForOf"], [1, "carousel-controls"], [1, "carousel-btn", 3, "click"], [1, "carousel-dots"], ["class", "dot", 3, "active", "click", 4, "ngFor", "ngForOf"], [1, "cta-section"], [1, "cta-content"], [1, "cta-badge"], [1, "cta-actions"], ["routerLink", "/famille/login", 1, "cta-btn", "cta-btn-famille"], ["routerLink", "/auth/login", 1, "cta-btn", "cta-btn-admin"], [1, "cta-deco"], [1, "cta-blob"], [1, "landing-footer"], [1, "container", "footer-inner"], [1, "footer-brand"], [1, "footer-sep"], [1, "footer-by"], [1, "footer-links"], ["routerLink", "/famille/login"], ["routerLink", "/auth/login"], ["routerLink", "/auth/register"], [1, "footer-copy"], ["routerLink", "/famille/login", 1, "btn-nav-famille"], ["routerLink", "/auth/login", 1, "btn-nav-admin"], [1, "btn-nav-famille", 3, "routerLink"], [1, "btn-nav-logout", 3, "click"], [1, "nav-mobile-overlay", 3, "click"], ["routerLink", "/famille/login", 1, "nms-btn", "nms-btn-famille", 3, "click"], ["routerLink", "/auth/login", 1, "nms-btn", "nms-btn-admin", 3, "click"], [1, "nms-btn", "nms-btn-famille", 3, "click", "routerLink"], [1, "nms-btn", "nms-btn-logout", 3, "click"], ["routerLink", "/famille/login", 1, "entry-card", "entry-famille"], [1, "entry-icon-wrap", "famille-icon"], [1, "entry-info"], [1, "material-icons-round", "entry-arrow"], ["routerLink", "/auth/login", 1, "entry-card", "entry-admin"], [1, "entry-icon-wrap", "admin-icon"], [1, "entry-card", "entry-famille", 3, "routerLink"], [1, "entry-card", "entry-logout", 3, "click"], [1, "entry-icon-wrap", "logout-icon"], [1, "ffi-card"], [1, "ffi-icon"], [1, "famille-card"], [1, "fc-header"], [1, "fc-avatar"], [1, "fc-identity"], [1, "fc-origine"], [1, "fc-stats"], [1, "fc-stat"], [1, "fc-stat-val"], [1, "fc-stat-label"], [1, "fc-divider"], [1, "testimonial-slide"], [1, "testimonial-card"], [1, "testi-quote"], [1, "material-icons-round", "quote-icon"], [1, "testi-author"], [1, "testi-avatar"], [1, "dot", 3, "click"]], template: function LandingComponent_Template(rf, ctx) {
+  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _LandingComponent, selectors: [["app-landing"]], standalone: false, decls: 322, vars: 22, consts: [[1, "landing-nav"], ["routerLink", "/", 1, "nav-logo"], ["width", "26", "height", "26", "viewBox", "0 0 120 120", "fill", "none"], ["x", "50", "y", "60", "width", "20", "height", "40", "fill", "#8B4513", "rx", "2"], ["d", "M60 60 L40 40", "stroke", "#8B4513", "stroke-width", "6", "stroke-linecap", "round"], ["d", "M60 60 L80 40", "stroke", "#8B4513", "stroke-width", "6", "stroke-linecap", "round"], ["cx", "35", "cy", "35", "r", "10", "fill", "#2E7D32"], ["cx", "85", "cy", "35", "r", "10", "fill", "#2E7D32"], ["cx", "60", "cy", "25", "r", "10", "fill", "#81C784"], [1, "nav-links"], ["href", "#features", 1, "nav-link"], ["href", "#familles", 1, "nav-link"], ["href", "#tarifs", 1, "nav-link"], ["href", "#temoignages", 1, "nav-link"], ["href", "#faq", 1, "nav-link"], [1, "nav-actions"], ["class", "theme-switch", 4, "ngIf"], [4, "ngIf"], ["aria-label", "Menu", 1, "nav-hamburger", 3, "click"], [1, "material-icons-round"], ["class", "nav-mobile-overlay", 3, "click", 4, "ngIf"], [1, "nav-mobile-sheet"], [1, "nms-header"], [1, "nav-logo", "nms-logo"], ["width", "24", "height", "24", "viewBox", "0 0 120 120", "fill", "none"], [1, "nms-close", 3, "click"], [1, "nms-links"], ["href", "#features", 1, "nms-link", 3, "click"], ["href", "#familles", 1, "nms-link", 3, "click"], ["href", "#tarifs", 1, "nms-link", 3, "click"], ["href", "#temoignages", 1, "nms-link", 3, "click"], ["href", "#faq", 1, "nms-link", 3, "click"], ["class", "nms-theme-picker", 4, "ngIf"], [1, "nms-actions"], [1, "hero"], [1, "hero-sparks"], [1, "spark", 2, "left", "12%", "animation-delay", "0s"], [1, "spark", 2, "left", "24%", "animation-delay", "1.4s", "width", "4px", "height", "4px"], [1, "spark", 2, "left", "38%", "animation-delay", "2.6s"], [1, "spark", 2, "left", "55%", "animation-delay", "0.7s", "width", "4px", "height", "4px"], [1, "spark", 2, "left", "68%", "animation-delay", "3.4s"], [1, "spark", 2, "left", "81%", "animation-delay", "1.9s", "width", "4px", "height", "4px"], [1, "hero-inner"], [1, "hero-badge", "fade-up-1"], [1, "hero-title", "fade-up-2"], [1, "accent"], [1, "hero-sub", "fade-up-3"], [1, "hero-entries", "fade-up-4"], [1, "hero-tree-wrap"], ["width", "480", "height", "560", "viewBox", "0 0 480 560", "fill", "none"], ["d", "M240 520 C 220 500, 200 495, 175 505", "stroke", "#8B4513", "stroke-width", "3", "fill", "none", "opacity", "0.55", 1, "tree-line", "g-root"], ["d", "M240 520 C 260 500, 280 495, 305 505", "stroke", "#8B4513", "stroke-width", "3", "fill", "none", "opacity", "0.55", 1, "tree-line", "g-root"], ["d", "M240 520 L 240 545", "stroke", "#8B4513", "stroke-width", "4", "opacity", "0.55", 1, "tree-line", "g-root"], ["d", "M240 520 L 240 400", "stroke", "#8B4513", "stroke-width", "7", "stroke-linecap", "round", 1, "tree-line", "g-trunk"], ["d", "M240 400 C 210 380, 180 365, 150 340", "stroke", "#8B4513", "stroke-width", "5", "fill", "none", "stroke-linecap", "round", 1, "tree-line", "g-trunk"], ["d", "M240 400 C 270 380, 300 365, 330 340", "stroke", "#8B4513", "stroke-width", "5", "fill", "none", "stroke-linecap", "round", 1, "tree-line", "g-trunk"], ["d", "M240 400 L 240 330", "stroke", "#8B4513", "stroke-width", "5", "stroke-linecap", "round", 1, "tree-line", "g-trunk"], ["d", "M150 340 C 130 315, 115 300, 95 280", "stroke", "#8B4513", "stroke-width", "3.5", "fill", "none", "stroke-linecap", "round", 1, "tree-line", "g-1"], ["d", "M150 340 C 155 310, 150 290, 140 265", "stroke", "#8B4513", "stroke-width", "3.5", "fill", "none", "stroke-linecap", "round", 1, "tree-line", "g-1"], ["d", "M330 340 C 350 315, 365 300, 385 280", "stroke", "#8B4513", "stroke-width", "3.5", "fill", "none", "stroke-linecap", "round", 1, "tree-line", "g-1"], ["d", "M330 340 C 325 310, 330 290, 340 265", "stroke", "#8B4513", "stroke-width", "3.5", "fill", "none", "stroke-linecap", "round", 1, "tree-line", "g-1"], ["d", "M240 330 C 225 305, 225 290, 235 265", "stroke", "#8B4513", "stroke-width", "3.5", "fill", "none", "stroke-linecap", "round", 1, "tree-line", "g-1"], ["d", "M240 330 C 255 305, 255 290, 245 265", "stroke", "#8B4513", "stroke-width", "3.5", "fill", "none", "stroke-linecap", "round", 1, "tree-line", "g-1"], ["d", "M95 280 C 85 260, 82 245, 88 225", "stroke", "#8B4513", "stroke-width", "2.5", "fill", "none", "stroke-linecap", "round", 1, "tree-line", "g-2"], ["d", "M140 265 C 135 245, 138 230, 148 210", "stroke", "#8B4513", "stroke-width", "2.5", "fill", "none", "stroke-linecap", "round", 1, "tree-line", "g-2"], ["d", "M385 280 C 395 260, 398 245, 392 225", "stroke", "#8B4513", "stroke-width", "2.5", "fill", "none", "stroke-linecap", "round", 1, "tree-line", "g-2"], ["d", "M340 265 C 345 245, 342 230, 332 210", "stroke", "#8B4513", "stroke-width", "2.5", "fill", "none", "stroke-linecap", "round", 1, "tree-line", "g-2"], ["d", "M235 265 C 225 240, 228 222, 220 200", "stroke", "#8B4513", "stroke-width", "2.5", "fill", "none", "stroke-linecap", "round", 1, "tree-line", "g-2"], ["d", "M245 265 C 255 240, 252 222, 260 200", "stroke", "#8B4513", "stroke-width", "2.5", "fill", "none", "stroke-linecap", "round", 1, "tree-line", "g-2"], ["cx", "88", "cy", "220", "r", "16", "fill", "#2E7D32", 1, "leaf", 2, "animation-delay", "1.4s, 1.9s"], ["cx", "148", "cy", "205", "r", "14", "fill", "#81C784", 1, "leaf", 2, "animation-delay", "1.5s, 2.1s"], ["cx", "220", "cy", "196", "r", "16", "fill", "#2E7D32", 1, "leaf", 2, "animation-delay", "1.6s, 1.7s"], ["cx", "260", "cy", "196", "r", "14", "fill", "#81C784", 1, "leaf", 2, "animation-delay", "1.65s, 2.4s"], ["cx", "332", "cy", "205", "r", "14", "fill", "#2E7D32", 1, "leaf", 2, "animation-delay", "1.55s, 2.0s"], ["cx", "392", "cy", "220", "r", "16", "fill", "#81C784", 1, "leaf", 2, "animation-delay", "1.45s, 1.85s"], ["cx", "95", "cy", "280", "r", "9", "fill", "#3B82F6", "opacity", "0.85", 1, "leaf", 2, "animation-delay", "1.0s, 2.6s"], ["cx", "140", "cy", "265", "r", "8", "fill", "#EC4899", "opacity", "0.85", 1, "leaf", 2, "animation-delay", "1.05s, 2.2s"], ["cx", "240", "cy", "330", "r", "9", "fill", "#F59E0B", "opacity", "0.85", 1, "leaf", 2, "animation-delay", "0.75s, 2.8s"], ["cx", "340", "cy", "265", "r", "8", "fill", "#EC4899", "opacity", "0.85", 1, "leaf", 2, "animation-delay", "1.05s, 2.35s"], ["cx", "385", "cy", "280", "r", "9", "fill", "#3B82F6", "opacity", "0.85", 1, "leaf", 2, "animation-delay", "1.0s, 1.95s"], ["cx", "150", "cy", "340", "r", "10", "fill", "#8B5CF6", "opacity", "0.9", 1, "leaf", 2, "animation-delay", "0.65s, 3.0s"], ["cx", "330", "cy", "340", "r", "10", "fill", "#8B5CF6", "opacity", "0.9", 1, "leaf", 2, "animation-delay", "0.65s, 2.5s"], [1, "stats-section"], [1, "container", "stats-grid"], [1, "stat-box"], [1, "stat-icon"], [1, "stat-number"], [1, "stat-label"], [1, "solution"], [1, "container"], [1, "sec-head"], [1, "sec-tag"], [1, "sol-grid"], [1, "sol-card"], [1, "sol-icon"], ["id", "features", 1, "features"], [1, "feat-layout"], [1, "feat-left"], [1, "feat-grid"], ["class", "feat-card", 4, "ngFor", "ngForOf"], ["class", "pricing", "id", "tarifs", 4, "ngIf"], ["id", "familles", 1, "familles"], [1, "fam-grid"], ["class", "fam-card", 4, "ngFor", "ngForOf"], ["id", "temoignages", 1, "testimonials"], [1, "sec-tag", "sec-tag-dark"], ["class", "testi-wrap", 4, "ngIf"], [1, "mobile-download"], [1, "container", "mobile-download-inner"], [1, "mdl-text"], [1, "mdl-badges"], [1, "store-badge", "store-badge-soon"], [1, "store-badge-text"], [1, "mdl-visual"], ["width", "220", "height", "300", "viewBox", "0 0 220 300", "fill", "none"], ["x", "10", "y", "10", "width", "200", "height", "280", "rx", "28", "fill", "#0F2A1E", "stroke", "#123B27", "stroke-width", "2"], ["x", "20", "y", "34", "width", "180", "height", "232", "rx", "10", "fill", "#F0FDF4"], ["cx", "110", "cy", "22", "r", "3", "fill", "#123B27"], ["cx", "60", "cy", "90", "r", "16", "fill", "#81C784"], ["cx", "110", "cy", "70", "r", "20", "fill", "#2E7D32"], ["cx", "160", "cy", "90", "r", "16", "fill", "#81C784"], ["d", "M60 106 L60 140 M110 90 L110 140 M160 106 L160 140", "stroke", "#8B4513", "stroke-width", "3"], ["d", "M60 140 L110 140 L160 140", "stroke", "#8B4513", "stroke-width", "3"], ["x", "40", "y", "150", "width", "140", "height", "10", "rx", "5", "fill", "#DCFCE7"], ["x", "40", "y", "170", "width", "100", "height", "10", "rx", "5", "fill", "#DCFCE7"], ["x", "40", "y", "190", "width", "120", "height", "10", "rx", "5", "fill", "#DCFCE7"], ["id", "faq", 1, "faq"], [1, "faq-head"], [1, "faq-toggle-all"], [1, "faq-toggle-btn", 3, "click"], [1, "faq-toggle-btn", 3, "click", "disabled"], [1, "faq-list"], ["class", "faq-item", 3, "open", 4, "ngFor", "ngForOf"], [1, "cta"], [1, "cta-box"], [1, "cta-actions"], ["routerLink", "/famille/login", 1, "cta-btn", "cta-btn-primary"], ["routerLink", "/auth/login", 1, "cta-btn", "cta-btn-ghost"], [1, "landing-footer"], [1, "container", "footer-inner"], [1, "footer-brand"], ["width", "18", "height", "18", "viewBox", "0 0 120 120", "fill", "none"], [1, "footer-sep"], [1, "footer-by"], [1, "footer-links"], ["routerLink", "/famille/login"], ["routerLink", "/auth/login"], ["routerLink", "/auth/register"], [1, "footer-copy"], [1, "theme-switch"], ["aria-haspopup", "listbox", 1, "theme-switch-btn", 3, "click"], [1, "theme-switch-dot"], [1, "theme-switch-name"], [1, "material-icons-round", "theme-switch-chevron"], ["class", "theme-switch-overlay", 3, "click", 4, "ngIf"], ["class", "theme-switch-menu", "role", "listbox", 4, "ngIf"], [1, "theme-switch-overlay", 3, "click"], ["role", "listbox", 1, "theme-switch-menu"], ["class", "theme-switch-option", "role", "option", 3, "active", "click", 4, "ngFor", "ngForOf"], ["role", "option", 1, "theme-switch-option", 3, "click"], [1, "theme-switch-label"], ["class", "material-icons-round theme-switch-check", 4, "ngIf"], [1, "material-icons-round", "theme-switch-check"], ["routerLink", "/famille/login", 1, "btn-nav-famille"], ["routerLink", "/auth/login", 1, "btn-nav-admin"], [1, "btn-nav-famille", 3, "routerLink"], [1, "btn-nav-logout", 3, "click"], [1, "nav-mobile-overlay", 3, "click"], [1, "nms-theme-picker"], [1, "nms-theme-label"], [1, "nms-theme-dots"], ["class", "nms-theme-dot", 3, "background", "active", "title", "click", 4, "ngFor", "ngForOf"], [1, "nms-theme-dot", 3, "click", "title"], ["routerLink", "/famille/login", 1, "nms-btn", "nms-btn-famille", 3, "click"], ["routerLink", "/auth/login", 1, "nms-btn", "nms-btn-admin", 3, "click"], [1, "nms-btn", "nms-btn-famille", 3, "click", "routerLink"], [1, "nms-btn", "nms-btn-logout", 3, "click"], ["routerLink", "/famille/login", 1, "entry-card"], [1, "entry-icon", "famille"], [1, "entry-info"], [1, "material-icons-round", "arrow"], ["routerLink", "/auth/login", 1, "entry-card"], [1, "entry-icon", "admin"], [1, "entry-card", 3, "routerLink"], [1, "entry-card", 3, "click"], [1, "feat-card"], [1, "feat-icon"], ["id", "tarifs", 1, "pricing"], [1, "pricing-grid"], ["class", "price-card", 3, "price-card-highlight", 4, "ngFor", "ngForOf"], [1, "price-card"], ["class", "price-badge", 4, "ngIf"], [1, "price-label"], [1, "price-value"], [1, "price-amount"], ["class", "price-period", 4, "ngIf"], [1, "price-features"], [4, "ngFor", "ngForOf"], ["routerLink", "/auth/register", 1, "price-cta"], [1, "price-badge"], [1, "price-period"], [1, "fam-card"], [1, "fam-head"], [1, "fam-avatar"], [1, "fam-name"], [1, "fam-origin"], [1, "fam-stats"], [1, "fam-stat"], [1, "fam-stat-val"], [1, "fam-stat-label"], [1, "testi-wrap"], [1, "testi-card"], [1, "material-icons-round", "testi-quote-icon"], [1, "testi-text"], [1, "testi-author"], [1, "testi-avatar"], [1, "testi-name"], [1, "testi-role"], [1, "testi-dots"], ["class", "testi-dot", 3, "active", "click", 4, "ngFor", "ngForOf"], [1, "testi-dot", 3, "click"], [1, "faq-item"], [1, "faq-question", 3, "click"], [1, "faq-num"], [1, "faq-question-text"], [1, "material-icons-round", "faq-icon"], ["class", "faq-answer", 4, "ngIf"], [1, "faq-answer"]], template: function LandingComponent_Template(rf, ctx) {
     if (rf & 1) {
-      \u0275\u0275elementStart(0, "nav", 0)(1, "a", 1)(2, "span", 2);
-      \u0275\u0275text(3, "account_tree");
+      \u0275\u0275elementStart(0, "nav", 0)(1, "a", 1);
+      \u0275\u0275namespaceSVG();
+      \u0275\u0275elementStart(2, "svg", 2);
+      \u0275\u0275element(3, "rect", 3)(4, "path", 4)(5, "path", 5)(6, "circle", 6)(7, "circle", 7)(8, "circle", 8);
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(4, "span");
-      \u0275\u0275text(5, "Mam Buudu");
+      \u0275\u0275namespaceHTML();
+      \u0275\u0275elementStart(9, "span");
+      \u0275\u0275text(10, "Mam Buudu");
       \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(6, "div", 3)(7, "a", 4);
-      \u0275\u0275text(8, "Fonctionnalit\xE9s");
+      \u0275\u0275elementStart(11, "div", 9)(12, "a", 10);
+      \u0275\u0275text(13, "Fonctionnalit\xE9s");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(9, "a", 5);
-      \u0275\u0275text(10, "Familles");
+      \u0275\u0275elementStart(14, "a", 11);
+      \u0275\u0275text(15, "Familles");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(11, "a", 6);
-      \u0275\u0275text(12, "T\xE9moignages");
+      \u0275\u0275elementStart(16, "a", 12);
+      \u0275\u0275text(17, "Tarifs");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(18, "a", 13);
+      \u0275\u0275text(19, "T\xE9moignages");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(20, "a", 14);
+      \u0275\u0275text(21, "FAQ");
       \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(13, "div", 7);
-      \u0275\u0275template(14, LandingComponent_ng_container_14_Template, 9, 0, "ng-container", 8)(15, LandingComponent_ng_container_15_Template, 9, 1, "ng-container", 8);
-      \u0275\u0275elementStart(16, "button", 9);
-      \u0275\u0275listener("click", function LandingComponent_Template_button_click_16_listener() {
+      \u0275\u0275elementStart(22, "div", 15);
+      \u0275\u0275template(23, LandingComponent_div_23_Template, 9, 8, "div", 16)(24, LandingComponent_ng_container_24_Template, 9, 0, "ng-container", 17)(25, LandingComponent_ng_container_25_Template, 9, 1, "ng-container", 17);
+      \u0275\u0275elementStart(26, "button", 18);
+      \u0275\u0275listener("click", function LandingComponent_Template_button_click_26_listener() {
         return ctx.navOpen = !ctx.navOpen;
       });
-      \u0275\u0275elementStart(17, "span", 2);
-      \u0275\u0275text(18);
+      \u0275\u0275elementStart(27, "span", 19);
+      \u0275\u0275text(28);
       \u0275\u0275elementEnd()()()();
-      \u0275\u0275template(19, LandingComponent_div_19_Template, 1, 0, "div", 10);
-      \u0275\u0275elementStart(20, "div", 11)(21, "div", 12)(22, "div", 13)(23, "span", 2);
-      \u0275\u0275text(24, "account_tree");
-      \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(25, "span");
-      \u0275\u0275text(26, "Mam Buudu");
-      \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(27, "button", 14);
-      \u0275\u0275listener("click", function LandingComponent_Template_button_click_27_listener() {
-        return ctx.navOpen = false;
-      });
-      \u0275\u0275elementStart(28, "span", 2);
-      \u0275\u0275text(29, "close");
-      \u0275\u0275elementEnd()()();
-      \u0275\u0275elementStart(30, "div", 15)(31, "a", 16);
-      \u0275\u0275listener("click", function LandingComponent_Template_a_click_31_listener() {
-        return ctx.navOpen = false;
-      });
-      \u0275\u0275elementStart(32, "span", 2);
-      \u0275\u0275text(33, "star");
-      \u0275\u0275elementEnd();
-      \u0275\u0275text(34, "Fonctionnalit\xE9s ");
-      \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(35, "a", 17);
-      \u0275\u0275listener("click", function LandingComponent_Template_a_click_35_listener() {
-        return ctx.navOpen = false;
-      });
-      \u0275\u0275elementStart(36, "span", 2);
-      \u0275\u0275text(37, "family_restroom");
-      \u0275\u0275elementEnd();
-      \u0275\u0275text(38, "Familles ");
-      \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(39, "a", 18);
-      \u0275\u0275listener("click", function LandingComponent_Template_a_click_39_listener() {
-        return ctx.navOpen = false;
-      });
-      \u0275\u0275elementStart(40, "span", 2);
-      \u0275\u0275text(41, "format_quote");
-      \u0275\u0275elementEnd();
-      \u0275\u0275text(42, "T\xE9moignages ");
-      \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(43, "div", 19);
-      \u0275\u0275template(44, LandingComponent_ng_container_44_Template, 9, 0, "ng-container", 8)(45, LandingComponent_ng_container_45_Template, 9, 1, "ng-container", 8);
-      \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(46, "section", 20)(47, "div", 21)(48, "div", 22);
-      \u0275\u0275element(49, "div", 23)(50, "div", 24)(51, "div", 25)(52, "div", 26);
-      \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(53, "div", 27)(54, "div", 28)(55, "div", 29)(56, "span", 2);
-      \u0275\u0275text(57, "account_tree");
-      \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(58, "span", 30);
-      \u0275\u0275text(59, "Arbre");
-      \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(60, "div", 31)(61, "div", 32)(62, "span", 2);
-      \u0275\u0275text(63, "favorite");
-      \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(64, "span", 30);
-      \u0275\u0275text(65, "Unions");
-      \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(66, "div", 33)(67, "div", 34)(68, "span", 2);
-      \u0275\u0275text(69, "family_restroom");
-      \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(70, "span", 30);
-      \u0275\u0275text(71, "Famille");
-      \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(72, "div", 35)(73, "div", 36)(74, "span", 2);
-      \u0275\u0275text(75, "auto_stories");
-      \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(76, "span", 30);
-      \u0275\u0275text(77, "Stories");
-      \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(78, "div", 37)(79, "div", 38)(80, "span", 2);
-      \u0275\u0275text(81, "people");
-      \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(82, "span", 30);
-      \u0275\u0275text(83, "Membres");
-      \u0275\u0275elementEnd()()()();
-      \u0275\u0275elementStart(84, "div", 39);
+      \u0275\u0275template(29, LandingComponent_div_29_Template, 1, 0, "div", 20);
+      \u0275\u0275elementStart(30, "div", 21)(31, "div", 22)(32, "div", 23);
       \u0275\u0275namespaceSVG();
-      \u0275\u0275elementStart(85, "svg", 40);
-      \u0275\u0275element(86, "path", 41);
-      \u0275\u0275elementEnd()();
+      \u0275\u0275elementStart(33, "svg", 24);
+      \u0275\u0275element(34, "rect", 3)(35, "path", 4)(36, "path", 5)(37, "circle", 6)(38, "circle", 7)(39, "circle", 8);
+      \u0275\u0275elementEnd();
       \u0275\u0275namespaceHTML();
-      \u0275\u0275elementStart(87, "div", 42)(88, "div", 43)(89, "span", 2);
-      \u0275\u0275text(90, "auto_awesome");
-      \u0275\u0275elementEnd();
-      \u0275\u0275text(91, " Application g\xE9n\xE9alogique africaine ");
-      \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(92, "h1", 44);
-      \u0275\u0275text(93, " L'histoire de votre");
-      \u0275\u0275element(94, "br");
-      \u0275\u0275elementStart(95, "span", 45);
-      \u0275\u0275text(96, "famille");
-      \u0275\u0275elementEnd();
-      \u0275\u0275text(97, ",");
-      \u0275\u0275element(98, "br");
-      \u0275\u0275text(99, " pr\xE9serv\xE9e pour toujours ");
-      \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(100, "p", 46);
-      \u0275\u0275text(101, " Construisez l'arbre g\xE9n\xE9alogique de votre famille, partagez vos stories et connectez les g\xE9n\xE9rations \xE0 travers le temps. ");
-      \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(102, "div", 47);
-      \u0275\u0275template(103, LandingComponent_ng_container_103_Template, 23, 0, "ng-container", 8)(104, LandingComponent_ng_container_104_Template, 23, 2, "ng-container", 8);
+      \u0275\u0275elementStart(40, "span");
+      \u0275\u0275text(41, "Mam Buudu");
+      \u0275\u0275elementEnd()();
+      \u0275\u0275elementStart(42, "button", 25);
+      \u0275\u0275listener("click", function LandingComponent_Template_button_click_42_listener() {
+        return ctx.navOpen = false;
+      });
+      \u0275\u0275elementStart(43, "span", 19);
+      \u0275\u0275text(44, "close");
       \u0275\u0275elementEnd()()();
-      \u0275\u0275elementStart(105, "section", 48)(106, "div", 49)(107, "div", 50)(108, "div", 51)(109, "span", 52);
-      \u0275\u0275text(110);
+      \u0275\u0275elementStart(45, "div", 26)(46, "a", 27);
+      \u0275\u0275listener("click", function LandingComponent_Template_a_click_46_listener() {
+        return ctx.navOpen = false;
+      });
+      \u0275\u0275elementStart(47, "span", 19);
+      \u0275\u0275text(48, "star");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(111, "span", 53);
-      \u0275\u0275text(112, "Familles");
+      \u0275\u0275text(49, "Fonctionnalit\xE9s ");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(113, "span", 54)(114, "span", 2);
-      \u0275\u0275text(115, "family_restroom");
-      \u0275\u0275elementEnd()()();
-      \u0275\u0275elementStart(116, "div", 51)(117, "span", 52);
-      \u0275\u0275text(118);
+      \u0275\u0275elementStart(50, "a", 28);
+      \u0275\u0275listener("click", function LandingComponent_Template_a_click_50_listener() {
+        return ctx.navOpen = false;
+      });
+      \u0275\u0275elementStart(51, "span", 19);
+      \u0275\u0275text(52, "family_restroom");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(119, "span", 53);
-      \u0275\u0275text(120, "Membres");
+      \u0275\u0275text(53, "Familles ");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(121, "span", 54)(122, "span", 2);
-      \u0275\u0275text(123, "people");
-      \u0275\u0275elementEnd()()();
-      \u0275\u0275elementStart(124, "div", 51)(125, "span", 52);
-      \u0275\u0275text(126);
+      \u0275\u0275elementStart(54, "a", 29);
+      \u0275\u0275listener("click", function LandingComponent_Template_a_click_54_listener() {
+        return ctx.navOpen = false;
+      });
+      \u0275\u0275elementStart(55, "span", 19);
+      \u0275\u0275text(56, "sell");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(127, "span", 53);
-      \u0275\u0275text(128, "Unions");
+      \u0275\u0275text(57, "Tarifs ");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(129, "span", 54)(130, "span", 2);
-      \u0275\u0275text(131, "favorite");
-      \u0275\u0275elementEnd()()();
-      \u0275\u0275elementStart(132, "div", 51)(133, "span", 52);
-      \u0275\u0275text(134);
+      \u0275\u0275elementStart(58, "a", 30);
+      \u0275\u0275listener("click", function LandingComponent_Template_a_click_58_listener() {
+        return ctx.navOpen = false;
+      });
+      \u0275\u0275elementStart(59, "span", 19);
+      \u0275\u0275text(60, "format_quote");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(135, "span", 53);
-      \u0275\u0275text(136, "Stories");
+      \u0275\u0275text(61, "T\xE9moignages ");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(137, "span", 54)(138, "span", 2);
-      \u0275\u0275text(139, "auto_stories");
-      \u0275\u0275elementEnd()()()()()();
-      \u0275\u0275elementStart(140, "section", 55)(141, "div", 49)(142, "div", 56)(143, "div", 57)(144, "div", 58)(145, "span", 2);
-      \u0275\u0275text(146, "account_tree");
-      \u0275\u0275elementEnd()()();
-      \u0275\u0275elementStart(147, "div", 59)(148, "div", 60)(149, "span", 2);
-      \u0275\u0275text(150, "people");
-      \u0275\u0275elementEnd()()();
-      \u0275\u0275elementStart(151, "div", 57)(152, "div", 61)(153, "span", 2);
-      \u0275\u0275text(154, "auto_stories");
+      \u0275\u0275elementStart(62, "a", 31);
+      \u0275\u0275listener("click", function LandingComponent_Template_a_click_62_listener() {
+        return ctx.navOpen = false;
+      });
+      \u0275\u0275elementStart(63, "span", 19);
+      \u0275\u0275text(64, "help_outline");
+      \u0275\u0275elementEnd();
+      \u0275\u0275text(65, "FAQ ");
+      \u0275\u0275elementEnd()();
+      \u0275\u0275template(66, LandingComponent_div_66_Template, 5, 1, "div", 32);
+      \u0275\u0275elementStart(67, "div", 33);
+      \u0275\u0275template(68, LandingComponent_ng_container_68_Template, 9, 0, "ng-container", 17)(69, LandingComponent_ng_container_69_Template, 9, 1, "ng-container", 17);
+      \u0275\u0275elementEnd()();
+      \u0275\u0275elementStart(70, "section", 34)(71, "div", 35);
+      \u0275\u0275element(72, "div", 36)(73, "div", 37)(74, "div", 38)(75, "div", 39)(76, "div", 40)(77, "div", 41);
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(78, "div", 42)(79, "div")(80, "span", 43)(81, "span", 19);
+      \u0275\u0275text(82, "auto_awesome");
+      \u0275\u0275elementEnd();
+      \u0275\u0275text(83, " Application g\xE9n\xE9alogique africaine ");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(84, "h1", 44);
+      \u0275\u0275text(85, " L'histoire de votre");
+      \u0275\u0275element(86, "br");
+      \u0275\u0275elementStart(87, "span", 45);
+      \u0275\u0275text(88, "famille");
+      \u0275\u0275elementEnd();
+      \u0275\u0275text(89, ",");
+      \u0275\u0275element(90, "br");
+      \u0275\u0275text(91, " pr\xE9serv\xE9e pour toujours ");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(92, "p", 46);
+      \u0275\u0275text(93, " Construisez l'arbre g\xE9n\xE9alogique de votre famille, partagez vos stories et connectez les g\xE9n\xE9rations \xE0 travers le temps. ");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(94, "div", 47);
+      \u0275\u0275template(95, LandingComponent_ng_container_95_Template, 23, 0, "ng-container", 17)(96, LandingComponent_ng_container_96_Template, 23, 2, "ng-container", 17);
+      \u0275\u0275elementEnd()();
+      \u0275\u0275elementStart(97, "div", 48);
+      \u0275\u0275namespaceSVG();
+      \u0275\u0275elementStart(98, "svg", 49);
+      \u0275\u0275element(99, "path", 50)(100, "path", 51)(101, "path", 52)(102, "path", 53)(103, "path", 54)(104, "path", 55)(105, "path", 56)(106, "path", 57)(107, "path", 58)(108, "path", 59)(109, "path", 60)(110, "path", 61)(111, "path", 62)(112, "path", 63)(113, "path", 64)(114, "path", 65)(115, "path", 66)(116, "path", 67)(117, "path", 68)(118, "circle", 69)(119, "circle", 70)(120, "circle", 71)(121, "circle", 72)(122, "circle", 73)(123, "circle", 74)(124, "circle", 75)(125, "circle", 76)(126, "circle", 77)(127, "circle", 78)(128, "circle", 79)(129, "circle", 80)(130, "circle", 81);
       \u0275\u0275elementEnd()()()();
-      \u0275\u0275elementStart(155, "div", 62)(156, "span", 2);
-      \u0275\u0275text(157, "arrow_upward");
-      \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(158, "span", 63);
-      \u0275\u0275text(159, "Notre Solution");
+      \u0275\u0275namespaceHTML();
+      \u0275\u0275elementStart(131, "section", 82)(132, "div", 83)(133, "div", 84)(134, "div", 85)(135, "span", 19);
+      \u0275\u0275text(136, "family_restroom");
       \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(160, "div", 64)(161, "span", 65);
-      \u0275\u0275text(162, "Notre Solution");
+      \u0275\u0275elementStart(137, "div")(138, "div", 86);
+      \u0275\u0275text(139);
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(163, "h2");
-      \u0275\u0275text(164, "Mam Buudu simplifie la g\xE9n\xE9alogie,");
-      \u0275\u0275element(165, "br");
-      \u0275\u0275text(166, "pour toutes les familles.");
+      \u0275\u0275elementStart(140, "div", 87);
+      \u0275\u0275text(141, "Familles");
+      \u0275\u0275elementEnd()()();
+      \u0275\u0275elementStart(142, "div", 84)(143, "div", 85)(144, "span", 19);
+      \u0275\u0275text(145, "people");
+      \u0275\u0275elementEnd()();
+      \u0275\u0275elementStart(146, "div")(147, "div", 86);
+      \u0275\u0275text(148);
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(167, "p");
-      \u0275\u0275text(168, "De la cr\xE9ation de l'arbre au partage des stories \u2014 une solution compl\xE8te, accessible en ligne ou hors ligne.");
+      \u0275\u0275elementStart(149, "div", 87);
+      \u0275\u0275text(150, "Membres");
+      \u0275\u0275elementEnd()()();
+      \u0275\u0275elementStart(151, "div", 84)(152, "div", 85)(153, "span", 19);
+      \u0275\u0275text(154, "favorite");
       \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(169, "div", 66)(170, "div", 67)(171, "div", 68)(172, "span", 2);
-      \u0275\u0275text(173, "account_tree");
+      \u0275\u0275elementStart(155, "div")(156, "div", 86);
+      \u0275\u0275text(157);
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(158, "div", 87);
+      \u0275\u0275text(159, "Unions");
+      \u0275\u0275elementEnd()()();
+      \u0275\u0275elementStart(160, "div", 84)(161, "div", 85)(162, "span", 19);
+      \u0275\u0275text(163, "auto_stories");
       \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(174, "h3");
-      \u0275\u0275text(175, "Sans code, sans effort");
+      \u0275\u0275elementStart(164, "div")(165, "div", 86);
+      \u0275\u0275text(166);
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(167, "div", 87);
+      \u0275\u0275text(168, "Stories");
+      \u0275\u0275elementEnd()()()()();
+      \u0275\u0275elementStart(169, "section", 88)(170, "div", 89)(171, "div", 90)(172, "span", 91);
+      \u0275\u0275text(173, "Notre solution");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(174, "h2");
+      \u0275\u0275text(175, "Mam Buudu simplifie la g\xE9n\xE9alogie, pour toutes les familles.");
       \u0275\u0275elementEnd();
       \u0275\u0275elementStart(176, "p");
-      \u0275\u0275text(177, "Construisez votre arbre g\xE9n\xE9alogique facilement, sans aucune comp\xE9tence technique. En ligne ou hors ligne.");
+      \u0275\u0275text(177, "De la cr\xE9ation de l'arbre au partage des stories \u2014 une solution compl\xE8te, accessible en ligne ou hors ligne.");
       \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(178, "div", 67)(179, "div", 68)(180, "span", 2);
-      \u0275\u0275text(181, "share");
+      \u0275\u0275elementStart(178, "div", 92)(179, "div", 93)(180, "div", 94)(181, "span", 19);
+      \u0275\u0275text(182, "account_tree");
       \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(182, "h3");
-      \u0275\u0275text(183, "Partage en famille");
+      \u0275\u0275elementStart(183, "h3");
+      \u0275\u0275text(184, "Sans code, sans effort");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(184, "p");
-      \u0275\u0275text(185, "Invitez les membres, partagez les stories et connectez les g\xE9n\xE9rations en temps r\xE9el, depuis n'importe o\xF9.");
+      \u0275\u0275elementStart(185, "p");
+      \u0275\u0275text(186, "Construisez votre arbre g\xE9n\xE9alogique facilement, sans aucune comp\xE9tence technique. En ligne ou hors ligne.");
+      \u0275\u0275elementEnd()();
+      \u0275\u0275elementStart(187, "div", 93)(188, "div", 94)(189, "span", 19);
+      \u0275\u0275text(190, "share");
+      \u0275\u0275elementEnd()();
+      \u0275\u0275elementStart(191, "h3");
+      \u0275\u0275text(192, "Partage en famille");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(193, "p");
+      \u0275\u0275text(194, "Invitez les membres, partagez les stories et connectez les g\xE9n\xE9rations en temps r\xE9el, depuis n'importe o\xF9.");
       \u0275\u0275elementEnd()()()()();
-      \u0275\u0275elementStart(186, "section", 69)(187, "div", 49)(188, "div", 70)(189, "div", 71)(190, "span", 72)(191, "span", 2);
-      \u0275\u0275text(192, "account_tree");
+      \u0275\u0275elementStart(195, "section", 95)(196, "div", 89)(197, "div", 96)(198, "div", 97)(199, "span", 91);
+      \u0275\u0275text(200, "Bienvenue sur Mam Buudu");
       \u0275\u0275elementEnd();
-      \u0275\u0275text(193, " Bienvenue sur Mam Buudu ");
-      \u0275\u0275elementStart(194, "span", 73);
-      \u0275\u0275text(195, "chevron_right");
+      \u0275\u0275elementStart(201, "h2");
+      \u0275\u0275text(202, "G\xE9n\xE9alogie nouvelle g\xE9n\xE9ration");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(203, "p");
+      \u0275\u0275text(204, "Construite pour \xE9quiper chaque famille d'outils modernes pour pr\xE9server et partager leur histoire. Nous rempla\xE7ons les albums \xE9parpill\xE9s et la m\xE9moire orale par une plateforme num\xE9rique s\xE9curis\xE9e, accessible \xE0 toute la famille.");
       \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(196, "h2");
-      \u0275\u0275text(197, "G\xE9n\xE9alogie nouvelle");
-      \u0275\u0275element(198, "br");
-      \u0275\u0275text(199, "g\xE9n\xE9ration");
+      \u0275\u0275elementStart(205, "div", 98);
+      \u0275\u0275template(206, LandingComponent_div_206_Template, 8, 7, "div", 99);
+      \u0275\u0275elementEnd()()()();
+      \u0275\u0275template(207, LandingComponent_section_207_Template, 11, 1, "section", 100);
+      \u0275\u0275elementStart(208, "section", 101)(209, "div", 89)(210, "div", 90)(211, "span", 91);
+      \u0275\u0275text(212, "Familles");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(200, "p", 74);
-      \u0275\u0275text(201, "Construite pour \xE9quiper chaque famille d'outils modernes pour pr\xE9server et partager leur histoire.");
+      \u0275\u0275elementStart(213, "h2");
+      \u0275\u0275text(214, "Des familles qui nous font confiance");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(202, "div", 75)(203, "h3");
-      \u0275\u0275text(204, "\xC9voluer au-del\xE0 des m\xE9thodes traditionnelles");
-      \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(205, "p");
-      \u0275\u0275text(206, "Nous r\xE9pondons aux d\xE9fis de la pr\xE9servation familiale en rempla\xE7ant les albums \xE9parpill\xE9s et la m\xE9moire orale par une plateforme num\xE9rique s\xE9curis\xE9e, accessible \xE0 toute la famille.");
+      \u0275\u0275elementStart(215, "p");
+      \u0275\u0275text(216, "Rejoignez des centaines de familles qui ont choisi Mam Buudu pour pr\xE9server leur patrimoine.");
+      \u0275\u0275elementEnd()();
+      \u0275\u0275elementStart(217, "div", 102);
+      \u0275\u0275template(218, LandingComponent_div_218_Template, 27, 16, "div", 103);
       \u0275\u0275elementEnd()()();
-      \u0275\u0275elementStart(207, "div", 76)(208, "div", 77)(209, "p");
-      \u0275\u0275text(210, "Notre mission est d'\xE9quiper les familles africaines d'outils modernes pour rester connect\xE9es et pr\xE9server leur patrimoine \xE0 travers les g\xE9n\xE9rations.");
+      \u0275\u0275elementStart(219, "section", 104)(220, "div", 89)(221, "div", 90)(222, "span", 105);
+      \u0275\u0275text(223, "T\xE9moignages");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(224, "h2");
+      \u0275\u0275text(225, "Ce que disent nos utilisateurs");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(226, "p");
+      \u0275\u0275text(227, "Ils ont choisi Mam Buudu pour connecter leur famille \xE0 travers les g\xE9n\xE9rations.");
       \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(211, "div", 78);
-      \u0275\u0275template(212, LandingComponent_div_212_Template, 4, 5, "div", 79);
+      \u0275\u0275template(228, LandingComponent_div_228_Template, 16, 9, "div", 106);
+      \u0275\u0275elementEnd()();
+      \u0275\u0275elementStart(229, "section", 107)(230, "div", 108)(231, "div", 109)(232, "span", 91);
+      \u0275\u0275text(233, "Application mobile");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(234, "h2");
+      \u0275\u0275text(235, "Emportez l'arbre de votre famille partout");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(236, "p");
+      \u0275\u0275text(237, "L'application mobile Mam Buudu est en cours de finalisation pour Android et iOS \u2014 retrouvez votre arbre, vos stories et vos proches, m\xEAme hors connexion.");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(238, "div", 110)(239, "span", 111)(240, "span", 19);
+      \u0275\u0275text(241, "apple");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(242, "span", 112)(243, "small");
+      \u0275\u0275text(244, "Bient\xF4t sur");
+      \u0275\u0275elementEnd();
+      \u0275\u0275text(245, "App Store");
+      \u0275\u0275elementEnd()();
+      \u0275\u0275elementStart(246, "span", 111)(247, "span", 19);
+      \u0275\u0275text(248, "shop");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(249, "span", 112)(250, "small");
+      \u0275\u0275text(251, "Bient\xF4t sur");
+      \u0275\u0275elementEnd();
+      \u0275\u0275text(252, "Google Play");
+      \u0275\u0275elementEnd()()()();
+      \u0275\u0275elementStart(253, "div", 113);
+      \u0275\u0275namespaceSVG();
+      \u0275\u0275elementStart(254, "svg", 114);
+      \u0275\u0275element(255, "rect", 115)(256, "rect", 116)(257, "circle", 117)(258, "circle", 118)(259, "circle", 119)(260, "circle", 120)(261, "path", 121)(262, "path", 122)(263, "rect", 123)(264, "rect", 124)(265, "rect", 125);
+      \u0275\u0275elementEnd()()()();
+      \u0275\u0275namespaceHTML();
+      \u0275\u0275elementStart(266, "section", 126)(267, "div", 89)(268, "div", 127)(269, "div")(270, "span", 91);
+      \u0275\u0275text(271, "FAQ");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(272, "h2");
+      \u0275\u0275text(273, "Foire aux questions");
+      \u0275\u0275elementEnd()();
+      \u0275\u0275elementStart(274, "div", 128)(275, "button", 129);
+      \u0275\u0275listener("click", function LandingComponent_Template_button_click_275_listener() {
+        return ctx.setAllFaq(true);
+      });
+      \u0275\u0275text(276, "D\xE9velopper tout");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(277, "button", 130);
+      \u0275\u0275listener("click", function LandingComponent_Template_button_click_277_listener() {
+        return ctx.setAllFaq(false);
+      });
+      \u0275\u0275text(278, "R\xE9duire tout");
+      \u0275\u0275elementEnd()()();
+      \u0275\u0275elementStart(279, "div", 131);
+      \u0275\u0275template(280, LandingComponent_div_280_Template, 9, 6, "div", 132);
+      \u0275\u0275elementEnd()()();
+      \u0275\u0275elementStart(281, "section", 133)(282, "div", 89)(283, "div", 134)(284, "h2");
+      \u0275\u0275text(285, "Pr\xEAt \xE0 connecter votre famille ?");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(286, "p");
+      \u0275\u0275text(287, "Rejoignez des milliers de familles qui pr\xE9servent leur histoire avec Mam Buudu.");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(288, "div", 135)(289, "a", 136)(290, "span", 19);
+      \u0275\u0275text(291, "family_restroom");
+      \u0275\u0275elementEnd();
+      \u0275\u0275text(292, " Acc\xE9der \xE0 mon espace famille ");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(293, "a", 137)(294, "span", 19);
+      \u0275\u0275text(295, "admin_panel_settings");
+      \u0275\u0275elementEnd();
+      \u0275\u0275text(296, " Espace administrateur ");
       \u0275\u0275elementEnd()()()()();
-      \u0275\u0275elementStart(213, "section", 80)(214, "div", 49)(215, "div", 81)(216, "span", 82);
-      \u0275\u0275text(217, "Familles");
+      \u0275\u0275elementStart(297, "footer", 138)(298, "div", 139)(299, "div", 140);
+      \u0275\u0275namespaceSVG();
+      \u0275\u0275elementStart(300, "svg", 141);
+      \u0275\u0275element(301, "rect", 3)(302, "path", 4)(303, "path", 5)(304, "circle", 6)(305, "circle", 7)(306, "circle", 8);
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(218, "h2");
-      \u0275\u0275text(219, "Des familles qui nous font confiance");
+      \u0275\u0275namespaceHTML();
+      \u0275\u0275elementStart(307, "span");
+      \u0275\u0275text(308, "Mam Buudu");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(220, "p");
-      \u0275\u0275text(221, "Rejoignez des centaines de familles qui ont choisi Mam Buudu pour pr\xE9server leur patrimoine.");
+      \u0275\u0275elementStart(309, "span", 142);
+      \u0275\u0275text(310, "\xB7");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(311, "span", 143);
+      \u0275\u0275text(312, "par Pbs");
       \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(222, "div", 83);
-      \u0275\u0275template(223, LandingComponent_div_223_Template, 29, 18, "div", 84);
-      \u0275\u0275elementEnd()()();
-      \u0275\u0275elementStart(224, "section", 85)(225, "div", 49)(226, "div", 64)(227, "span", 65);
-      \u0275\u0275text(228, "T\xE9moignages");
+      \u0275\u0275elementStart(313, "div", 144)(314, "a", 145);
+      \u0275\u0275text(315, "Espace Famille");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(229, "h2");
-      \u0275\u0275text(230, "Ce que disent nos utilisateurs");
+      \u0275\u0275elementStart(316, "a", 146);
+      \u0275\u0275text(317, "Administration");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(231, "p");
-      \u0275\u0275text(232, "Ils ont choisi Mam Buudu pour connecter leur famille \xE0 travers les g\xE9n\xE9rations.");
+      \u0275\u0275elementStart(318, "a", 147);
+      \u0275\u0275text(319, "Cr\xE9er un espace");
       \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(233, "div", 86)(234, "div", 87);
-      \u0275\u0275template(235, LandingComponent_div_235_Template, 15, 8, "div", 88);
-      \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(236, "div", 89)(237, "button", 90);
-      \u0275\u0275listener("click", function LandingComponent_Template_button_click_237_listener() {
-        return ctx.prevSlide();
-      });
-      \u0275\u0275elementStart(238, "span", 2);
-      \u0275\u0275text(239, "chevron_left");
-      \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(240, "div", 91);
-      \u0275\u0275template(241, LandingComponent_button_241_Template, 1, 2, "button", 92);
-      \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(242, "button", 90);
-      \u0275\u0275listener("click", function LandingComponent_Template_button_click_242_listener() {
-        return ctx.nextSlide();
-      });
-      \u0275\u0275elementStart(243, "span", 2);
-      \u0275\u0275text(244, "chevron_right");
-      \u0275\u0275elementEnd()()()()()();
-      \u0275\u0275elementStart(245, "section", 93)(246, "div", 49)(247, "div", 94)(248, "div", 95)(249, "span", 2);
-      \u0275\u0275text(250, "rocket_launch");
-      \u0275\u0275elementEnd();
-      \u0275\u0275text(251, " Commencez maintenant \u2014 C'est gratuit ");
-      \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(252, "h2");
-      \u0275\u0275text(253, "Pr\xEAt \xE0 connecter votre famille ?");
-      \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(254, "p");
-      \u0275\u0275text(255, "Rejoignez des milliers de familles qui pr\xE9servent leur histoire avec Mam Buudu.");
-      \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(256, "div", 96)(257, "a", 97)(258, "span", 2);
-      \u0275\u0275text(259, "family_restroom");
-      \u0275\u0275elementEnd();
-      \u0275\u0275text(260, " Acc\xE9der \xE0 mon espace famille ");
-      \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(261, "a", 98)(262, "span", 2);
-      \u0275\u0275text(263, "admin_panel_settings");
-      \u0275\u0275elementEnd();
-      \u0275\u0275text(264, " Espace administrateur ");
-      \u0275\u0275elementEnd()()();
-      \u0275\u0275elementStart(265, "div", 99);
-      \u0275\u0275element(266, "div", 100);
-      \u0275\u0275elementEnd()()();
-      \u0275\u0275elementStart(267, "footer", 101)(268, "div", 102)(269, "div", 103)(270, "span", 2);
-      \u0275\u0275text(271, "account_tree");
-      \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(272, "span");
-      \u0275\u0275text(273, "Mam Buudu");
-      \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(274, "span", 104);
-      \u0275\u0275text(275, "\xB7");
-      \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(276, "span", 105);
-      \u0275\u0275text(277, "par Sahelys");
-      \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(278, "div", 106)(279, "a", 107);
-      \u0275\u0275text(280, "Espace Famille");
-      \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(281, "a", 108);
-      \u0275\u0275text(282, "Administration");
-      \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(283, "a", 109);
-      \u0275\u0275text(284, "Cr\xE9er un espace");
-      \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(285, "div", 110);
-      \u0275\u0275text(286, "\xA9 2025 Sahelys. Tous droits r\xE9serv\xE9s.");
+      \u0275\u0275elementStart(320, "div", 148);
+      \u0275\u0275text(321, "\xA9 2026 Pbs. Tous droits r\xE9serv\xE9s.");
       \u0275\u0275elementEnd()()();
     }
     if (rf & 2) {
-      \u0275\u0275advance(14);
+      \u0275\u0275advance(23);
+      \u0275\u0275property("ngIf", ctx.isLoggedIn);
+      \u0275\u0275advance();
       \u0275\u0275property("ngIf", !ctx.isLoggedIn);
       \u0275\u0275advance();
       \u0275\u0275property("ngIf", ctx.isLoggedIn);
@@ -1416,471 +1206,530 @@ var LandingComponent = class _LandingComponent {
       \u0275\u0275property("ngIf", ctx.navOpen);
       \u0275\u0275advance();
       \u0275\u0275classProp("open", ctx.navOpen);
-      \u0275\u0275advance(24);
+      \u0275\u0275advance(36);
+      \u0275\u0275property("ngIf", ctx.isLoggedIn);
+      \u0275\u0275advance(2);
       \u0275\u0275property("ngIf", !ctx.isLoggedIn);
       \u0275\u0275advance();
       \u0275\u0275property("ngIf", ctx.isLoggedIn);
-      \u0275\u0275advance(58);
+      \u0275\u0275advance(26);
       \u0275\u0275property("ngIf", !ctx.isLoggedIn);
       \u0275\u0275advance();
       \u0275\u0275property("ngIf", ctx.isLoggedIn);
-      \u0275\u0275advance(6);
+      \u0275\u0275advance(43);
       \u0275\u0275textInterpolate1("", ctx.formatStat(ctx.stats.familles), "+");
-      \u0275\u0275advance(8);
+      \u0275\u0275advance(9);
       \u0275\u0275textInterpolate1("", ctx.formatStat(ctx.stats.membres), "+");
-      \u0275\u0275advance(8);
+      \u0275\u0275advance(9);
       \u0275\u0275textInterpolate1("", ctx.formatStat(ctx.stats.unions), "+");
-      \u0275\u0275advance(8);
+      \u0275\u0275advance(9);
       \u0275\u0275textInterpolate1("", ctx.formatStat(ctx.stats.stories), "+");
-      \u0275\u0275advance(78);
+      \u0275\u0275advance(40);
       \u0275\u0275property("ngForOf", ctx.features);
+      \u0275\u0275advance();
+      \u0275\u0275property("ngIf", ctx.plans.length > 0);
       \u0275\u0275advance(11);
       \u0275\u0275property("ngForOf", ctx.familles);
-      \u0275\u0275advance(11);
-      \u0275\u0275styleProp("transform", "translateX(-" + ctx.currentSlide * 100 + "%)");
-      \u0275\u0275advance();
-      \u0275\u0275property("ngForOf", ctx.testimonials);
-      \u0275\u0275advance(6);
-      \u0275\u0275property("ngForOf", ctx.testimonials);
+      \u0275\u0275advance(10);
+      \u0275\u0275property("ngIf", ctx.testimonials[ctx.currentSlide]);
+      \u0275\u0275advance(49);
+      \u0275\u0275property("disabled", !ctx.allFaqOpen);
+      \u0275\u0275advance(3);
+      \u0275\u0275property("ngForOf", ctx.faqs);
     }
-  }, dependencies: [NgForOf, NgIf, RouterLink], styles: ['@charset "UTF-8";\n\n\n\n[_nghost-%COMP%] {\n  display: block;\n  font-family: "Poppins", sans-serif;\n  overflow-x: hidden;\n}\n.container[_ngcontent-%COMP%] {\n  max-width: 1200px;\n  margin: 0 auto;\n  padding: 0 24px;\n}\n.landing-nav[_ngcontent-%COMP%] {\n  position: fixed;\n  top: 0;\n  left: 0;\n  right: 0;\n  z-index: 200;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 0 40px;\n  height: 64px;\n  background: rgba(10, 31, 168, 0.88);\n  -webkit-backdrop-filter: blur(16px);\n  backdrop-filter: blur(16px);\n  border-bottom: 1px solid rgba(255, 255, 255, 0.08);\n}\n.nav-logo[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  color: #fff;\n  font-size: 18px;\n  font-weight: 800;\n  letter-spacing: -0.3px;\n  text-decoration: none;\n}\n.nav-logo[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%] {\n  font-size: 24px !important;\n  color: #93C5FD;\n}\n.nav-links[_ngcontent-%COMP%] {\n  display: flex;\n  gap: 28px;\n}\n.nav-link[_ngcontent-%COMP%] {\n  color: rgba(255, 255, 255, 0.7);\n  font-size: 14px;\n  font-weight: 500;\n  text-decoration: none;\n  transition: color 0.2s;\n}\n.nav-link[_ngcontent-%COMP%]:hover {\n  color: #fff;\n  text-decoration: none;\n}\n.nav-actions[_ngcontent-%COMP%] {\n  display: flex;\n  gap: 10px;\n  align-items: center;\n}\n.btn-nav-famille[_ngcontent-%COMP%] {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  padding: 8px 16px;\n  background: rgba(255, 255, 255, 0.12);\n  border: 1px solid rgba(255, 255, 255, 0.2);\n  border-radius: 30px;\n  color: #fff;\n  font-size: 13px;\n  font-weight: 500;\n  text-decoration: none;\n  transition: all 0.2s;\n}\n.btn-nav-famille[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%] {\n  font-size: 16px !important;\n}\n.btn-nav-famille[_ngcontent-%COMP%]:hover {\n  background: rgba(255, 255, 255, 0.22);\n  text-decoration: none;\n}\n.btn-nav-admin[_ngcontent-%COMP%] {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  padding: 8px 18px;\n  background: #ffffff;\n  border-radius: 30px;\n  color: #1445F5;\n  font-size: 13px;\n  font-weight: 700;\n  text-decoration: none;\n  transition: all 0.2s;\n  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);\n}\n.btn-nav-admin[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%] {\n  font-size: 16px !important;\n}\n.btn-nav-admin[_ngcontent-%COMP%]:hover {\n  background: #F0F7FF;\n  text-decoration: none;\n  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);\n}\n.btn-nav-logout[_ngcontent-%COMP%] {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  padding: 8px 18px;\n  background: rgba(239, 68, 68, 0.15);\n  border: 1px solid rgba(239, 68, 68, 0.35);\n  border-radius: 30px;\n  color: #FCA5A5;\n  font-size: 13px;\n  font-weight: 500;\n  cursor: pointer;\n  transition: all 0.2s;\n}\n.btn-nav-logout[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%] {\n  font-size: 16px !important;\n}\n.btn-nav-logout[_ngcontent-%COMP%]:hover {\n  background: rgba(239, 68, 68, 0.28);\n  color: #fff;\n}\n.nav-hamburger[_ngcontent-%COMP%] {\n  display: none;\n  align-items: center;\n  justify-content: center;\n  width: 40px;\n  height: 40px;\n  background: rgba(255, 255, 255, 0.1);\n  border: 1px solid rgba(255, 255, 255, 0.2);\n  border-radius: 10px;\n  color: #fff;\n  cursor: pointer;\n  transition: background 0.2s;\n  flex-shrink: 0;\n}\n.nav-hamburger[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%] {\n  font-size: 22px !important;\n}\n.nav-hamburger[_ngcontent-%COMP%]:hover {\n  background: rgba(255, 255, 255, 0.22);\n}\n.nav-mobile-overlay[_ngcontent-%COMP%] {\n  position: fixed;\n  inset: 0;\n  background: rgba(0, 0, 0, 0.45);\n  z-index: 299;\n  -webkit-backdrop-filter: blur(2px);\n  backdrop-filter: blur(2px);\n}\n.nav-mobile-sheet[_ngcontent-%COMP%] {\n  position: fixed;\n  bottom: 0;\n  left: 0;\n  right: 0;\n  background: #fff;\n  border-radius: 24px 24px 0 0;\n  z-index: 300;\n  box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.15);\n  transform: translateY(100%);\n  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);\n}\n.nav-mobile-sheet.open[_ngcontent-%COMP%] {\n  transform: translateY(0);\n}\n.nms-header[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 18px 20px 14px;\n  border-bottom: 1px solid #F0F4FF;\n}\n.nms-logo[_ngcontent-%COMP%] {\n  color: #0A1FA8 !important;\n}\n.nms-logo[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%] {\n  color: #1445F5 !important;\n}\n.nms-close[_ngcontent-%COMP%] {\n  width: 36px;\n  height: 36px;\n  border-radius: 10px;\n  background: #F8FAFC;\n  border: 1px solid #E2E8F0;\n  color: #6B7280;\n  cursor: pointer;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n}\n.nms-close[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%] {\n  font-size: 20px !important;\n}\n.nms-links[_ngcontent-%COMP%] {\n  padding: 10px 16px;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n.nms-link[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 12px 14px;\n  border-radius: 12px;\n  color: #374151;\n  font-size: 15px;\n  font-weight: 500;\n  text-decoration: none;\n  transition: background 0.15s;\n}\n.nms-link[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%] {\n  font-size: 20px !important;\n  color: #9CA3AF;\n}\n.nms-link[_ngcontent-%COMP%]:hover {\n  background: #F8FAFC;\n  text-decoration: none;\n}\n.nms-actions[_ngcontent-%COMP%] {\n  padding: 12px 16px 24px;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  border-top: 1px solid #F0F4FF;\n}\n.nms-btn[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 14px 18px;\n  border-radius: 14px;\n  font-size: 15px;\n  font-weight: 600;\n  text-decoration: none;\n  cursor: pointer;\n  border: none;\n  width: 100%;\n  text-align: left;\n  transition: all 0.2s;\n}\n.nms-btn[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%] {\n  font-size: 20px !important;\n}\n.nms-btn[_ngcontent-%COMP%]:hover {\n  text-decoration: none;\n  opacity: 0.9;\n}\n.nms-btn-famille[_ngcontent-%COMP%] {\n  background:\n    linear-gradient(\n      135deg,\n      rgba(236, 72, 153, 0.1),\n      rgba(139, 92, 246, 0.1));\n  color: #7C3AED;\n  border: 1px solid rgba(139, 92, 246, 0.2) !important;\n}\n.nms-btn-admin[_ngcontent-%COMP%] {\n  background:\n    linear-gradient(\n      135deg,\n      #EFF6FF,\n      #E0E7FF);\n  color: #1445F5;\n  border: 1px solid rgba(20, 69, 245, 0.15) !important;\n}\n.nms-btn-logout[_ngcontent-%COMP%] {\n  background: #FFF5F5;\n  color: #EF4444;\n  border: 1px solid rgba(239, 68, 68, 0.2) !important;\n}\n.hero[_ngcontent-%COMP%] {\n  background: #ffffff;\n  overflow: hidden;\n}\n.hero-blue[_ngcontent-%COMP%] {\n  background:\n    linear-gradient(\n      135deg,\n      #0A1FA8 0%,\n      #1445F5 55%,\n      #2563EB 100%);\n  min-height: 420px;\n  padding-top: 64px;\n  position: relative;\n  overflow: hidden;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n}\n.hb-bg[_ngcontent-%COMP%] {\n  position: absolute;\n  inset: 0;\n  pointer-events: none;\n}\n.blob[_ngcontent-%COMP%] {\n  position: absolute;\n  border-radius: 50%;\n  filter: blur(80px);\n  opacity: 0.2;\n}\n.blob-1[_ngcontent-%COMP%] {\n  width: 480px;\n  height: 480px;\n  background: #3B82F6;\n  top: -120px;\n  left: -80px;\n  animation: _ngcontent-%COMP%_blobFloat 8s ease-in-out infinite;\n}\n.blob-2[_ngcontent-%COMP%] {\n  width: 360px;\n  height: 360px;\n  background: #8B5CF6;\n  bottom: -80px;\n  right: 180px;\n  animation: _ngcontent-%COMP%_blobFloat 10s ease-in-out infinite reverse;\n}\n.blob-3[_ngcontent-%COMP%] {\n  width: 280px;\n  height: 280px;\n  background: #06B6D4;\n  top: 120px;\n  right: -60px;\n  animation: _ngcontent-%COMP%_blobFloat 7s ease-in-out infinite 2s;\n}\n.dots-grid[_ngcontent-%COMP%] {\n  position: absolute;\n  inset: 0;\n  background-image:\n    radial-gradient(\n      circle,\n      rgba(255, 255, 255, 0.07) 1px,\n      transparent 1px);\n  background-size: 40px 40px;\n}\n.fn-group[_ngcontent-%COMP%] {\n  position: relative;\n  width: 100%;\n  max-width: 900px;\n  height: 300px;\n}\n.float-node[_ngcontent-%COMP%] {\n  position: absolute;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  gap: 8px;\n}\n.fn-disc[_ngcontent-%COMP%] {\n  border-radius: 50%;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.35), 0 4px 12px rgba(0, 0, 0, 0.2);\n  border: 1.5px solid rgba(255, 255, 255, 0.25);\n}\n.fn-disc[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%] {\n  font-size: 28px !important;\n}\n.fn-disc-blue[_ngcontent-%COMP%] {\n  width: 80px;\n  height: 80px;\n  background:\n    linear-gradient(\n      135deg,\n      #60A5FA,\n      #2563EB);\n  color: #fff;\n}\n.fn-disc-pink[_ngcontent-%COMP%] {\n  width: 68px;\n  height: 68px;\n  background:\n    linear-gradient(\n      135deg,\n      #F472B6,\n      #DB2777);\n  color: #fff;\n}\n.fn-disc-green[_ngcontent-%COMP%] {\n  width: 90px;\n  height: 90px;\n  background:\n    linear-gradient(\n      135deg,\n      #34D399,\n      #059669);\n  color: #fff;\n}\n.fn-disc-green[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%] {\n  font-size: 34px !important;\n}\n.fn-disc-violet[_ngcontent-%COMP%] {\n  width: 64px;\n  height: 64px;\n  background:\n    linear-gradient(\n      135deg,\n      #A78BFA,\n      #7C3AED);\n  color: #fff;\n}\n.fn-disc-violet[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%] {\n  font-size: 24px !important;\n}\n.fn-disc-cyan[_ngcontent-%COMP%] {\n  width: 74px;\n  height: 74px;\n  background:\n    linear-gradient(\n      135deg,\n      #22D3EE,\n      #0891B2);\n  color: #fff;\n}\n.fn-lbl[_ngcontent-%COMP%] {\n  font-size: 10px;\n  font-weight: 600;\n  color: rgba(255, 255, 255, 0.75);\n  text-transform: uppercase;\n  letter-spacing: 0.5px;\n}\n.fn-1[_ngcontent-%COMP%] {\n  top: 40px;\n  left: 12%;\n  animation: _ngcontent-%COMP%_float 5s ease-in-out infinite;\n}\n.fn-2[_ngcontent-%COMP%] {\n  top: 28px;\n  right: 16%;\n  animation: _ngcontent-%COMP%_float 6.5s ease-in-out infinite 1s;\n}\n.fn-3[_ngcontent-%COMP%] {\n  top: 50%;\n  left: 50%;\n  transform: translate(-50%, -50%);\n  animation: _ngcontent-%COMP%_floatCenter 4.5s ease-in-out infinite 0.5s;\n}\n.fn-4[_ngcontent-%COMP%] {\n  bottom: 32px;\n  right: 22%;\n  animation: _ngcontent-%COMP%_float 7s ease-in-out infinite 2s;\n}\n.fn-5[_ngcontent-%COMP%] {\n  bottom: 24px;\n  left: 18%;\n  animation: _ngcontent-%COMP%_float 5.5s ease-in-out infinite 1.5s;\n}\n.hero-wave[_ngcontent-%COMP%] {\n  height: 90px;\n  background:\n    linear-gradient(\n      135deg,\n      #0A1FA8 0%,\n      #1445F5 55%,\n      #2563EB 100%);\n  position: relative;\n  overflow: hidden;\n}\n.hero-wave[_ngcontent-%COMP%]   svg[_ngcontent-%COMP%] {\n  position: absolute;\n  bottom: 0;\n  left: 0;\n  width: 100%;\n  height: 100%;\n}\n.hero-white[_ngcontent-%COMP%] {\n  background: #ffffff;\n  padding: 64px 24px 80px;\n  text-align: center;\n  animation: _ngcontent-%COMP%_fadeInUp 0.8s ease both;\n}\n.hero-badge[_ngcontent-%COMP%] {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  padding: 6px 16px;\n  background: #EFF6FF;\n  border: 1px solid #BFDBFE;\n  border-radius: 30px;\n  color: #1445F5;\n  font-size: 12px;\n  font-weight: 600;\n  margin-bottom: 24px;\n}\n.hero-badge[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%] {\n  font-size: 14px !important;\n}\n.hero-title[_ngcontent-%COMP%] {\n  font-size: 52px;\n  font-weight: 800;\n  line-height: 1.12;\n  color: #0F172A;\n  margin-bottom: 20px;\n  letter-spacing: -1.5px;\n}\n.gradient-text[_ngcontent-%COMP%] {\n  background:\n    linear-gradient(\n      90deg,\n      #1445F5,\n      #8B5CF6,\n      #EC4899);\n  -webkit-background-clip: text;\n  -webkit-text-fill-color: transparent;\n  background-clip: text;\n}\n.hero-subtitle[_ngcontent-%COMP%] {\n  font-size: 16px;\n  color: #6B7280;\n  line-height: 1.7;\n  margin-bottom: 40px;\n  max-width: 560px;\n  margin-left: auto;\n  margin-right: auto;\n}\n.hero-entries[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  max-width: 480px;\n  margin: 0 auto;\n}\n.entry-card[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 16px;\n  padding: 16px 20px;\n  border-radius: 16px;\n  text-decoration: none;\n  transition: all 0.25s;\n  cursor: pointer;\n  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);\n}\n.entry-famille[_ngcontent-%COMP%] {\n  background:\n    linear-gradient(\n      135deg,\n      rgba(236, 72, 153, 0.07) 0%,\n      rgba(139, 92, 246, 0.07) 100%);\n  border: 1.5px solid rgba(236, 72, 153, 0.2);\n}\n.entry-famille[_ngcontent-%COMP%]:hover {\n  background:\n    linear-gradient(\n      135deg,\n      rgba(236, 72, 153, 0.14) 0%,\n      rgba(139, 92, 246, 0.14) 100%);\n  border-color: rgba(236, 72, 153, 0.4);\n  transform: translateX(6px);\n  text-decoration: none;\n  box-shadow: 0 4px 16px rgba(236, 72, 153, 0.12);\n}\n.entry-admin[_ngcontent-%COMP%] {\n  background:\n    linear-gradient(\n      135deg,\n      rgba(20, 69, 245, 0.06) 0%,\n      rgba(6, 182, 212, 0.06) 100%);\n  border: 1.5px solid rgba(20, 69, 245, 0.15);\n}\n.entry-admin[_ngcontent-%COMP%]:hover {\n  background:\n    linear-gradient(\n      135deg,\n      rgba(20, 69, 245, 0.12) 0%,\n      rgba(6, 182, 212, 0.12) 100%);\n  border-color: rgba(20, 69, 245, 0.3);\n  transform: translateX(6px);\n  text-decoration: none;\n  box-shadow: 0 4px 16px rgba(20, 69, 245, 0.1);\n}\n.entry-logout[_ngcontent-%COMP%] {\n  background:\n    linear-gradient(\n      135deg,\n      rgba(239, 68, 68, 0.07) 0%,\n      rgba(220, 38, 38, 0.05) 100%);\n  border: 1.5px solid rgba(239, 68, 68, 0.2);\n  width: 100%;\n  text-align: left;\n}\n.entry-logout[_ngcontent-%COMP%]:hover {\n  background:\n    linear-gradient(\n      135deg,\n      rgba(239, 68, 68, 0.14) 0%,\n      rgba(220, 38, 38, 0.1) 100%);\n  border-color: rgba(239, 68, 68, 0.4);\n  transform: translateX(6px);\n}\n.entry-icon-wrap[_ngcontent-%COMP%] {\n  width: 48px;\n  height: 48px;\n  border-radius: 14px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  flex-shrink: 0;\n}\n.entry-icon-wrap[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%] {\n  font-size: 24px !important;\n}\n.famille-icon[_ngcontent-%COMP%] {\n  background: rgba(236, 72, 153, 0.12);\n  color: #EC4899;\n}\n.admin-icon[_ngcontent-%COMP%] {\n  background: rgba(20, 69, 245, 0.12);\n  color: #1445F5;\n}\n.logout-icon[_ngcontent-%COMP%] {\n  background: rgba(239, 68, 68, 0.12);\n  color: #EF4444;\n}\n.entry-info[_ngcontent-%COMP%] {\n  flex: 1;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n.entry-info[_ngcontent-%COMP%]   strong[_ngcontent-%COMP%] {\n  font-size: 15px;\n  font-weight: 600;\n  color: #0F172A;\n}\n.entry-info[_ngcontent-%COMP%]   span[_ngcontent-%COMP%] {\n  font-size: 12px;\n  color: #6B7280;\n}\n.entry-arrow[_ngcontent-%COMP%] {\n  font-size: 20px !important;\n  color: #CBD5E1;\n}\n.stats-section[_ngcontent-%COMP%] {\n  padding: 60px 0;\n  background: #ffffff;\n  border-top: 1px solid #E2E8F0;\n  border-bottom: 1px solid #E2E8F0;\n}\n.stats-grid[_ngcontent-%COMP%] {\n  display: grid;\n  grid-template-columns: repeat(4, 1fr);\n  gap: 24px;\n}\n.stat-item[_ngcontent-%COMP%] {\n  position: relative;\n  text-align: center;\n  padding: 32px 20px;\n  border-radius: 16px;\n  background: #F8FAFC;\n  border: 1px solid #E2E8F0;\n  overflow: hidden;\n  transition: all 0.2s;\n}\n.stat-item[_ngcontent-%COMP%]:hover {\n  border-color: #BFDBFE;\n  box-shadow: 0 4px 24px rgba(20, 69, 245, 0.08);\n  transform: translateY(-2px);\n}\n.stat-number[_ngcontent-%COMP%] {\n  display: block;\n  font-size: 42px;\n  font-weight: 800;\n  color: #0F172A;\n  line-height: 1;\n  margin-bottom: 8px;\n  letter-spacing: -1px;\n}\n.stat-label[_ngcontent-%COMP%] {\n  display: block;\n  font-size: 12px;\n  font-weight: 600;\n  color: #6B7280;\n  text-transform: uppercase;\n  letter-spacing: 0.07em;\n}\n.stat-icon-bg[_ngcontent-%COMP%] {\n  position: absolute;\n  bottom: -8px;\n  right: -8px;\n  opacity: 0.05;\n}\n.stat-icon-bg[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%] {\n  font-size: 72px !important;\n  color: #1445F5;\n}\n.solution-section[_ngcontent-%COMP%] {\n  padding: 100px 0;\n  background:\n    linear-gradient(\n      135deg,\n      #0A1FA8 0%,\n      #1445F5 55%,\n      #2563EB 100%);\n  position: relative;\n  overflow: hidden;\n  text-align: center;\n}\n.solution-section[_ngcontent-%COMP%]::before {\n  content: "";\n  position: absolute;\n  inset: 0;\n  background-image:\n    radial-gradient(\n      circle,\n      rgba(255, 255, 255, 0.05) 1px,\n      transparent 1px);\n  background-size: 40px 40px;\n  pointer-events: none;\n}\n.sol-floats[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: flex-end;\n  justify-content: center;\n  gap: 12px;\n  margin-bottom: 8px;\n  position: relative;\n  z-index: 2;\n}\n.sf-node[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n}\n.sf-main[_ngcontent-%COMP%]   .sf-disc[_ngcontent-%COMP%] {\n  width: 80px !important;\n  height: 80px !important;\n}\n.sf-main[_ngcontent-%COMP%]   .sf-disc[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%] {\n  font-size: 32px !important;\n}\n.sf-disc[_ngcontent-%COMP%] {\n  width: 64px;\n  height: 64px;\n  border-radius: 50%;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);\n}\n.sf-disc[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%] {\n  font-size: 26px !important;\n}\n.sf-glass-blue[_ngcontent-%COMP%] {\n  background: rgba(96, 165, 250, 0.7);\n  -webkit-backdrop-filter: blur(8px);\n  backdrop-filter: blur(8px);\n  border: 1.5px solid rgba(255, 255, 255, 0.3);\n  color: #fff;\n}\n.sf-white[_ngcontent-%COMP%] {\n  background: #ffffff;\n  color: #1445F5;\n  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.3), 0 4px 12px rgba(0, 0, 0, 0.15);\n}\n.sf-glass-dark[_ngcontent-%COMP%] {\n  background: rgba(15, 23, 42, 0.8);\n  -webkit-backdrop-filter: blur(8px);\n  backdrop-filter: blur(8px);\n  border: 1.5px solid rgba(255, 255, 255, 0.12);\n  color: rgba(255, 255, 255, 0.85);\n}\n.sol-arrow-indicator[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  color: rgba(255, 255, 255, 0.5);\n  font-size: 12px;\n  font-weight: 500;\n  margin-bottom: 40px;\n  position: relative;\n  z-index: 2;\n}\n.sol-arrow-indicator[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%] {\n  font-size: 18px !important;\n}\n.sol-arrow-label[_ngcontent-%COMP%] {\n  padding: 3px 10px;\n  background: rgba(255, 255, 255, 0.12);\n  border-radius: 12px;\n  font-size: 11px;\n  font-weight: 600;\n  text-transform: uppercase;\n  letter-spacing: 0.6px;\n}\n.sol-cards[_ngcontent-%COMP%] {\n  display: grid;\n  grid-template-columns: repeat(2, 1fr);\n  gap: 20px;\n  max-width: 720px;\n  margin: 40px auto 0;\n  position: relative;\n  z-index: 2;\n}\n.sol-card[_ngcontent-%COMP%] {\n  background: rgba(255, 255, 255, 0.1);\n  -webkit-backdrop-filter: blur(8px);\n  backdrop-filter: blur(8px);\n  border: 1px solid rgba(255, 255, 255, 0.15);\n  border-radius: 20px;\n  padding: 28px 24px;\n  text-align: left;\n  transition: all 0.2s;\n}\n.sol-card[_ngcontent-%COMP%]:hover {\n  background: rgba(255, 255, 255, 0.15);\n  transform: translateY(-4px);\n  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);\n}\n.sol-card[_ngcontent-%COMP%]   .sc-icon[_ngcontent-%COMP%] {\n  width: 44px;\n  height: 44px;\n  border-radius: 12px;\n  background: rgba(255, 255, 255, 0.15);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  margin-bottom: 16px;\n}\n.sol-card[_ngcontent-%COMP%]   .sc-icon[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%] {\n  font-size: 22px !important;\n  color: #fff;\n}\n.sol-card[_ngcontent-%COMP%]   h3[_ngcontent-%COMP%] {\n  font-size: 16px;\n  font-weight: 700;\n  color: #fff;\n  margin-bottom: 10px;\n}\n.sol-card[_ngcontent-%COMP%]   p[_ngcontent-%COMP%] {\n  font-size: 13px;\n  color: rgba(255, 255, 255, 0.65);\n  line-height: 1.65;\n}\n.section-header-landing[_ngcontent-%COMP%] {\n  text-align: center;\n  margin-bottom: 60px;\n  position: relative;\n  z-index: 2;\n}\n.section-header-landing[_ngcontent-%COMP%]   h2[_ngcontent-%COMP%] {\n  font-size: 36px;\n  font-weight: 800;\n  color: #0F172A;\n  margin: 12px 0 16px;\n  letter-spacing: -0.5px;\n  line-height: 1.2;\n}\n.section-header-landing[_ngcontent-%COMP%]   p[_ngcontent-%COMP%] {\n  font-size: 16px;\n  color: #6B7280;\n  max-width: 520px;\n  margin: 0 auto;\n  line-height: 1.7;\n}\n.section-header-landing.light[_ngcontent-%COMP%]   h2[_ngcontent-%COMP%] {\n  color: #fff;\n}\n.section-header-landing.light[_ngcontent-%COMP%]   p[_ngcontent-%COMP%] {\n  color: rgba(255, 255, 255, 0.65);\n}\n.section-tag[_ngcontent-%COMP%] {\n  display: inline-flex;\n  align-items: center;\n  padding: 4px 14px;\n  background: #EFF6FF;\n  color: #1445F5;\n  border-radius: 20px;\n  font-size: 11px;\n  font-weight: 700;\n  text-transform: uppercase;\n  letter-spacing: 0.07em;\n}\n.section-tag.light-tag[_ngcontent-%COMP%] {\n  background: rgba(255, 255, 255, 0.15);\n  color: rgba(255, 255, 255, 0.85);\n}\n.features-section[_ngcontent-%COMP%] {\n  padding: 100px 0;\n  background: #ffffff;\n}\n.features-layout[_ngcontent-%COMP%] {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 80px;\n  align-items: flex-start;\n}\n.welcome-badge[_ngcontent-%COMP%] {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  padding: 5px 10px 5px 8px;\n  background: #F8FAFC;\n  border: 1px solid #E2E8F0;\n  border-radius: 20px;\n  font-size: 12px;\n  font-weight: 500;\n  color: #475569;\n  margin-bottom: 20px;\n}\n.welcome-badge[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%] {\n  font-size: 14px !important;\n  color: #1445F5;\n}\n.welcome-badge[_ngcontent-%COMP%]   .wb-chevron[_ngcontent-%COMP%] {\n  font-size: 14px !important;\n  color: #3B82F6;\n}\n.fl-left[_ngcontent-%COMP%]   h2[_ngcontent-%COMP%] {\n  font-size: 40px;\n  font-weight: 800;\n  color: #0F172A;\n  letter-spacing: -0.5px;\n  line-height: 1.15;\n  margin-bottom: 16px;\n}\n.fl-left[_ngcontent-%COMP%]   .fl-sub[_ngcontent-%COMP%] {\n  font-size: 16px;\n  color: #6B7280;\n  line-height: 1.7;\n  margin-bottom: 48px;\n}\n.fl-evolving[_ngcontent-%COMP%] {\n  padding: 28px 0 0;\n  border-top: 1px solid #E2E8F0;\n}\n.fl-evolving[_ngcontent-%COMP%]   h3[_ngcontent-%COMP%] {\n  font-size: 20px;\n  font-weight: 700;\n  color: #0F172A;\n  margin-bottom: 12px;\n  line-height: 1.3;\n}\n.fl-evolving[_ngcontent-%COMP%]   p[_ngcontent-%COMP%] {\n  font-size: 14px;\n  color: #6B7280;\n  line-height: 1.75;\n}\n.fl-right[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  gap: 20px;\n  padding-top: 52px;\n}\n.fl-mission[_ngcontent-%COMP%] {\n  background: #F8FAFC;\n  border: 1px solid #E2E8F0;\n  border-radius: 16px;\n  padding: 20px 22px;\n}\n.fl-mission[_ngcontent-%COMP%]   p[_ngcontent-%COMP%] {\n  font-size: 14px;\n  font-weight: 500;\n  color: #374151;\n  line-height: 1.75;\n}\n.fl-feat-icons[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n.ffi-card[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 52px;\n  height: 52px;\n  border-radius: 14px;\n  background: #ffffff;\n  border: 1px solid #E2E8F0;\n  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);\n  transition: all 0.2s;\n  cursor: default;\n}\n.ffi-card[_ngcontent-%COMP%]:nth-child(1) {\n  align-self: flex-end;\n}\n.ffi-card[_ngcontent-%COMP%]:nth-child(2) {\n  align-self: flex-end;\n  margin-right: 60px;\n}\n.ffi-card[_ngcontent-%COMP%]:nth-child(3) {\n  align-self: flex-end;\n  margin-right: 20px;\n}\n.ffi-card[_ngcontent-%COMP%]:nth-child(4) {\n  align-self: flex-end;\n  margin-right: 80px;\n}\n.ffi-card[_ngcontent-%COMP%]:nth-child(5) {\n  align-self: flex-end;\n  margin-right: 40px;\n}\n.ffi-card[_ngcontent-%COMP%]:nth-child(6) {\n  align-self: flex-end;\n}\n.ffi-card[_ngcontent-%COMP%]:hover {\n  transform: scale(1.08) translateY(-2px);\n  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);\n}\n.ffi-icon[_ngcontent-%COMP%] {\n  width: 38px;\n  height: 38px;\n  border-radius: 10px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n}\n.ffi-icon[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%] {\n  font-size: 20px !important;\n}\n.showcase-section[_ngcontent-%COMP%] {\n  padding: 100px 0;\n  background: #F8FAFC;\n  border-top: 1px solid #E2E8F0;\n}\n.familles-carousel[_ngcontent-%COMP%] {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 20px;\n}\n.famille-card[_ngcontent-%COMP%] {\n  border-radius: 20px;\n  border: 1px solid #E2E8F0;\n  overflow: hidden;\n  background: #ffffff;\n  transition: all 0.25s;\n}\n.famille-card[_ngcontent-%COMP%]:hover {\n  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);\n  transform: translateY(-4px);\n  border-color: #BFDBFE;\n}\n.fc-header[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 14px;\n  padding: 20px;\n}\n.fc-avatar[_ngcontent-%COMP%] {\n  width: 52px;\n  height: 52px;\n  border-radius: 14px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 22px;\n  font-weight: 800;\n  flex-shrink: 0;\n}\n.fc-identity[_ngcontent-%COMP%]   h3[_ngcontent-%COMP%] {\n  font-size: 16px;\n  font-weight: 700;\n  color: #0F172A;\n  margin: 0 0 3px;\n}\n.fc-origine[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 3px;\n  font-size: 12px;\n  color: #6B7280;\n}\n.fc-origine[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%] {\n  font-size: 13px !important;\n}\n.fc-stats[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  padding: 16px 20px;\n  border-top: 1px solid #E2E8F0;\n}\n.fc-stat[_ngcontent-%COMP%] {\n  flex: 1;\n  text-align: center;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n.fc-stat-val[_ngcontent-%COMP%] {\n  font-size: 22px;\n  font-weight: 800;\n  line-height: 1;\n}\n.fc-stat-label[_ngcontent-%COMP%] {\n  font-size: 10px;\n  font-weight: 500;\n  color: #9CA3AF;\n  text-transform: uppercase;\n  letter-spacing: 0.05em;\n}\n.fc-divider[_ngcontent-%COMP%] {\n  width: 1px;\n  height: 32px;\n  background: #E2E8F0;\n}\n.testimonials-section[_ngcontent-%COMP%] {\n  padding: 100px 0;\n  background:\n    linear-gradient(\n      135deg,\n      #0A1FA8 0%,\n      #1445F5 60%,\n      #1E40AF 100%);\n  overflow: hidden;\n}\n.testimonial-carousel[_ngcontent-%COMP%] {\n  overflow: hidden;\n  border-radius: 24px;\n}\n.testimonial-track[_ngcontent-%COMP%] {\n  display: flex;\n  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);\n}\n.testimonial-slide[_ngcontent-%COMP%] {\n  min-width: 100%;\n  padding: 0 20px;\n}\n.testimonial-card[_ngcontent-%COMP%] {\n  background: rgba(255, 255, 255, 0.07);\n  border: 1px solid rgba(255, 255, 255, 0.12);\n  -webkit-backdrop-filter: blur(10px);\n  backdrop-filter: blur(10px);\n  border-radius: 24px;\n  padding: 40px 48px;\n  max-width: 800px;\n  margin: 0 auto;\n}\n.testi-quote[_ngcontent-%COMP%] {\n  position: relative;\n  margin-bottom: 28px;\n}\n.testi-quote[_ngcontent-%COMP%]   .quote-icon[_ngcontent-%COMP%] {\n  font-size: 48px !important;\n  color: rgba(147, 197, 253, 0.35);\n  position: absolute;\n  top: -12px;\n  left: -8px;\n}\n.testi-quote[_ngcontent-%COMP%]   p[_ngcontent-%COMP%] {\n  font-size: 18px;\n  color: rgba(255, 255, 255, 0.85);\n  line-height: 1.8;\n  font-style: italic;\n  padding-left: 32px;\n}\n.testi-author[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 14px;\n}\n.testi-avatar[_ngcontent-%COMP%] {\n  width: 52px;\n  height: 52px;\n  border-radius: 50%;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 16px;\n  font-weight: 700;\n  flex-shrink: 0;\n}\n.testi-author[_ngcontent-%COMP%]   div[_ngcontent-%COMP%]:last-child {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n.testi-author[_ngcontent-%COMP%]   div[_ngcontent-%COMP%]:last-child   strong[_ngcontent-%COMP%] {\n  font-size: 15px;\n  font-weight: 600;\n  color: #fff;\n}\n.testi-author[_ngcontent-%COMP%]   div[_ngcontent-%COMP%]:last-child   span[_ngcontent-%COMP%] {\n  font-size: 13px;\n  color: rgba(255, 255, 255, 0.5);\n}\n.carousel-controls[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  gap: 16px;\n  margin-top: 32px;\n}\n.carousel-btn[_ngcontent-%COMP%] {\n  width: 40px;\n  height: 40px;\n  border-radius: 50%;\n  background: rgba(255, 255, 255, 0.1);\n  border: 1px solid rgba(255, 255, 255, 0.15);\n  color: #fff;\n  cursor: pointer;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  transition: all 0.2s;\n}\n.carousel-btn[_ngcontent-%COMP%]:hover {\n  background: rgba(255, 255, 255, 0.2);\n}\n.carousel-dots[_ngcontent-%COMP%] {\n  display: flex;\n  gap: 8px;\n}\n.dot[_ngcontent-%COMP%] {\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  background: rgba(255, 255, 255, 0.3);\n  border: none;\n  cursor: pointer;\n  transition: all 0.2s;\n}\n.dot.active[_ngcontent-%COMP%] {\n  background: #fff;\n  width: 24px;\n  border-radius: 4px;\n}\n.cta-section[_ngcontent-%COMP%] {\n  padding: 100px 0;\n  background:\n    linear-gradient(\n      135deg,\n      #EFF6FF 0%,\n      #F5F3FF 100%);\n  overflow: hidden;\n  position: relative;\n}\n.cta-content[_ngcontent-%COMP%] {\n  position: relative;\n  z-index: 2;\n  text-align: center;\n}\n.cta-badge[_ngcontent-%COMP%] {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  padding: 6px 16px;\n  background: #EFF6FF;\n  border: 1px solid #BFDBFE;\n  border-radius: 30px;\n  font-size: 12px;\n  font-weight: 600;\n  color: #1445F5;\n  margin-bottom: 20px;\n}\n.cta-badge[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%] {\n  font-size: 15px !important;\n}\n.cta-content[_ngcontent-%COMP%]   h2[_ngcontent-%COMP%] {\n  font-size: 42px;\n  font-weight: 800;\n  color: #0F172A;\n  margin-bottom: 14px;\n  letter-spacing: -0.5px;\n}\n.cta-content[_ngcontent-%COMP%]   p[_ngcontent-%COMP%] {\n  font-size: 16px;\n  color: #6B7280;\n  margin-bottom: 40px;\n}\n.cta-actions[_ngcontent-%COMP%] {\n  display: flex;\n  gap: 16px;\n  justify-content: center;\n  flex-wrap: wrap;\n}\n.cta-btn[_ngcontent-%COMP%] {\n  display: inline-flex;\n  align-items: center;\n  gap: 10px;\n  padding: 14px 28px;\n  border-radius: 16px;\n  font-size: 15px;\n  font-weight: 600;\n  text-decoration: none;\n  transition: all 0.25s;\n}\n.cta-btn[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%] {\n  font-size: 20px !important;\n}\n.cta-btn[_ngcontent-%COMP%]:hover {\n  text-decoration: none;\n  transform: translateY(-2px);\n}\n.cta-btn-famille[_ngcontent-%COMP%] {\n  background:\n    linear-gradient(\n      135deg,\n      #EC4899,\n      #8B5CF6);\n  color: #fff;\n  box-shadow: 0 4px 20px rgba(236, 72, 153, 0.35);\n}\n.cta-btn-famille[_ngcontent-%COMP%]:hover {\n  box-shadow: 0 8px 32px rgba(236, 72, 153, 0.45);\n}\n.cta-btn-admin[_ngcontent-%COMP%] {\n  background: #ffffff;\n  color: #0F172A;\n  border: 1.5px solid #E5E7EB;\n  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);\n}\n.cta-btn-admin[_ngcontent-%COMP%]:hover {\n  border-color: #BFDBFE;\n  color: #1445F5;\n}\n.cta-blob[_ngcontent-%COMP%] {\n  position: absolute;\n  width: 600px;\n  height: 600px;\n  border-radius: 50%;\n  background:\n    linear-gradient(\n      135deg,\n      #BFDBFE,\n      #DDD6FE);\n  opacity: 0.3;\n  right: -200px;\n  top: -200px;\n  filter: blur(80px);\n  pointer-events: none;\n}\n.landing-footer[_ngcontent-%COMP%] {\n  background: #0A1FA8;\n  padding: 28px 0;\n}\n.footer-inner[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  flex-wrap: wrap;\n  gap: 16px;\n}\n.footer-brand[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  color: rgba(255, 255, 255, 0.85);\n  font-weight: 600;\n  font-size: 15px;\n}\n.footer-brand[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%] {\n  font-size: 20px !important;\n  color: #93C5FD;\n}\n.footer-sep[_ngcontent-%COMP%] {\n  color: rgba(255, 255, 255, 0.3);\n}\n.footer-by[_ngcontent-%COMP%] {\n  color: rgba(255, 255, 255, 0.4);\n  font-size: 12px;\n  font-weight: 400;\n}\n.footer-links[_ngcontent-%COMP%] {\n  display: flex;\n  gap: 24px;\n}\n.footer-links[_ngcontent-%COMP%]   a[_ngcontent-%COMP%] {\n  color: rgba(255, 255, 255, 0.5);\n  font-size: 13px;\n  text-decoration: none;\n  transition: color 0.2s;\n}\n.footer-links[_ngcontent-%COMP%]   a[_ngcontent-%COMP%]:hover {\n  color: rgba(255, 255, 255, 0.9);\n  text-decoration: none;\n}\n.footer-copy[_ngcontent-%COMP%] {\n  color: rgba(255, 255, 255, 0.3);\n  font-size: 12px;\n}\n@keyframes _ngcontent-%COMP%_fadeInUp {\n  from {\n    opacity: 0;\n    transform: translateY(24px);\n  }\n  to {\n    opacity: 1;\n    transform: translateY(0);\n  }\n}\n@keyframes _ngcontent-%COMP%_blobFloat {\n  0%, 100% {\n    transform: translate(0, 0) scale(1);\n  }\n  33% {\n    transform: translate(20px, -30px) scale(1.05);\n  }\n  66% {\n    transform: translate(-15px, 15px) scale(0.95);\n  }\n}\n@keyframes _ngcontent-%COMP%_float {\n  0%, 100% {\n    transform: translateY(0);\n  }\n  50% {\n    transform: translateY(-12px);\n  }\n}\n@keyframes _ngcontent-%COMP%_floatCenter {\n  0%, 100% {\n    transform: translate(-50%, -50%) translateY(0);\n  }\n  50% {\n    transform: translate(-50%, -50%) translateY(-12px);\n  }\n}\n@media (max-width: 1024px) {\n  .features-layout[_ngcontent-%COMP%] {\n    gap: 48px;\n  }\n  .fl-left[_ngcontent-%COMP%]   h2[_ngcontent-%COMP%] {\n    font-size: 34px;\n  }\n}\n@media (max-width: 900px) {\n  .features-layout[_ngcontent-%COMP%] {\n    grid-template-columns: 1fr;\n    gap: 40px;\n  }\n  .fl-right[_ngcontent-%COMP%] {\n    padding-top: 0;\n    flex-direction: row;\n    flex-wrap: wrap;\n  }\n  .fl-feat-icons[_ngcontent-%COMP%] {\n    flex-direction: row;\n    flex-wrap: wrap;\n  }\n  .ffi-card[_ngcontent-%COMP%] {\n    align-self: auto !important;\n    margin-right: 0 !important;\n  }\n  .familles-carousel[_ngcontent-%COMP%] {\n    grid-template-columns: repeat(2, 1fr);\n  }\n  .stats-grid[_ngcontent-%COMP%] {\n    grid-template-columns: repeat(2, 1fr);\n  }\n  .nav-links[_ngcontent-%COMP%] {\n    display: none;\n  }\n  .hero-title[_ngcontent-%COMP%] {\n    font-size: 40px;\n  }\n  .sol-cards[_ngcontent-%COMP%] {\n    grid-template-columns: 1fr;\n    max-width: 400px;\n  }\n  .fn-1[_ngcontent-%COMP%], \n   .fn-2[_ngcontent-%COMP%], \n   .fn-4[_ngcontent-%COMP%], \n   .fn-5[_ngcontent-%COMP%] {\n    display: none;\n  }\n  .fn-3[_ngcontent-%COMP%] {\n    top: 50%;\n    left: 50%;\n  }\n}\n@media (max-width: 640px) {\n  .hero-blue[_ngcontent-%COMP%] {\n    min-height: 280px;\n  }\n  .hero-white[_ngcontent-%COMP%] {\n    padding: 48px 20px 60px;\n  }\n  .hero-title[_ngcontent-%COMP%] {\n    font-size: 30px;\n    letter-spacing: -0.5px;\n  }\n  .features-section[_ngcontent-%COMP%], \n   .showcase-section[_ngcontent-%COMP%], \n   .testimonials-section[_ngcontent-%COMP%], \n   .cta-section[_ngcontent-%COMP%], \n   .solution-section[_ngcontent-%COMP%] {\n    padding: 64px 0;\n  }\n  .familles-carousel[_ngcontent-%COMP%], \n   .stats-grid[_ngcontent-%COMP%] {\n    grid-template-columns: 1fr;\n  }\n  .landing-nav[_ngcontent-%COMP%] {\n    padding: 0 20px;\n  }\n  .btn-nav-admin[_ngcontent-%COMP%], \n   .btn-nav-famille[_ngcontent-%COMP%], \n   .btn-nav-logout[_ngcontent-%COMP%] {\n    display: none;\n  }\n  .nav-hamburger[_ngcontent-%COMP%] {\n    display: flex;\n  }\n  .footer-inner[_ngcontent-%COMP%] {\n    flex-direction: column;\n    text-align: center;\n  }\n  .cta-content[_ngcontent-%COMP%]   h2[_ngcontent-%COMP%] {\n    font-size: 28px;\n  }\n  .section-header-landing[_ngcontent-%COMP%]   h2[_ngcontent-%COMP%] {\n    font-size: 26px;\n  }\n  .fl-left[_ngcontent-%COMP%]   h2[_ngcontent-%COMP%] {\n    font-size: 28px;\n  }\n  .sol-floats[_ngcontent-%COMP%]   .sf-node[_ngcontent-%COMP%]:not(.sf-main) {\n    display: none;\n  }\n  .testimonial-card[_ngcontent-%COMP%] {\n    padding: 28px 24px;\n  }\n  .testi-quote[_ngcontent-%COMP%]   p[_ngcontent-%COMP%] {\n    font-size: 15px;\n  }\n}\n/*# sourceMappingURL=landing.component.css.map */'] });
+  }, dependencies: [NgForOf, NgIf, RouterLink], styles: ['@charset "UTF-8";\n\n\n\n[_nghost-%COMP%] {\n  display: block;\n  font-family:\n    "Poppins",\n    -apple-system,\n    BlinkMacSystemFont,\n    "Segoe UI",\n    sans-serif;\n  overflow-x: hidden;\n  color: #0F172A;\n  background: #ffffff;\n}\n*[_ngcontent-%COMP%] {\n  box-sizing: border-box;\n}\na[_ngcontent-%COMP%] {\n  color: var(--primary);\n  text-decoration: none;\n}\nh1[_ngcontent-%COMP%], \nh2[_ngcontent-%COMP%], \nh3[_ngcontent-%COMP%] {\n  text-wrap: balance;\n  margin: 0;\n}\n.container[_ngcontent-%COMP%] {\n  max-width: 1160px;\n  margin: 0 auto;\n  padding: 0 24px;\n}\n@keyframes _ngcontent-%COMP%_fadeUp {\n  from {\n    opacity: 0;\n    transform: translateY(16px);\n  }\n  to {\n    opacity: 1;\n    transform: translateY(0);\n  }\n}\n@keyframes _ngcontent-%COMP%_drawLine {\n  to {\n    stroke-dashoffset: 0;\n  }\n}\n@keyframes _ngcontent-%COMP%_leafPop {\n  from {\n    opacity: 0;\n    transform: scale(0);\n  }\n  to {\n    opacity: 1;\n    transform: scale(1);\n  }\n}\n@keyframes _ngcontent-%COMP%_leafFloat {\n  0%, 100% {\n    transform: translateY(0) scale(1);\n  }\n  50% {\n    transform: translateY(-5px) scale(1);\n  }\n}\n@keyframes _ngcontent-%COMP%_sparkRise {\n  0% {\n    opacity: 0;\n    transform: translateY(0);\n  }\n  15% {\n    opacity: 0.9;\n  }\n  85% {\n    opacity: 0.5;\n  }\n  100% {\n    opacity: 0;\n    transform: translateY(-90px);\n  }\n}\n@keyframes _ngcontent-%COMP%_ctaGlow {\n  0%, 100% {\n    box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary-light) 40%, transparent);\n  }\n  50% {\n    box-shadow: 0 0 0 8px color-mix(in srgb, var(--primary-light) 0%, transparent);\n  }\n}\n@keyframes _ngcontent-%COMP%_statPop {\n  from {\n    opacity: 0;\n    transform: translateY(8px);\n  }\n  to {\n    opacity: 1;\n    transform: translateY(0);\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  [_nghost-%COMP%]   *[_ngcontent-%COMP%] {\n    animation: none !important;\n    transition: none !important;\n  }\n}\n.fade-up-1[_ngcontent-%COMP%] {\n  animation: _ngcontent-%COMP%_fadeUp 0.6s ease 0.05s both;\n}\n.fade-up-2[_ngcontent-%COMP%] {\n  animation: _ngcontent-%COMP%_fadeUp 0.6s ease 0.18s both;\n}\n.fade-up-3[_ngcontent-%COMP%] {\n  animation: _ngcontent-%COMP%_fadeUp 0.6s ease 0.3s both;\n}\n.fade-up-4[_ngcontent-%COMP%] {\n  animation: _ngcontent-%COMP%_fadeUp 0.6s ease 0.42s both;\n}\n.landing-nav[_ngcontent-%COMP%] {\n  height: 76px;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 0 40px;\n  border-bottom: 1px solid rgba(15, 23, 42, 0.06);\n  position: fixed;\n  top: 0;\n  left: 0;\n  right: 0;\n  z-index: 60;\n  background: rgba(255, 255, 255, 0.72);\n  backdrop-filter: blur(14px) saturate(160%);\n  -webkit-backdrop-filter: blur(14px) saturate(160%);\n  transition: background 0.2s ease, box-shadow 0.2s ease;\n}\n.nav-logo[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  font-size: 17px;\n  font-weight: 800;\n  color: #0F172A;\n}\n.nav-links[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 36px;\n}\n.nav-link[_ngcontent-%COMP%] {\n  font-size: 14px;\n  font-weight: 500;\n  color: #4B5563;\n}\n.nav-link[_ngcontent-%COMP%]:hover {\n  color: #0F172A;\n}\n.nav-actions[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n}\n.btn-nav-famille[_ngcontent-%COMP%], \n.btn-nav-admin[_ngcontent-%COMP%], \n.btn-nav-logout[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  padding: 10px 18px;\n  border-radius: 11px;\n  font-size: 13.5px;\n  font-weight: 600;\n  cursor: pointer;\n  border: none;\n  white-space: nowrap;\n}\n.btn-nav-famille[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%], \n.btn-nav-admin[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%], \n.btn-nav-logout[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%] {\n  font-size: 17px !important;\n}\n.btn-nav-famille[_ngcontent-%COMP%] {\n  background: var(--sidebar-dark);\n  color: #ffffff;\n}\n.btn-nav-famille[_ngcontent-%COMP%]:hover {\n  background: var(--primary);\n}\n.btn-nav-admin[_ngcontent-%COMP%] {\n  background: var(--primary-bg);\n  color: var(--primary);\n}\n.btn-nav-admin[_ngcontent-%COMP%]:hover {\n  background: var(--primary-border);\n}\n.btn-nav-logout[_ngcontent-%COMP%] {\n  background: #FEF2F2;\n  color: #DC2626;\n}\n.btn-nav-logout[_ngcontent-%COMP%]:hover {\n  background: #FEE2E2;\n}\n.theme-switch[_ngcontent-%COMP%] {\n  position: relative;\n}\n.theme-switch-btn[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 8px 12px 8px 10px;\n  border-radius: 11px;\n  background: rgba(15, 23, 42, 0.04);\n  border: 1px solid rgba(15, 23, 42, 0.08);\n  cursor: pointer;\n  font-family: inherit;\n  transition: background 0.15s ease, border-color 0.15s ease;\n}\n.theme-switch-btn[_ngcontent-%COMP%]:hover, \n.theme-switch-btn.open[_ngcontent-%COMP%] {\n  background: rgba(15, 23, 42, 0.07);\n  border-color: rgba(15, 23, 42, 0.14);\n}\n.theme-switch-dot[_ngcontent-%COMP%] {\n  width: 14px;\n  height: 14px;\n  border-radius: 50%;\n  flex-shrink: 0;\n  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.6), 0 0 0 3px rgba(15, 23, 42, 0.08);\n}\n.theme-switch-name[_ngcontent-%COMP%] {\n  font-size: 13px;\n  font-weight: 600;\n  color: #374151;\n}\n.theme-switch-chevron[_ngcontent-%COMP%] {\n  font-size: 18px !important;\n  color: #9CA3AF;\n  transition: transform 0.15s ease;\n}\n.theme-switch-btn.open[_ngcontent-%COMP%]   .theme-switch-chevron[_ngcontent-%COMP%] {\n  transform: rotate(180deg);\n}\n.theme-switch-overlay[_ngcontent-%COMP%] {\n  position: fixed;\n  inset: 0;\n  z-index: 69;\n}\n.theme-switch-menu[_ngcontent-%COMP%] {\n  position: absolute;\n  top: calc(100% + 8px);\n  right: 0;\n  z-index: 70;\n  width: 190px;\n  background: #ffffff;\n  border: 1px solid #EEF1F5;\n  border-radius: 14px;\n  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.14);\n  padding: 6px;\n  animation: _ngcontent-%COMP%_fadeUp 0.15s ease both;\n}\n.theme-switch-option[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  width: 100%;\n  padding: 9px 10px;\n  border-radius: 9px;\n  background: none;\n  border: none;\n  cursor: pointer;\n  text-align: left;\n  font-family: inherit;\n}\n.theme-switch-option[_ngcontent-%COMP%]:hover {\n  background: #F9FAFB;\n}\n.theme-switch-option.active[_ngcontent-%COMP%] {\n  background: var(--primary-bg);\n}\n.theme-switch-label[_ngcontent-%COMP%] {\n  flex: 1;\n  font-size: 13.5px;\n  font-weight: 500;\n  color: #0F172A;\n}\n.theme-switch-check[_ngcontent-%COMP%] {\n  font-size: 16px !important;\n  color: var(--primary);\n}\n.nms-theme-picker[_ngcontent-%COMP%] {\n  padding: 4px 20px 16px;\n  border-bottom: 1px solid #EEF1F5;\n}\n.nms-theme-label[_ngcontent-%COMP%] {\n  font-size: 11.5px;\n  font-weight: 700;\n  color: #9CA3AF;\n  text-transform: uppercase;\n  letter-spacing: 0.05em;\n}\n.nms-theme-dots[_ngcontent-%COMP%] {\n  display: flex;\n  gap: 10px;\n  margin-top: 10px;\n}\n.nms-theme-dot[_ngcontent-%COMP%] {\n  width: 26px;\n  height: 26px;\n  border-radius: 50%;\n  border: none;\n  cursor: pointer;\n  padding: 0;\n  box-shadow: 0 0 0 2px #ffffff, 0 0 0 3px transparent;\n  transition: box-shadow 0.15s ease;\n}\n.nms-theme-dot.active[_ngcontent-%COMP%] {\n  box-shadow: 0 0 0 2px #ffffff, 0 0 0 3px #0F172A;\n}\n.nav-hamburger[_ngcontent-%COMP%] {\n  display: none;\n  width: 40px;\n  height: 40px;\n  border-radius: 10px;\n  border: none;\n  background: #F3F4F6;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  color: #0F172A;\n}\n.nav-mobile-overlay[_ngcontent-%COMP%] {\n  position: fixed;\n  inset: 0;\n  background: rgba(0, 0, 0, 0.4);\n  z-index: 40;\n}\n.nav-mobile-sheet[_ngcontent-%COMP%] {\n  position: fixed;\n  top: 0;\n  right: 0;\n  height: 100%;\n  width: 300px;\n  max-width: 84vw;\n  background: #ffffff;\n  z-index: 50;\n  transform: translateX(100%);\n  transition: transform 0.25s ease;\n  display: flex;\n  flex-direction: column;\n  box-shadow: -8px 0 30px rgba(0, 0, 0, 0.12);\n}\n.nav-mobile-sheet.open[_ngcontent-%COMP%] {\n  transform: translateX(0);\n}\n.nms-header[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 18px 20px;\n  border-bottom: 1px solid #EEF1F5;\n}\n.nms-logo[_ngcontent-%COMP%] {\n  font-size: 15px;\n}\n.nms-close[_ngcontent-%COMP%] {\n  width: 34px;\n  height: 34px;\n  border-radius: 9px;\n  border: none;\n  background: #F3F4F6;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n}\n.nms-links[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  padding: 12px 10px;\n  gap: 2px;\n}\n.nms-link[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 12px 12px;\n  border-radius: 10px;\n  font-size: 14px;\n  font-weight: 500;\n  color: #374151;\n}\n.nms-link[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%] {\n  font-size: 19px !important;\n  color: #9CA3AF;\n}\n.nms-link[_ngcontent-%COMP%]:hover {\n  background: #F9FAFB;\n}\n.nms-actions[_ngcontent-%COMP%] {\n  margin-top: auto;\n  padding: 16px;\n  border-top: 1px solid #EEF1F5;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n.nms-btn[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 13px 16px;\n  border-radius: 12px;\n  font-size: 14px;\n  font-weight: 600;\n  border: none;\n  cursor: pointer;\n  width: 100%;\n}\n.nms-btn[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%] {\n  font-size: 19px !important;\n}\n.nms-btn-famille[_ngcontent-%COMP%] {\n  background: var(--sidebar-dark);\n  color: #ffffff;\n}\n.nms-btn-admin[_ngcontent-%COMP%] {\n  background: var(--primary-bg);\n  color: var(--primary);\n}\n.nms-btn-logout[_ngcontent-%COMP%] {\n  background: #FEF2F2;\n  color: #DC2626;\n}\n.hero[_ngcontent-%COMP%] {\n  position: relative;\n  overflow: hidden;\n  background:\n    linear-gradient(\n      160deg,\n      var(--sidebar-dark) 0%,\n      var(--primary-dark) 55%,\n      var(--primary) 100%);\n  padding: 76px 40px 0;\n}\n.hero-sparks[_ngcontent-%COMP%] {\n  position: absolute;\n  inset: 0;\n  overflow: hidden;\n  pointer-events: none;\n}\n.spark[_ngcontent-%COMP%] {\n  position: absolute;\n  bottom: 60px;\n  width: 5px;\n  height: 5px;\n  border-radius: 50%;\n  background: #A6E3AF;\n  box-shadow: 0 0 8px 2px rgba(166, 227, 175, 0.7);\n  animation: _ngcontent-%COMP%_sparkRise 5.5s ease-in infinite;\n}\n.hero-inner[_ngcontent-%COMP%] {\n  position: relative;\n  max-width: 1160px;\n  margin: 0 auto;\n  display: grid;\n  grid-template-columns: 1fr 480px;\n  gap: 40px;\n  align-items: center;\n  padding-bottom: 70px;\n}\n.hero-badge[_ngcontent-%COMP%] {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  padding: 8px 16px;\n  border-radius: 999px;\n  background: rgba(255, 255, 255, 0.08);\n  border: 1px solid rgba(255, 255, 255, 0.16);\n  color: #C7F0D3;\n  font-size: 12.5px;\n  font-weight: 600;\n  margin-bottom: 22px;\n}\n.hero-badge[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%] {\n  font-size: 15px !important;\n  color: var(--primary-light);\n}\n.hero-title[_ngcontent-%COMP%] {\n  font-size: 46px;\n  font-weight: 800;\n  line-height: 1.14;\n  letter-spacing: -1px;\n  color: #ffffff;\n}\n.hero-title[_ngcontent-%COMP%]   .accent[_ngcontent-%COMP%] {\n  background:\n    linear-gradient(\n      90deg,\n      var(--primary-light),\n      var(--primary-bg));\n  -webkit-background-clip: text;\n  background-clip: text;\n  -webkit-text-fill-color: transparent;\n}\n.hero-sub[_ngcontent-%COMP%] {\n  margin: 20px 0 0;\n  font-size: 16px;\n  line-height: 1.6;\n  color: rgba(255, 255, 255, 0.62);\n  max-width: 46ch;\n}\n.hero-entries[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  margin-top: 32px;\n  max-width: 420px;\n}\n.entry-card[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 14px;\n  padding: 15px 18px;\n  border-radius: 16px;\n  background: rgba(255, 255, 255, 0.06);\n  border: 1px solid rgba(255, 255, 255, 0.14);\n  cursor: pointer;\n  transition: transform 0.15s, background 0.15s;\n  text-align: left;\n  width: 100%;\n  font-family: inherit;\n}\n.entry-card[_ngcontent-%COMP%]:hover {\n  transform: translateX(3px);\n  background: rgba(255, 255, 255, 0.1);\n}\n.entry-icon[_ngcontent-%COMP%] {\n  width: 42px;\n  height: 42px;\n  border-radius: 12px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  flex-shrink: 0;\n}\n.entry-icon.famille[_ngcontent-%COMP%] {\n  background: var(--primary-light);\n  color: #0B2914;\n}\n.entry-icon.admin[_ngcontent-%COMP%] {\n  background: rgba(255, 255, 255, 0.12);\n  color: #ffffff;\n}\n.entry-info[_ngcontent-%COMP%] {\n  flex: 1;\n  display: flex;\n  flex-direction: column;\n}\n.entry-info[_ngcontent-%COMP%]   strong[_ngcontent-%COMP%] {\n  color: #ffffff;\n  font-size: 14px;\n  font-weight: 700;\n}\n.entry-info[_ngcontent-%COMP%]   span[_ngcontent-%COMP%] {\n  color: rgba(255, 255, 255, 0.5);\n  font-size: 12px;\n}\n.entry-card[_ngcontent-%COMP%]   .arrow[_ngcontent-%COMP%] {\n  color: rgba(255, 255, 255, 0.4);\n  font-size: 18px !important;\n}\n.hero-tree-wrap[_ngcontent-%COMP%] {\n  position: relative;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n}\n.tree-line[_ngcontent-%COMP%] {\n  stroke-dasharray: 400;\n  stroke-dashoffset: 400;\n  animation: _ngcontent-%COMP%_drawLine 0.9s ease forwards;\n}\n.tree-line.g-root[_ngcontent-%COMP%] {\n  animation-delay: 0s;\n}\n.tree-line.g-trunk[_ngcontent-%COMP%] {\n  animation-delay: 0.15s;\n}\n.tree-line.g-1[_ngcontent-%COMP%] {\n  animation-delay: 0.55s;\n}\n.tree-line.g-2[_ngcontent-%COMP%] {\n  animation-delay: 0.95s;\n}\n.leaf[_ngcontent-%COMP%] {\n  transform-box: fill-box;\n  transform-origin: center;\n  opacity: 0;\n  animation: _ngcontent-%COMP%_leafPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both, _ngcontent-%COMP%_leafFloat 3.2s ease-in-out infinite;\n}\n.stats-section[_ngcontent-%COMP%] {\n  background: var(--sidebar-dark);\n  padding: 26px 0 30px;\n}\n.stats-grid[_ngcontent-%COMP%] {\n  display: grid;\n  grid-template-columns: repeat(4, 1fr);\n  gap: 16px;\n}\n.stat-box[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 4px 8px;\n}\n.stat-icon[_ngcontent-%COMP%] {\n  width: 40px;\n  height: 40px;\n  border-radius: 11px;\n  background: rgba(255, 255, 255, 0.08);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  flex-shrink: 0;\n}\n.stat-icon[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%] {\n  color: var(--primary-light);\n  font-size: 19px !important;\n}\n.stat-number[_ngcontent-%COMP%] {\n  font-size: 22px;\n  font-weight: 800;\n  color: #ffffff;\n  line-height: 1.1;\n  animation: _ngcontent-%COMP%_statPop 0.5s ease both;\n  font-variant-numeric: tabular-nums;\n}\n.stat-box[_ngcontent-%COMP%]:nth-child(1)   .stat-number[_ngcontent-%COMP%] {\n  animation-delay: 0.55s;\n}\n.stat-box[_ngcontent-%COMP%]:nth-child(2)   .stat-number[_ngcontent-%COMP%] {\n  animation-delay: 0.65s;\n}\n.stat-box[_ngcontent-%COMP%]:nth-child(3)   .stat-number[_ngcontent-%COMP%] {\n  animation-delay: 0.75s;\n}\n.stat-box[_ngcontent-%COMP%]:nth-child(4)   .stat-number[_ngcontent-%COMP%] {\n  animation-delay: 0.85s;\n}\n.stat-label[_ngcontent-%COMP%] {\n  font-size: 12px;\n  color: rgba(255, 255, 255, 0.5);\n}\n.sec-tag[_ngcontent-%COMP%] {\n  display: inline-flex;\n  align-items: center;\n  padding: 6px 14px;\n  border-radius: 999px;\n  background: var(--primary-bg);\n  color: var(--primary);\n  font-size: 11.5px;\n  font-weight: 700;\n  letter-spacing: 0.03em;\n  text-transform: uppercase;\n}\n.sec-tag-dark[_ngcontent-%COMP%] {\n  background: rgba(255, 255, 255, 0.1);\n  color: var(--primary-light);\n}\n.sec-head[_ngcontent-%COMP%] {\n  text-align: center;\n  max-width: 620px;\n  margin: 0 auto 48px;\n}\n.sec-head[_ngcontent-%COMP%]   h2[_ngcontent-%COMP%] {\n  font-size: 32px;\n  font-weight: 800;\n  letter-spacing: -0.6px;\n  margin: 14px 0 12px;\n  color: #0F172A;\n}\n.sec-head[_ngcontent-%COMP%]   p[_ngcontent-%COMP%] {\n  font-size: 15px;\n  color: #6B7280;\n  line-height: 1.6;\n  margin: 0;\n}\n.solution[_ngcontent-%COMP%] {\n  padding: 100px 0;\n  background: #ffffff;\n}\n.sol-grid[_ngcontent-%COMP%] {\n  display: grid;\n  grid-template-columns: repeat(2, 1fr);\n  gap: 20px;\n  margin-top: 44px;\n}\n.sol-card[_ngcontent-%COMP%] {\n  padding: 34px;\n  border-radius: 22px;\n  border: 1px solid #EEF1F5;\n  background: #FAFBFC;\n  transition:\n    transform 0.2s ease,\n    box-shadow 0.2s ease,\n    border-color 0.2s ease;\n}\n.sol-card[_ngcontent-%COMP%]:hover {\n  transform: translateY(-4px);\n  box-shadow: 0 14px 30px rgba(15, 42, 30, 0.08);\n  border-color: #DCE5DF;\n}\n.sol-icon[_ngcontent-%COMP%] {\n  width: 52px;\n  height: 52px;\n  border-radius: 15px;\n  background: var(--sidebar-dark);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  margin-bottom: 20px;\n}\n.sol-icon[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%] {\n  color: var(--primary-light);\n  font-size: 24px !important;\n}\n.sol-card[_ngcontent-%COMP%]   h3[_ngcontent-%COMP%] {\n  font-size: 18px;\n  font-weight: 700;\n  margin-bottom: 8px;\n}\n.sol-card[_ngcontent-%COMP%]   p[_ngcontent-%COMP%] {\n  font-size: 14px;\n  color: #6B7280;\n  line-height: 1.65;\n  margin: 0;\n}\n.features[_ngcontent-%COMP%] {\n  padding: 100px 0;\n  background: #FAFBFC;\n}\n.feat-layout[_ngcontent-%COMP%] {\n  display: grid;\n  grid-template-columns: 380px 1fr;\n  gap: 60px;\n  align-items: start;\n}\n.feat-left[_ngcontent-%COMP%]   .sec-tag[_ngcontent-%COMP%] {\n  margin-bottom: 18px;\n}\n.feat-left[_ngcontent-%COMP%]   h2[_ngcontent-%COMP%] {\n  font-size: 30px;\n  font-weight: 800;\n  letter-spacing: -0.6px;\n  margin: 0 0 14px;\n}\n.feat-left[_ngcontent-%COMP%]   p[_ngcontent-%COMP%] {\n  font-size: 14.5px;\n  color: #6B7280;\n  line-height: 1.65;\n}\n.feat-grid[_ngcontent-%COMP%] {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 16px;\n}\n.feat-card[_ngcontent-%COMP%] {\n  background: #ffffff;\n  border: 1px solid #EEF1F5;\n  border-radius: 18px;\n  padding: 24px 20px;\n  transition: transform 0.2s ease, box-shadow 0.2s ease;\n}\n.feat-card[_ngcontent-%COMP%]:hover {\n  transform: translateY(-4px);\n  box-shadow: 0 14px 28px rgba(15, 23, 42, 0.07);\n}\n.feat-icon[_ngcontent-%COMP%] {\n  width: 44px;\n  height: 44px;\n  border-radius: 13px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  margin-bottom: 16px;\n}\n.feat-icon[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%] {\n  font-size: 21px !important;\n}\n.feat-card[_ngcontent-%COMP%]   h4[_ngcontent-%COMP%] {\n  font-size: 14.5px;\n  font-weight: 700;\n  margin: 0 0 6px;\n  color: #0F172A;\n}\n.feat-card[_ngcontent-%COMP%]   p[_ngcontent-%COMP%] {\n  font-size: 12.5px;\n  color: #6B7280;\n  line-height: 1.55;\n  margin: 0;\n}\n.familles[_ngcontent-%COMP%] {\n  padding: 100px 0;\n  background: #ffffff;\n}\n.fam-grid[_ngcontent-%COMP%] {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 18px;\n  margin-top: 44px;\n}\n.fam-card[_ngcontent-%COMP%] {\n  border: 1px solid #EEF1F5;\n  border-radius: 20px;\n  overflow: hidden;\n  transition: transform 0.2s ease, box-shadow 0.2s ease;\n}\n.fam-card[_ngcontent-%COMP%]:hover {\n  transform: translateY(-4px);\n  box-shadow: 0 14px 28px rgba(15, 23, 42, 0.07);\n}\n.fam-head[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 20px;\n}\n.fam-avatar[_ngcontent-%COMP%] {\n  width: 46px;\n  height: 46px;\n  border-radius: 13px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-weight: 800;\n  font-size: 16px;\n  flex-shrink: 0;\n}\n.fam-name[_ngcontent-%COMP%] {\n  font-size: 15px;\n  font-weight: 700;\n  color: #0F172A;\n  margin: 0;\n}\n.fam-origin[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  font-size: 12px;\n  color: #6B7280;\n  margin-top: 2px;\n}\n.fam-origin[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%] {\n  font-size: 13px !important;\n}\n.fam-stats[_ngcontent-%COMP%] {\n  display: flex;\n  border-top: 1px solid #F3F4F6;\n}\n.fam-stat[_ngcontent-%COMP%] {\n  flex: 1;\n  text-align: center;\n  padding: 14px 0;\n}\n.fam-stat[_ngcontent-%COMP%]    + .fam-stat[_ngcontent-%COMP%] {\n  border-left: 1px solid #F3F4F6;\n}\n.fam-stat-val[_ngcontent-%COMP%] {\n  display: block;\n  font-size: 17px;\n  font-weight: 800;\n}\n.fam-stat-label[_ngcontent-%COMP%] {\n  font-size: 10.5px;\n  color: #6B7280;\n  text-transform: uppercase;\n  letter-spacing: 0.03em;\n}\n.testimonials[_ngcontent-%COMP%] {\n  padding: 100px 0;\n  background: var(--sidebar-dark);\n}\n.testimonials[_ngcontent-%COMP%]   .sec-head[_ngcontent-%COMP%]   p[_ngcontent-%COMP%] {\n  color: rgba(255, 255, 255, 0.55);\n}\n.testimonials[_ngcontent-%COMP%]   .sec-head[_ngcontent-%COMP%]   h2[_ngcontent-%COMP%] {\n  color: #ffffff;\n}\n.testi-wrap[_ngcontent-%COMP%] {\n  max-width: 720px;\n  margin: 0 auto;\n}\n.testi-card[_ngcontent-%COMP%] {\n  background: rgba(255, 255, 255, 0.05);\n  border: 1px solid rgba(255, 255, 255, 0.1);\n  border-radius: 24px;\n  padding: 40px;\n}\n.testi-quote-icon[_ngcontent-%COMP%] {\n  color: var(--primary-light);\n  font-size: 30px !important;\n  margin-bottom: 14px;\n  display: block;\n}\n.testi-text[_ngcontent-%COMP%] {\n  font-size: 17px;\n  line-height: 1.65;\n  color: rgba(255, 255, 255, 0.88);\n  margin: 0 0 26px;\n  font-weight: 300;\n}\n.testi-author[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n}\n.testi-avatar[_ngcontent-%COMP%] {\n  width: 44px;\n  height: 44px;\n  border-radius: 13px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-weight: 700;\n  font-size: 14px;\n  flex-shrink: 0;\n}\n.testi-name[_ngcontent-%COMP%] {\n  font-size: 14px;\n  font-weight: 700;\n  color: #ffffff;\n}\n.testi-role[_ngcontent-%COMP%] {\n  font-size: 12px;\n  color: rgba(255, 255, 255, 0.65);\n}\n.testi-dots[_ngcontent-%COMP%] {\n  display: flex;\n  justify-content: center;\n  gap: 8px;\n  margin-top: 26px;\n}\n.testi-dot[_ngcontent-%COMP%] {\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  background: rgba(255, 255, 255, 0.25);\n  border: none;\n  cursor: pointer;\n  padding: 0;\n  transition: all 0.2s ease;\n}\n.testi-dot.active[_ngcontent-%COMP%] {\n  background: var(--primary-light);\n  width: 22px;\n  border-radius: 5px;\n}\n.pricing[_ngcontent-%COMP%] {\n  padding: 100px 0;\n  background: #FAFBFC;\n}\n.pricing-grid[_ngcontent-%COMP%] {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 20px;\n  margin-top: 44px;\n  align-items: stretch;\n}\n.price-card[_ngcontent-%COMP%] {\n  position: relative;\n  background: #ffffff;\n  border: 1px solid #EEF1F5;\n  border-radius: 22px;\n  padding: 32px 28px;\n  display: flex;\n  flex-direction: column;\n  transition:\n    transform 0.2s ease,\n    box-shadow 0.2s ease,\n    border-color 0.2s ease;\n}\n.price-card[_ngcontent-%COMP%]:hover {\n  transform: translateY(-4px);\n  box-shadow: 0 14px 30px rgba(15, 42, 30, 0.08);\n  border-color: #DCE5DF;\n}\n.price-card-highlight[_ngcontent-%COMP%] {\n  border-color: var(--primary);\n  box-shadow: 0 14px 30px color-mix(in srgb, var(--primary) 12%, transparent);\n}\n.price-badge[_ngcontent-%COMP%] {\n  position: absolute;\n  top: -13px;\n  left: 50%;\n  transform: translateX(-50%);\n  background: var(--primary);\n  color: #ffffff;\n  font-size: 11px;\n  font-weight: 700;\n  padding: 5px 14px;\n  border-radius: 999px;\n  white-space: nowrap;\n}\n.price-label[_ngcontent-%COMP%] {\n  font-size: 17px;\n  font-weight: 700;\n  color: #0F172A;\n  margin: 6px 0 14px;\n}\n.price-value[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: baseline;\n  gap: 4px;\n  margin-bottom: 22px;\n}\n.price-amount[_ngcontent-%COMP%] {\n  font-size: 30px;\n  font-weight: 800;\n  color: #0F172A;\n  letter-spacing: -0.5px;\n}\n.price-period[_ngcontent-%COMP%] {\n  font-size: 13px;\n  color: #6B7280;\n}\n.price-features[_ngcontent-%COMP%] {\n  list-style: none;\n  margin: 0 0 26px;\n  padding: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 11px;\n  flex: 1;\n}\n.price-features[_ngcontent-%COMP%]   li[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: flex-start;\n  gap: 8px;\n  font-size: 13.5px;\n  color: #374151;\n  line-height: 1.4;\n}\n.price-features[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%] {\n  font-size: 17px !important;\n  color: var(--primary);\n  flex-shrink: 0;\n  margin-top: 1px;\n}\n.price-cta[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 12px;\n  border-radius: 12px;\n  font-size: 13.5px;\n  font-weight: 700;\n  text-align: center;\n  background: var(--primary-bg);\n  color: var(--primary);\n  border: 1px solid var(--primary-border);\n}\n.price-cta[_ngcontent-%COMP%]:hover {\n  background: var(--primary-border);\n  text-decoration: none;\n}\n.price-cta-primary[_ngcontent-%COMP%] {\n  background: var(--primary);\n  color: #ffffff;\n  border-color: var(--primary);\n}\n.price-cta-primary[_ngcontent-%COMP%]:hover {\n  background: var(--primary-dark);\n}\n.mobile-download[_ngcontent-%COMP%] {\n  padding: 90px 0;\n  background:\n    linear-gradient(\n      135deg,\n      var(--primary-dark),\n      var(--primary));\n}\n.mobile-download-inner[_ngcontent-%COMP%] {\n  display: grid;\n  grid-template-columns: 1fr auto;\n  align-items: center;\n  gap: 48px;\n}\n.mdl-text[_ngcontent-%COMP%]   .sec-tag[_ngcontent-%COMP%] {\n  background: rgba(255, 255, 255, 0.1);\n  color: var(--primary-light);\n  margin-bottom: 16px;\n}\n.mdl-text[_ngcontent-%COMP%]   h2[_ngcontent-%COMP%] {\n  font-size: 30px;\n  font-weight: 800;\n  color: #ffffff;\n  letter-spacing: -0.5px;\n  margin: 0 0 14px;\n}\n.mdl-text[_ngcontent-%COMP%]   p[_ngcontent-%COMP%] {\n  font-size: 14.5px;\n  color: rgba(255, 255, 255, 0.65);\n  line-height: 1.65;\n  max-width: 460px;\n  margin: 0 0 26px;\n}\n.mdl-badges[_ngcontent-%COMP%] {\n  display: flex;\n  gap: 12px;\n  flex-wrap: wrap;\n}\n.store-badge[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 10px 18px;\n  border-radius: 13px;\n  background: rgba(255, 255, 255, 0.08);\n  border: 1px solid rgba(255, 255, 255, 0.15);\n  color: #ffffff;\n}\n.store-badge[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%] {\n  font-size: 24px !important;\n}\n.store-badge-text[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  font-size: 13.5px;\n  font-weight: 700;\n  line-height: 1.3;\n}\n.store-badge-text[_ngcontent-%COMP%]   small[_ngcontent-%COMP%] {\n  font-size: 10px;\n  font-weight: 400;\n  color: rgba(255, 255, 255, 0.55);\n  text-transform: none;\n}\n.store-badge-soon[_ngcontent-%COMP%] {\n  opacity: 0.85;\n  cursor: default;\n}\n.mdl-visual[_ngcontent-%COMP%] {\n  display: flex;\n  justify-content: center;\n}\n.mdl-visual[_ngcontent-%COMP%]   svg[_ngcontent-%COMP%] {\n  filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.35));\n}\n.faq[_ngcontent-%COMP%] {\n  padding: 100px 0;\n  background: #ffffff;\n}\n.faq-head[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: flex-end;\n  justify-content: space-between;\n  gap: 20px;\n  flex-wrap: wrap;\n  margin-bottom: 40px;\n}\n.faq-head[_ngcontent-%COMP%]   h2[_ngcontent-%COMP%] {\n  font-size: 30px;\n  font-weight: 800;\n  letter-spacing: -0.5px;\n  margin: 10px 0 0;\n  color: #0F172A;\n}\n.faq-toggle-all[_ngcontent-%COMP%] {\n  display: flex;\n  gap: 10px;\n}\n.faq-toggle-btn[_ngcontent-%COMP%] {\n  padding: 9px 16px;\n  border-radius: 10px;\n  border: 1.5px solid #EEF1F5;\n  background: #ffffff;\n  color: #374151;\n  font-size: 12.5px;\n  font-weight: 600;\n  cursor: pointer;\n  transition: all 0.15s ease;\n}\n.faq-toggle-btn[_ngcontent-%COMP%]:hover:not(:disabled) {\n  border-color: var(--primary);\n  color: var(--primary);\n}\n.faq-toggle-btn[_ngcontent-%COMP%]:disabled {\n  opacity: 0.4;\n  cursor: not-allowed;\n}\n.faq-list[_ngcontent-%COMP%] {\n  max-width: 780px;\n  margin: 0 auto;\n  display: flex;\n  flex-direction: column;\n}\n.faq-item[_ngcontent-%COMP%] {\n  border-bottom: 1px solid #EEF1F5;\n}\n.faq-question[_ngcontent-%COMP%] {\n  width: 100%;\n  display: flex;\n  align-items: center;\n  gap: 16px;\n  padding: 22px 4px;\n  background: none;\n  border: none;\n  cursor: pointer;\n  text-align: left;\n  font-family: inherit;\n}\n.faq-num[_ngcontent-%COMP%] {\n  font-size: 13px;\n  font-weight: 700;\n  color: var(--primary);\n  flex-shrink: 0;\n}\n.faq-question-text[_ngcontent-%COMP%] {\n  flex: 1;\n  font-size: 15.5px;\n  font-weight: 600;\n  color: #0F172A;\n}\n.faq-icon[_ngcontent-%COMP%] {\n  flex-shrink: 0;\n  width: 30px;\n  height: 30px;\n  border-radius: 50%;\n  background: var(--primary-bg);\n  color: var(--primary);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 18px !important;\n}\n.faq-item.open[_ngcontent-%COMP%]   .faq-icon[_ngcontent-%COMP%] {\n  background: var(--primary);\n  color: #ffffff;\n}\n.faq-answer[_ngcontent-%COMP%] {\n  padding: 0 4px 24px 44px;\n  animation: _ngcontent-%COMP%_fadeUp 0.2s ease;\n}\n.faq-answer[_ngcontent-%COMP%]   p[_ngcontent-%COMP%] {\n  margin: 0;\n  font-size: 14px;\n  color: #6B7280;\n  line-height: 1.65;\n}\n.cta[_ngcontent-%COMP%] {\n  padding: 90px 0;\n  background: #ffffff;\n}\n.cta-box[_ngcontent-%COMP%] {\n  max-width: 1160px;\n  margin: 0 auto;\n  padding: 56px;\n  border-radius: 28px;\n  text-align: center;\n  background:\n    linear-gradient(\n      135deg,\n      var(--primary-dark),\n      var(--primary));\n  position: relative;\n  overflow: hidden;\n}\n.cta-box[_ngcontent-%COMP%]   h2[_ngcontent-%COMP%] {\n  font-size: 30px;\n  font-weight: 800;\n  color: #ffffff;\n  letter-spacing: -0.5px;\n}\n.cta-box[_ngcontent-%COMP%]   p[_ngcontent-%COMP%] {\n  font-size: 15px;\n  color: rgba(255, 255, 255, 0.6);\n  margin: 14px 0 30px;\n}\n.cta-actions[_ngcontent-%COMP%] {\n  display: flex;\n  justify-content: center;\n  gap: 12px;\n  flex-wrap: wrap;\n}\n.cta-btn[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 13px 24px;\n  border-radius: 13px;\n  font-size: 14px;\n  font-weight: 700;\n  cursor: pointer;\n  border: none;\n}\n.cta-btn[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%] {\n  font-size: 18px !important;\n}\n.cta-btn-primary[_ngcontent-%COMP%] {\n  background: var(--primary-light);\n  color: #0B2914;\n  animation: _ngcontent-%COMP%_ctaGlow 2.4s ease-in-out infinite;\n}\n.cta-btn-primary[_ngcontent-%COMP%]:hover {\n  animation: none;\n}\n.cta-btn-ghost[_ngcontent-%COMP%] {\n  background: rgba(255, 255, 255, 0.08);\n  color: #ffffff;\n  border: 1px solid rgba(255, 255, 255, 0.18);\n}\n.landing-footer[_ngcontent-%COMP%] {\n  padding: 28px 0;\n  border-top: 1px solid #EEF1F5;\n}\n.footer-inner[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  flex-wrap: wrap;\n  gap: 12px;\n}\n.footer-brand[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 13.5px;\n  font-weight: 700;\n  color: #0F172A;\n}\n.footer-sep[_ngcontent-%COMP%] {\n  color: #D1D5DB;\n}\n.footer-by[_ngcontent-%COMP%] {\n  color: #6B7280;\n  font-weight: 400;\n}\n.footer-links[_ngcontent-%COMP%] {\n  display: flex;\n  gap: 22px;\n}\n.footer-links[_ngcontent-%COMP%]   a[_ngcontent-%COMP%] {\n  font-size: 13px;\n  color: #6B7280;\n}\n.footer-links[_ngcontent-%COMP%]   a[_ngcontent-%COMP%]:hover {\n  color: #0F172A;\n}\n.footer-copy[_ngcontent-%COMP%] {\n  font-size: 12px;\n  color: #6B7280;\n}\n@media (max-width: 900px) {\n  .landing-nav[_ngcontent-%COMP%] {\n    padding: 0 20px;\n  }\n  .nav-links[_ngcontent-%COMP%], \n   .nav-actions[_ngcontent-%COMP%]   .btn-nav-famille[_ngcontent-%COMP%], \n   .nav-actions[_ngcontent-%COMP%]   .btn-nav-admin[_ngcontent-%COMP%], \n   .nav-actions[_ngcontent-%COMP%]   .btn-nav-logout[_ngcontent-%COMP%], \n   .theme-switch[_ngcontent-%COMP%] {\n    display: none;\n  }\n  .nav-hamburger[_ngcontent-%COMP%] {\n    display: flex;\n  }\n  .hero[_ngcontent-%COMP%] {\n    padding: 76px 20px 0;\n  }\n  .hero-inner[_ngcontent-%COMP%] {\n    grid-template-columns: 1fr;\n    padding-bottom: 40px;\n    text-align: center;\n  }\n  .hero-title[_ngcontent-%COMP%] {\n    font-size: 32px;\n  }\n  .hero-entries[_ngcontent-%COMP%] {\n    margin-left: auto;\n    margin-right: auto;\n  }\n  .hero-tree-wrap[_ngcontent-%COMP%]   svg[_ngcontent-%COMP%] {\n    width: 280px;\n    height: auto;\n  }\n  .stats-grid[_ngcontent-%COMP%] {\n    grid-template-columns: repeat(2, 1fr);\n  }\n  .sol-grid[_ngcontent-%COMP%], \n   .fam-grid[_ngcontent-%COMP%] {\n    grid-template-columns: 1fr;\n  }\n  .feat-layout[_ngcontent-%COMP%] {\n    grid-template-columns: 1fr;\n    gap: 32px;\n  }\n  .feat-grid[_ngcontent-%COMP%] {\n    grid-template-columns: repeat(2, 1fr);\n  }\n  .solution[_ngcontent-%COMP%], \n   .features[_ngcontent-%COMP%], \n   .familles[_ngcontent-%COMP%], \n   .testimonials[_ngcontent-%COMP%], \n   .pricing[_ngcontent-%COMP%], \n   .faq[_ngcontent-%COMP%] {\n    padding: 64px 0;\n  }\n  .pricing-grid[_ngcontent-%COMP%] {\n    grid-template-columns: 1fr;\n    max-width: 380px;\n    margin-left: auto;\n    margin-right: auto;\n  }\n  .mobile-download[_ngcontent-%COMP%] {\n    padding: 56px 0;\n  }\n  .mobile-download-inner[_ngcontent-%COMP%] {\n    grid-template-columns: 1fr;\n    text-align: center;\n    gap: 32px;\n  }\n  .mdl-text[_ngcontent-%COMP%]   p[_ngcontent-%COMP%] {\n    margin-left: auto;\n    margin-right: auto;\n  }\n  .mdl-badges[_ngcontent-%COMP%] {\n    justify-content: center;\n  }\n  .mdl-visual[_ngcontent-%COMP%]   svg[_ngcontent-%COMP%] {\n    width: 160px;\n    height: auto;\n  }\n  .faq-question-text[_ngcontent-%COMP%] {\n    font-size: 14px;\n  }\n  .faq-answer[_ngcontent-%COMP%] {\n    padding-left: 4px;\n  }\n  .cta-box[_ngcontent-%COMP%] {\n    padding: 36px 24px;\n  }\n  .footer-inner[_ngcontent-%COMP%] {\n    flex-direction: column;\n    align-items: flex-start;\n  }\n}\n/*# sourceMappingURL=landing.component.css.map */'] });
 };
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(LandingComponent, [{
     type: Component,
-    args: [{ selector: "app-landing", standalone: false, template: `<!-- ===== NAVBAR ===== -->
-<nav class="landing-nav">
-  <a routerLink="/" class="nav-logo">
-    <span class="material-icons-round">account_tree</span>
-    <span>Mam Buudu</span>
-  </a>
-  <div class="nav-links">
-    <a href="#features" class="nav-link">Fonctionnalit\xE9s</a>
-    <a href="#familles" class="nav-link">Familles</a>
-    <a href="#temoignages" class="nav-link">T\xE9moignages</a>
-  </div>
-  <div class="nav-actions">
-    <ng-container *ngIf="!isLoggedIn">
-      <a routerLink="/famille/login" class="btn-nav-famille">
-        <span class="material-icons-round">people</span>
-        Espace Famille
-      </a>
-      <a routerLink="/auth/login" class="btn-nav-admin">
-        <span class="material-icons-round">manage_accounts</span>
-        Administration
-      </a>
-    </ng-container>
-    <ng-container *ngIf="isLoggedIn">
-      <a [routerLink]="dashboardRoute" class="btn-nav-famille">
-        <span class="material-icons-round">dashboard</span>
-        Mon espace
-      </a>
-      <button class="btn-nav-logout" (click)="logout()">
-        <span class="material-icons-round">logout</span>
-        Se d\xE9connecter
-      </button>
-    </ng-container>
-    <button class="nav-hamburger" (click)="navOpen = !navOpen" aria-label="Menu">
-      <span class="material-icons-round">{{ navOpen ? 'close' : 'menu' }}</span>
-    </button>
-  </div>
-</nav>
-
-<!-- ===== MOBILE NAV SHEET ===== -->
-<div class="nav-mobile-overlay" *ngIf="navOpen" (click)="navOpen=false"></div>
-<div class="nav-mobile-sheet" [class.open]="navOpen">
-  <div class="nms-header">
-    <div class="nav-logo nms-logo">
-      <span class="material-icons-round">account_tree</span>
-      <span>Mam Buudu</span>
-    </div>
-    <button class="nms-close" (click)="navOpen=false">
-      <span class="material-icons-round">close</span>
-    </button>
-  </div>
-  <div class="nms-links">
-    <a href="#features" class="nms-link" (click)="navOpen=false">
-      <span class="material-icons-round">star</span>Fonctionnalit\xE9s
-    </a>
-    <a href="#familles" class="nms-link" (click)="navOpen=false">
-      <span class="material-icons-round">family_restroom</span>Familles
-    </a>
-    <a href="#temoignages" class="nms-link" (click)="navOpen=false">
-      <span class="material-icons-round">format_quote</span>T\xE9moignages
-    </a>
-  </div>
-  <div class="nms-actions">
-    <ng-container *ngIf="!isLoggedIn">
-      <a routerLink="/famille/login" class="nms-btn nms-btn-famille" (click)="navOpen=false">
-        <span class="material-icons-round">people</span>Espace Famille
-      </a>
-      <a routerLink="/auth/login" class="nms-btn nms-btn-admin" (click)="navOpen=false">
-        <span class="material-icons-round">manage_accounts</span>Administration
-      </a>
-    </ng-container>
-    <ng-container *ngIf="isLoggedIn">
-      <a [routerLink]="dashboardRoute" class="nms-btn nms-btn-famille" (click)="navOpen=false">
-        <span class="material-icons-round">dashboard</span>Mon espace
-      </a>
-      <button class="nms-btn nms-btn-logout" (click)="logout(); navOpen=false">
-        <span class="material-icons-round">logout</span>Se d\xE9connecter
-      </button>
-    </ng-container>
-  </div>
-</div>
-
-<!-- ===== HERO ===== -->
-<section class="hero">
-
-  <!-- Zone bleue : \xE9l\xE9ments flottants -->
-  <div class="hero-blue">
-    <div class="hb-bg">
-      <div class="blob blob-1"></div>
-      <div class="blob blob-2"></div>
-      <div class="blob blob-3"></div>
-      <div class="dots-grid"></div>
-    </div>
-    <div class="fn-group">
-      <div class="float-node fn-1">
-        <div class="fn-disc fn-disc-blue"><span class="material-icons-round">account_tree</span></div>
-        <span class="fn-lbl">Arbre</span>
-      </div>
-      <div class="float-node fn-2">
-        <div class="fn-disc fn-disc-pink"><span class="material-icons-round">favorite</span></div>
-        <span class="fn-lbl">Unions</span>
-      </div>
-      <div class="float-node fn-3">
-        <div class="fn-disc fn-disc-green"><span class="material-icons-round">family_restroom</span></div>
-        <span class="fn-lbl">Famille</span>
-      </div>
-      <div class="float-node fn-4">
-        <div class="fn-disc fn-disc-violet"><span class="material-icons-round">auto_stories</span></div>
-        <span class="fn-lbl">Stories</span>
-      </div>
-      <div class="float-node fn-5">
-        <div class="fn-disc fn-disc-cyan"><span class="material-icons-round">people</span></div>
-        <span class="fn-lbl">Membres</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- Vague bleu \u2192 blanc -->
-  <div class="hero-wave">
-    <svg viewBox="0 0 1440 90" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
-      <path d="M0,45 C360,90 1080,0 1440,45 L1440,90 L0,90 Z" fill="#ffffff"/>
-    </svg>
-  </div>
-
-  <!-- Zone blanche : contenu principal -->
-  <div class="hero-white">
-    <div class="hero-badge">
-      <span class="material-icons-round">auto_awesome</span>
-      Application g\xE9n\xE9alogique africaine
-    </div>
-    <h1 class="hero-title">
-      L'histoire de votre<br/>
-      <span class="gradient-text">famille</span>,<br/>
-      pr\xE9serv\xE9e pour toujours
-    </h1>
-    <p class="hero-subtitle">
-      Construisez l'arbre g\xE9n\xE9alogique de votre famille, partagez vos stories et connectez les g\xE9n\xE9rations \xE0 travers le temps.
-    </p>
-    <div class="hero-entries">
-      <ng-container *ngIf="!isLoggedIn">
-        <a routerLink="/famille/login" class="entry-card entry-famille">
-          <div class="entry-icon-wrap famille-icon">
-            <span class="material-icons-round">family_restroom</span>
-          </div>
-          <div class="entry-info">
-            <strong>Espace Famille</strong>
-            <span>Pour les membres de la famille</span>
-          </div>
-          <span class="material-icons-round entry-arrow">arrow_forward</span>
-        </a>
-        <a routerLink="/auth/login" class="entry-card entry-admin">
-          <div class="entry-icon-wrap admin-icon">
-            <span class="material-icons-round">admin_panel_settings</span>
-          </div>
-          <div class="entry-info">
-            <strong>Espace Admin</strong>
-            <span>Pour les gestionnaires</span>
-          </div>
-          <span class="material-icons-round entry-arrow">arrow_forward</span>
-        </a>
-      </ng-container>
-      <ng-container *ngIf="isLoggedIn">
-        <a [routerLink]="dashboardRoute" class="entry-card entry-famille">
-          <div class="entry-icon-wrap famille-icon">
-            <span class="material-icons-round">dashboard</span>
-          </div>
-          <div class="entry-info">
-            <strong>Retour \xE0 mon espace</strong>
-            <span>{{ userName }}</span>
-          </div>
-          <span class="material-icons-round entry-arrow">arrow_forward</span>
-        </a>
-        <button class="entry-card entry-logout" (click)="logout()">
-          <div class="entry-icon-wrap logout-icon">
-            <span class="material-icons-round">logout</span>
-          </div>
-          <div class="entry-info">
-            <strong>Se d\xE9connecter</strong>
-            <span>Quitter la session</span>
-          </div>
-          <span class="material-icons-round entry-arrow">arrow_forward</span>
-        </button>
-      </ng-container>
-    </div>
-  </div>
-
-</section>
-
-<!-- ===== STATS ===== -->
-<section class="stats-section">
-  <div class="container">
-    <div class="stats-grid">
-      <div class="stat-item">
-        <span class="stat-number">{{ formatStat(stats.familles) }}+</span>
-        <span class="stat-label">Familles</span>
-        <span class="stat-icon-bg"><span class="material-icons-round">family_restroom</span></span>
-      </div>
-      <div class="stat-item">
-        <span class="stat-number">{{ formatStat(stats.membres) }}+</span>
-        <span class="stat-label">Membres</span>
-        <span class="stat-icon-bg"><span class="material-icons-round">people</span></span>
-      </div>
-      <div class="stat-item">
-        <span class="stat-number">{{ formatStat(stats.unions) }}+</span>
-        <span class="stat-label">Unions</span>
-        <span class="stat-icon-bg"><span class="material-icons-round">favorite</span></span>
-      </div>
-      <div class="stat-item">
-        <span class="stat-number">{{ formatStat(stats.stories) }}+</span>
-        <span class="stat-label">Stories</span>
-        <span class="stat-icon-bg"><span class="material-icons-round">auto_stories</span></span>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ===== SOLUTION (section bleue, inspir\xE9e Image 1) ===== -->
-<section class="solution-section">
-  <div class="container">
-    <!-- Noeuds 3D flottants -->
-    <div class="sol-floats">
-      <div class="sf-node">
-        <div class="sf-disc sf-glass-blue"><span class="material-icons-round">account_tree</span></div>
-      </div>
-      <div class="sf-node sf-main">
-        <div class="sf-disc sf-white"><span class="material-icons-round">people</span></div>
-      </div>
-      <div class="sf-node">
-        <div class="sf-disc sf-glass-dark"><span class="material-icons-round">auto_stories</span></div>
-      </div>
-    </div>
-    <div class="sol-arrow-indicator">
-      <span class="material-icons-round">arrow_upward</span>
-      <span class="sol-arrow-label">Notre Solution</span>
-    </div>
-
-    <div class="section-header-landing light">
-      <span class="section-tag light-tag">Notre Solution</span>
-      <h2>Mam Buudu simplifie la g\xE9n\xE9alogie,<br/>pour toutes les familles.</h2>
-      <p>De la cr\xE9ation de l'arbre au partage des stories \u2014 une solution compl\xE8te, accessible en ligne ou hors ligne.</p>
-    </div>
-
-    <div class="sol-cards">
-      <div class="sol-card">
-        <div class="sc-icon"><span class="material-icons-round">account_tree</span></div>
-        <h3>Sans code, sans effort</h3>
-        <p>Construisez votre arbre g\xE9n\xE9alogique facilement, sans aucune comp\xE9tence technique. En ligne ou hors ligne.</p>
-      </div>
-      <div class="sol-card">
-        <div class="sc-icon"><span class="material-icons-round">share</span></div>
-        <h3>Partage en famille</h3>
-        <p>Invitez les membres, partagez les stories et connectez les g\xE9n\xE9rations en temps r\xE9el, depuis n'importe o\xF9.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ===== FEATURES (redesign, inspir\xE9e Image 2) ===== -->
-<section class="features-section" id="features">
-  <div class="container">
-
-    <div class="features-layout">
-
-      <!-- Colonne gauche : texte + \xE9voluer -->
-      <div class="fl-left">
-        <span class="welcome-badge">
-          <span class="material-icons-round">account_tree</span>
-          Bienvenue sur Mam Buudu
-          <span class="wb-chevron material-icons-round">chevron_right</span>
-        </span>
-        <h2>G\xE9n\xE9alogie nouvelle<br/>g\xE9n\xE9ration</h2>
-        <p class="fl-sub">Construite pour \xE9quiper chaque famille d'outils modernes pour pr\xE9server et partager leur histoire.</p>
-
-        <div class="fl-evolving">
-          <h3>\xC9voluer au-del\xE0 des m\xE9thodes traditionnelles</h3>
-          <p>Nous r\xE9pondons aux d\xE9fis de la pr\xE9servation familiale en rempla\xE7ant les albums \xE9parpill\xE9s et la m\xE9moire orale par une plateforme num\xE9rique s\xE9curis\xE9e, accessible \xE0 toute la famille.</p>
-        </div>
-      </div>
-
-      <!-- Colonne droite : carte mission + ic\xF4nes features -->
-      <div class="fl-right">
-        <div class="fl-mission">
-          <p>Notre mission est d'\xE9quiper les familles africaines d'outils modernes pour rester connect\xE9es et pr\xE9server leur patrimoine \xE0 travers les g\xE9n\xE9rations.</p>
-        </div>
-        <div class="fl-feat-icons">
-          <div class="ffi-card" *ngFor="let f of features">
-            <div class="ffi-icon" [style.background]="f.color + '18'" [style.color]="f.color">
-              <span class="material-icons-round">{{ f.icon }}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-    </div>
-
-  </div>
-</section>
-
-<!-- ===== FAMILLES SHOWCASE ===== -->
-<section class="showcase-section" id="familles">
-  <div class="container">
-    <div class="section-header-landing">
-      <span class="section-tag">Familles</span>
-      <h2>Des familles qui nous font confiance</h2>
-      <p>Rejoignez des centaines de familles qui ont choisi Mam Buudu pour pr\xE9server leur patrimoine.</p>
-    </div>
-    <div class="familles-carousel">
-      <div class="famille-card" *ngFor="let f of familles">
-        <div class="fc-header" [style.background]="'linear-gradient(135deg,' + f.color + '22 0%, ' + f.color + '0a 100%)'">
-          <div class="fc-avatar" [style.background]="f.color + '22'" [style.color]="f.color">
-            {{ f.initiale }}
-          </div>
-          <div class="fc-identity">
-            <h3>Famille {{ f.nom }}</h3>
-            <span class="fc-origine"><span class="material-icons-round">place</span> {{ f.origine }}</span>
-          </div>
-        </div>
-        <div class="fc-stats">
-          <div class="fc-stat">
-            <span class="fc-stat-val" [style.color]="f.color">{{ f.membres }}</span>
-            <span class="fc-stat-label">Membres</span>
-          </div>
-          <div class="fc-divider"></div>
-          <div class="fc-stat">
-            <span class="fc-stat-val" [style.color]="f.color">{{ f.generations }}</span>
-            <span class="fc-stat-label">G\xE9n\xE9rations</span>
-          </div>
-          <div class="fc-divider"></div>
-          <div class="fc-stat">
-            <span class="fc-stat-val" [style.color]="f.color">{{ f.unions }}</span>
-            <span class="fc-stat-label">Unions</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ===== TESTIMONIALS ===== -->
-<section class="testimonials-section" id="temoignages">
-  <div class="container">
-    <div class="section-header-landing light">
-      <span class="section-tag light-tag">T\xE9moignages</span>
-      <h2>Ce que disent nos utilisateurs</h2>
-      <p>Ils ont choisi Mam Buudu pour connecter leur famille \xE0 travers les g\xE9n\xE9rations.</p>
-    </div>
-
-    <div class="testimonial-carousel">
-      <div class="testimonial-track" [style.transform]="'translateX(-' + (currentSlide * 100) + '%)'">
-        <div class="testimonial-slide" *ngFor="let t of testimonials">
-          <div class="testimonial-card">
-            <div class="testi-quote">
-              <span class="material-icons-round quote-icon">format_quote</span>
-              <p>{{ t.texte }}</p>
-            </div>
-            <div class="testi-author">
-              <div class="testi-avatar" [style.background]="t.color + '22'" [style.color]="t.color">
-                {{ t.initiale }}
-              </div>
-              <div>
-                <strong>{{ t.nom }}</strong>
-                <span>{{ t.role }}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="carousel-controls">
-        <button class="carousel-btn" (click)="prevSlide()">
-          <span class="material-icons-round">chevron_left</span>
-        </button>
-        <div class="carousel-dots">
-          <button class="dot" *ngFor="let t of testimonials; let i = index"
-                  [class.active]="i === currentSlide"
-                  (click)="goToSlide(i)"></button>
-        </div>
-        <button class="carousel-btn" (click)="nextSlide()">
-          <span class="material-icons-round">chevron_right</span>
-        </button>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ===== CTA FINAL ===== -->
-<section class="cta-section">
-  <div class="container">
-    <div class="cta-content">
-      <div class="cta-badge">
-        <span class="material-icons-round">rocket_launch</span>
-        Commencez maintenant \u2014 C'est gratuit
-      </div>
-      <h2>Pr\xEAt \xE0 connecter votre famille ?</h2>
-      <p>Rejoignez des milliers de familles qui pr\xE9servent leur histoire avec Mam Buudu.</p>
-      <div class="cta-actions">
-        <a routerLink="/famille/login" class="cta-btn cta-btn-famille">
-          <span class="material-icons-round">family_restroom</span>
-          Acc\xE9der \xE0 mon espace famille
-        </a>
-        <a routerLink="/auth/login" class="cta-btn cta-btn-admin">
-          <span class="material-icons-round">admin_panel_settings</span>
-          Espace administrateur
-        </a>
-      </div>
-    </div>
-    <div class="cta-deco">
-      <div class="cta-blob"></div>
-    </div>
-  </div>
-</section>
-
-<!-- ===== FOOTER ===== -->
-<footer class="landing-footer">
-  <div class="container footer-inner">
-    <div class="footer-brand">
-      <span class="material-icons-round">account_tree</span>
-      <span>Mam Buudu</span>
-      <span class="footer-sep">\xB7</span>
-      <span class="footer-by">par Sahelys</span>
-    </div>
-    <div class="footer-links">
-      <a routerLink="/famille/login">Espace Famille</a>
-      <a routerLink="/auth/login">Administration</a>
-      <a routerLink="/auth/register">Cr\xE9er un espace</a>
-    </div>
-    <div class="footer-copy">\xA9 2025 Sahelys. Tous droits r\xE9serv\xE9s.</div>
-  </div>
-</footer>
-`, styles: ['@charset "UTF-8";\n\n/* src/app/landing/landing.component.scss */\n:host {\n  display: block;\n  font-family: "Poppins", sans-serif;\n  overflow-x: hidden;\n}\n.container {\n  max-width: 1200px;\n  margin: 0 auto;\n  padding: 0 24px;\n}\n.landing-nav {\n  position: fixed;\n  top: 0;\n  left: 0;\n  right: 0;\n  z-index: 200;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 0 40px;\n  height: 64px;\n  background: rgba(10, 31, 168, 0.88);\n  -webkit-backdrop-filter: blur(16px);\n  backdrop-filter: blur(16px);\n  border-bottom: 1px solid rgba(255, 255, 255, 0.08);\n}\n.nav-logo {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  color: #fff;\n  font-size: 18px;\n  font-weight: 800;\n  letter-spacing: -0.3px;\n  text-decoration: none;\n}\n.nav-logo .material-icons-round {\n  font-size: 24px !important;\n  color: #93C5FD;\n}\n.nav-links {\n  display: flex;\n  gap: 28px;\n}\n.nav-link {\n  color: rgba(255, 255, 255, 0.7);\n  font-size: 14px;\n  font-weight: 500;\n  text-decoration: none;\n  transition: color 0.2s;\n}\n.nav-link:hover {\n  color: #fff;\n  text-decoration: none;\n}\n.nav-actions {\n  display: flex;\n  gap: 10px;\n  align-items: center;\n}\n.btn-nav-famille {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  padding: 8px 16px;\n  background: rgba(255, 255, 255, 0.12);\n  border: 1px solid rgba(255, 255, 255, 0.2);\n  border-radius: 30px;\n  color: #fff;\n  font-size: 13px;\n  font-weight: 500;\n  text-decoration: none;\n  transition: all 0.2s;\n}\n.btn-nav-famille .material-icons-round {\n  font-size: 16px !important;\n}\n.btn-nav-famille:hover {\n  background: rgba(255, 255, 255, 0.22);\n  text-decoration: none;\n}\n.btn-nav-admin {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  padding: 8px 18px;\n  background: #ffffff;\n  border-radius: 30px;\n  color: #1445F5;\n  font-size: 13px;\n  font-weight: 700;\n  text-decoration: none;\n  transition: all 0.2s;\n  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);\n}\n.btn-nav-admin .material-icons-round {\n  font-size: 16px !important;\n}\n.btn-nav-admin:hover {\n  background: #F0F7FF;\n  text-decoration: none;\n  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);\n}\n.btn-nav-logout {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  padding: 8px 18px;\n  background: rgba(239, 68, 68, 0.15);\n  border: 1px solid rgba(239, 68, 68, 0.35);\n  border-radius: 30px;\n  color: #FCA5A5;\n  font-size: 13px;\n  font-weight: 500;\n  cursor: pointer;\n  transition: all 0.2s;\n}\n.btn-nav-logout .material-icons-round {\n  font-size: 16px !important;\n}\n.btn-nav-logout:hover {\n  background: rgba(239, 68, 68, 0.28);\n  color: #fff;\n}\n.nav-hamburger {\n  display: none;\n  align-items: center;\n  justify-content: center;\n  width: 40px;\n  height: 40px;\n  background: rgba(255, 255, 255, 0.1);\n  border: 1px solid rgba(255, 255, 255, 0.2);\n  border-radius: 10px;\n  color: #fff;\n  cursor: pointer;\n  transition: background 0.2s;\n  flex-shrink: 0;\n}\n.nav-hamburger .material-icons-round {\n  font-size: 22px !important;\n}\n.nav-hamburger:hover {\n  background: rgba(255, 255, 255, 0.22);\n}\n.nav-mobile-overlay {\n  position: fixed;\n  inset: 0;\n  background: rgba(0, 0, 0, 0.45);\n  z-index: 299;\n  -webkit-backdrop-filter: blur(2px);\n  backdrop-filter: blur(2px);\n}\n.nav-mobile-sheet {\n  position: fixed;\n  bottom: 0;\n  left: 0;\n  right: 0;\n  background: #fff;\n  border-radius: 24px 24px 0 0;\n  z-index: 300;\n  box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.15);\n  transform: translateY(100%);\n  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);\n}\n.nav-mobile-sheet.open {\n  transform: translateY(0);\n}\n.nms-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 18px 20px 14px;\n  border-bottom: 1px solid #F0F4FF;\n}\n.nms-logo {\n  color: #0A1FA8 !important;\n}\n.nms-logo .material-icons-round {\n  color: #1445F5 !important;\n}\n.nms-close {\n  width: 36px;\n  height: 36px;\n  border-radius: 10px;\n  background: #F8FAFC;\n  border: 1px solid #E2E8F0;\n  color: #6B7280;\n  cursor: pointer;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n}\n.nms-close .material-icons-round {\n  font-size: 20px !important;\n}\n.nms-links {\n  padding: 10px 16px;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n.nms-link {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 12px 14px;\n  border-radius: 12px;\n  color: #374151;\n  font-size: 15px;\n  font-weight: 500;\n  text-decoration: none;\n  transition: background 0.15s;\n}\n.nms-link .material-icons-round {\n  font-size: 20px !important;\n  color: #9CA3AF;\n}\n.nms-link:hover {\n  background: #F8FAFC;\n  text-decoration: none;\n}\n.nms-actions {\n  padding: 12px 16px 24px;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  border-top: 1px solid #F0F4FF;\n}\n.nms-btn {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 14px 18px;\n  border-radius: 14px;\n  font-size: 15px;\n  font-weight: 600;\n  text-decoration: none;\n  cursor: pointer;\n  border: none;\n  width: 100%;\n  text-align: left;\n  transition: all 0.2s;\n}\n.nms-btn .material-icons-round {\n  font-size: 20px !important;\n}\n.nms-btn:hover {\n  text-decoration: none;\n  opacity: 0.9;\n}\n.nms-btn-famille {\n  background:\n    linear-gradient(\n      135deg,\n      rgba(236, 72, 153, 0.1),\n      rgba(139, 92, 246, 0.1));\n  color: #7C3AED;\n  border: 1px solid rgba(139, 92, 246, 0.2) !important;\n}\n.nms-btn-admin {\n  background:\n    linear-gradient(\n      135deg,\n      #EFF6FF,\n      #E0E7FF);\n  color: #1445F5;\n  border: 1px solid rgba(20, 69, 245, 0.15) !important;\n}\n.nms-btn-logout {\n  background: #FFF5F5;\n  color: #EF4444;\n  border: 1px solid rgba(239, 68, 68, 0.2) !important;\n}\n.hero {\n  background: #ffffff;\n  overflow: hidden;\n}\n.hero-blue {\n  background:\n    linear-gradient(\n      135deg,\n      #0A1FA8 0%,\n      #1445F5 55%,\n      #2563EB 100%);\n  min-height: 420px;\n  padding-top: 64px;\n  position: relative;\n  overflow: hidden;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n}\n.hb-bg {\n  position: absolute;\n  inset: 0;\n  pointer-events: none;\n}\n.blob {\n  position: absolute;\n  border-radius: 50%;\n  filter: blur(80px);\n  opacity: 0.2;\n}\n.blob-1 {\n  width: 480px;\n  height: 480px;\n  background: #3B82F6;\n  top: -120px;\n  left: -80px;\n  animation: blobFloat 8s ease-in-out infinite;\n}\n.blob-2 {\n  width: 360px;\n  height: 360px;\n  background: #8B5CF6;\n  bottom: -80px;\n  right: 180px;\n  animation: blobFloat 10s ease-in-out infinite reverse;\n}\n.blob-3 {\n  width: 280px;\n  height: 280px;\n  background: #06B6D4;\n  top: 120px;\n  right: -60px;\n  animation: blobFloat 7s ease-in-out infinite 2s;\n}\n.dots-grid {\n  position: absolute;\n  inset: 0;\n  background-image:\n    radial-gradient(\n      circle,\n      rgba(255, 255, 255, 0.07) 1px,\n      transparent 1px);\n  background-size: 40px 40px;\n}\n.fn-group {\n  position: relative;\n  width: 100%;\n  max-width: 900px;\n  height: 300px;\n}\n.float-node {\n  position: absolute;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  gap: 8px;\n}\n.fn-disc {\n  border-radius: 50%;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.35), 0 4px 12px rgba(0, 0, 0, 0.2);\n  border: 1.5px solid rgba(255, 255, 255, 0.25);\n}\n.fn-disc .material-icons-round {\n  font-size: 28px !important;\n}\n.fn-disc-blue {\n  width: 80px;\n  height: 80px;\n  background:\n    linear-gradient(\n      135deg,\n      #60A5FA,\n      #2563EB);\n  color: #fff;\n}\n.fn-disc-pink {\n  width: 68px;\n  height: 68px;\n  background:\n    linear-gradient(\n      135deg,\n      #F472B6,\n      #DB2777);\n  color: #fff;\n}\n.fn-disc-green {\n  width: 90px;\n  height: 90px;\n  background:\n    linear-gradient(\n      135deg,\n      #34D399,\n      #059669);\n  color: #fff;\n}\n.fn-disc-green .material-icons-round {\n  font-size: 34px !important;\n}\n.fn-disc-violet {\n  width: 64px;\n  height: 64px;\n  background:\n    linear-gradient(\n      135deg,\n      #A78BFA,\n      #7C3AED);\n  color: #fff;\n}\n.fn-disc-violet .material-icons-round {\n  font-size: 24px !important;\n}\n.fn-disc-cyan {\n  width: 74px;\n  height: 74px;\n  background:\n    linear-gradient(\n      135deg,\n      #22D3EE,\n      #0891B2);\n  color: #fff;\n}\n.fn-lbl {\n  font-size: 10px;\n  font-weight: 600;\n  color: rgba(255, 255, 255, 0.75);\n  text-transform: uppercase;\n  letter-spacing: 0.5px;\n}\n.fn-1 {\n  top: 40px;\n  left: 12%;\n  animation: float 5s ease-in-out infinite;\n}\n.fn-2 {\n  top: 28px;\n  right: 16%;\n  animation: float 6.5s ease-in-out infinite 1s;\n}\n.fn-3 {\n  top: 50%;\n  left: 50%;\n  transform: translate(-50%, -50%);\n  animation: floatCenter 4.5s ease-in-out infinite 0.5s;\n}\n.fn-4 {\n  bottom: 32px;\n  right: 22%;\n  animation: float 7s ease-in-out infinite 2s;\n}\n.fn-5 {\n  bottom: 24px;\n  left: 18%;\n  animation: float 5.5s ease-in-out infinite 1.5s;\n}\n.hero-wave {\n  height: 90px;\n  background:\n    linear-gradient(\n      135deg,\n      #0A1FA8 0%,\n      #1445F5 55%,\n      #2563EB 100%);\n  position: relative;\n  overflow: hidden;\n}\n.hero-wave svg {\n  position: absolute;\n  bottom: 0;\n  left: 0;\n  width: 100%;\n  height: 100%;\n}\n.hero-white {\n  background: #ffffff;\n  padding: 64px 24px 80px;\n  text-align: center;\n  animation: fadeInUp 0.8s ease both;\n}\n.hero-badge {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  padding: 6px 16px;\n  background: #EFF6FF;\n  border: 1px solid #BFDBFE;\n  border-radius: 30px;\n  color: #1445F5;\n  font-size: 12px;\n  font-weight: 600;\n  margin-bottom: 24px;\n}\n.hero-badge .material-icons-round {\n  font-size: 14px !important;\n}\n.hero-title {\n  font-size: 52px;\n  font-weight: 800;\n  line-height: 1.12;\n  color: #0F172A;\n  margin-bottom: 20px;\n  letter-spacing: -1.5px;\n}\n.gradient-text {\n  background:\n    linear-gradient(\n      90deg,\n      #1445F5,\n      #8B5CF6,\n      #EC4899);\n  -webkit-background-clip: text;\n  -webkit-text-fill-color: transparent;\n  background-clip: text;\n}\n.hero-subtitle {\n  font-size: 16px;\n  color: #6B7280;\n  line-height: 1.7;\n  margin-bottom: 40px;\n  max-width: 560px;\n  margin-left: auto;\n  margin-right: auto;\n}\n.hero-entries {\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  max-width: 480px;\n  margin: 0 auto;\n}\n.entry-card {\n  display: flex;\n  align-items: center;\n  gap: 16px;\n  padding: 16px 20px;\n  border-radius: 16px;\n  text-decoration: none;\n  transition: all 0.25s;\n  cursor: pointer;\n  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);\n}\n.entry-famille {\n  background:\n    linear-gradient(\n      135deg,\n      rgba(236, 72, 153, 0.07) 0%,\n      rgba(139, 92, 246, 0.07) 100%);\n  border: 1.5px solid rgba(236, 72, 153, 0.2);\n}\n.entry-famille:hover {\n  background:\n    linear-gradient(\n      135deg,\n      rgba(236, 72, 153, 0.14) 0%,\n      rgba(139, 92, 246, 0.14) 100%);\n  border-color: rgba(236, 72, 153, 0.4);\n  transform: translateX(6px);\n  text-decoration: none;\n  box-shadow: 0 4px 16px rgba(236, 72, 153, 0.12);\n}\n.entry-admin {\n  background:\n    linear-gradient(\n      135deg,\n      rgba(20, 69, 245, 0.06) 0%,\n      rgba(6, 182, 212, 0.06) 100%);\n  border: 1.5px solid rgba(20, 69, 245, 0.15);\n}\n.entry-admin:hover {\n  background:\n    linear-gradient(\n      135deg,\n      rgba(20, 69, 245, 0.12) 0%,\n      rgba(6, 182, 212, 0.12) 100%);\n  border-color: rgba(20, 69, 245, 0.3);\n  transform: translateX(6px);\n  text-decoration: none;\n  box-shadow: 0 4px 16px rgba(20, 69, 245, 0.1);\n}\n.entry-logout {\n  background:\n    linear-gradient(\n      135deg,\n      rgba(239, 68, 68, 0.07) 0%,\n      rgba(220, 38, 38, 0.05) 100%);\n  border: 1.5px solid rgba(239, 68, 68, 0.2);\n  width: 100%;\n  text-align: left;\n}\n.entry-logout:hover {\n  background:\n    linear-gradient(\n      135deg,\n      rgba(239, 68, 68, 0.14) 0%,\n      rgba(220, 38, 38, 0.1) 100%);\n  border-color: rgba(239, 68, 68, 0.4);\n  transform: translateX(6px);\n}\n.entry-icon-wrap {\n  width: 48px;\n  height: 48px;\n  border-radius: 14px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  flex-shrink: 0;\n}\n.entry-icon-wrap .material-icons-round {\n  font-size: 24px !important;\n}\n.famille-icon {\n  background: rgba(236, 72, 153, 0.12);\n  color: #EC4899;\n}\n.admin-icon {\n  background: rgba(20, 69, 245, 0.12);\n  color: #1445F5;\n}\n.logout-icon {\n  background: rgba(239, 68, 68, 0.12);\n  color: #EF4444;\n}\n.entry-info {\n  flex: 1;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n.entry-info strong {\n  font-size: 15px;\n  font-weight: 600;\n  color: #0F172A;\n}\n.entry-info span {\n  font-size: 12px;\n  color: #6B7280;\n}\n.entry-arrow {\n  font-size: 20px !important;\n  color: #CBD5E1;\n}\n.stats-section {\n  padding: 60px 0;\n  background: #ffffff;\n  border-top: 1px solid #E2E8F0;\n  border-bottom: 1px solid #E2E8F0;\n}\n.stats-grid {\n  display: grid;\n  grid-template-columns: repeat(4, 1fr);\n  gap: 24px;\n}\n.stat-item {\n  position: relative;\n  text-align: center;\n  padding: 32px 20px;\n  border-radius: 16px;\n  background: #F8FAFC;\n  border: 1px solid #E2E8F0;\n  overflow: hidden;\n  transition: all 0.2s;\n}\n.stat-item:hover {\n  border-color: #BFDBFE;\n  box-shadow: 0 4px 24px rgba(20, 69, 245, 0.08);\n  transform: translateY(-2px);\n}\n.stat-number {\n  display: block;\n  font-size: 42px;\n  font-weight: 800;\n  color: #0F172A;\n  line-height: 1;\n  margin-bottom: 8px;\n  letter-spacing: -1px;\n}\n.stat-label {\n  display: block;\n  font-size: 12px;\n  font-weight: 600;\n  color: #6B7280;\n  text-transform: uppercase;\n  letter-spacing: 0.07em;\n}\n.stat-icon-bg {\n  position: absolute;\n  bottom: -8px;\n  right: -8px;\n  opacity: 0.05;\n}\n.stat-icon-bg .material-icons-round {\n  font-size: 72px !important;\n  color: #1445F5;\n}\n.solution-section {\n  padding: 100px 0;\n  background:\n    linear-gradient(\n      135deg,\n      #0A1FA8 0%,\n      #1445F5 55%,\n      #2563EB 100%);\n  position: relative;\n  overflow: hidden;\n  text-align: center;\n}\n.solution-section::before {\n  content: "";\n  position: absolute;\n  inset: 0;\n  background-image:\n    radial-gradient(\n      circle,\n      rgba(255, 255, 255, 0.05) 1px,\n      transparent 1px);\n  background-size: 40px 40px;\n  pointer-events: none;\n}\n.sol-floats {\n  display: flex;\n  align-items: flex-end;\n  justify-content: center;\n  gap: 12px;\n  margin-bottom: 8px;\n  position: relative;\n  z-index: 2;\n}\n.sf-node {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n}\n.sf-main .sf-disc {\n  width: 80px !important;\n  height: 80px !important;\n}\n.sf-main .sf-disc .material-icons-round {\n  font-size: 32px !important;\n}\n.sf-disc {\n  width: 64px;\n  height: 64px;\n  border-radius: 50%;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);\n}\n.sf-disc .material-icons-round {\n  font-size: 26px !important;\n}\n.sf-glass-blue {\n  background: rgba(96, 165, 250, 0.7);\n  -webkit-backdrop-filter: blur(8px);\n  backdrop-filter: blur(8px);\n  border: 1.5px solid rgba(255, 255, 255, 0.3);\n  color: #fff;\n}\n.sf-white {\n  background: #ffffff;\n  color: #1445F5;\n  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.3), 0 4px 12px rgba(0, 0, 0, 0.15);\n}\n.sf-glass-dark {\n  background: rgba(15, 23, 42, 0.8);\n  -webkit-backdrop-filter: blur(8px);\n  backdrop-filter: blur(8px);\n  border: 1.5px solid rgba(255, 255, 255, 0.12);\n  color: rgba(255, 255, 255, 0.85);\n}\n.sol-arrow-indicator {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  color: rgba(255, 255, 255, 0.5);\n  font-size: 12px;\n  font-weight: 500;\n  margin-bottom: 40px;\n  position: relative;\n  z-index: 2;\n}\n.sol-arrow-indicator .material-icons-round {\n  font-size: 18px !important;\n}\n.sol-arrow-label {\n  padding: 3px 10px;\n  background: rgba(255, 255, 255, 0.12);\n  border-radius: 12px;\n  font-size: 11px;\n  font-weight: 600;\n  text-transform: uppercase;\n  letter-spacing: 0.6px;\n}\n.sol-cards {\n  display: grid;\n  grid-template-columns: repeat(2, 1fr);\n  gap: 20px;\n  max-width: 720px;\n  margin: 40px auto 0;\n  position: relative;\n  z-index: 2;\n}\n.sol-card {\n  background: rgba(255, 255, 255, 0.1);\n  -webkit-backdrop-filter: blur(8px);\n  backdrop-filter: blur(8px);\n  border: 1px solid rgba(255, 255, 255, 0.15);\n  border-radius: 20px;\n  padding: 28px 24px;\n  text-align: left;\n  transition: all 0.2s;\n}\n.sol-card:hover {\n  background: rgba(255, 255, 255, 0.15);\n  transform: translateY(-4px);\n  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);\n}\n.sol-card .sc-icon {\n  width: 44px;\n  height: 44px;\n  border-radius: 12px;\n  background: rgba(255, 255, 255, 0.15);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  margin-bottom: 16px;\n}\n.sol-card .sc-icon .material-icons-round {\n  font-size: 22px !important;\n  color: #fff;\n}\n.sol-card h3 {\n  font-size: 16px;\n  font-weight: 700;\n  color: #fff;\n  margin-bottom: 10px;\n}\n.sol-card p {\n  font-size: 13px;\n  color: rgba(255, 255, 255, 0.65);\n  line-height: 1.65;\n}\n.section-header-landing {\n  text-align: center;\n  margin-bottom: 60px;\n  position: relative;\n  z-index: 2;\n}\n.section-header-landing h2 {\n  font-size: 36px;\n  font-weight: 800;\n  color: #0F172A;\n  margin: 12px 0 16px;\n  letter-spacing: -0.5px;\n  line-height: 1.2;\n}\n.section-header-landing p {\n  font-size: 16px;\n  color: #6B7280;\n  max-width: 520px;\n  margin: 0 auto;\n  line-height: 1.7;\n}\n.section-header-landing.light h2 {\n  color: #fff;\n}\n.section-header-landing.light p {\n  color: rgba(255, 255, 255, 0.65);\n}\n.section-tag {\n  display: inline-flex;\n  align-items: center;\n  padding: 4px 14px;\n  background: #EFF6FF;\n  color: #1445F5;\n  border-radius: 20px;\n  font-size: 11px;\n  font-weight: 700;\n  text-transform: uppercase;\n  letter-spacing: 0.07em;\n}\n.section-tag.light-tag {\n  background: rgba(255, 255, 255, 0.15);\n  color: rgba(255, 255, 255, 0.85);\n}\n.features-section {\n  padding: 100px 0;\n  background: #ffffff;\n}\n.features-layout {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 80px;\n  align-items: flex-start;\n}\n.welcome-badge {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  padding: 5px 10px 5px 8px;\n  background: #F8FAFC;\n  border: 1px solid #E2E8F0;\n  border-radius: 20px;\n  font-size: 12px;\n  font-weight: 500;\n  color: #475569;\n  margin-bottom: 20px;\n}\n.welcome-badge .material-icons-round {\n  font-size: 14px !important;\n  color: #1445F5;\n}\n.welcome-badge .wb-chevron {\n  font-size: 14px !important;\n  color: #3B82F6;\n}\n.fl-left h2 {\n  font-size: 40px;\n  font-weight: 800;\n  color: #0F172A;\n  letter-spacing: -0.5px;\n  line-height: 1.15;\n  margin-bottom: 16px;\n}\n.fl-left .fl-sub {\n  font-size: 16px;\n  color: #6B7280;\n  line-height: 1.7;\n  margin-bottom: 48px;\n}\n.fl-evolving {\n  padding: 28px 0 0;\n  border-top: 1px solid #E2E8F0;\n}\n.fl-evolving h3 {\n  font-size: 20px;\n  font-weight: 700;\n  color: #0F172A;\n  margin-bottom: 12px;\n  line-height: 1.3;\n}\n.fl-evolving p {\n  font-size: 14px;\n  color: #6B7280;\n  line-height: 1.75;\n}\n.fl-right {\n  display: flex;\n  flex-direction: column;\n  gap: 20px;\n  padding-top: 52px;\n}\n.fl-mission {\n  background: #F8FAFC;\n  border: 1px solid #E2E8F0;\n  border-radius: 16px;\n  padding: 20px 22px;\n}\n.fl-mission p {\n  font-size: 14px;\n  font-weight: 500;\n  color: #374151;\n  line-height: 1.75;\n}\n.fl-feat-icons {\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n.ffi-card {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 52px;\n  height: 52px;\n  border-radius: 14px;\n  background: #ffffff;\n  border: 1px solid #E2E8F0;\n  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);\n  transition: all 0.2s;\n  cursor: default;\n}\n.ffi-card:nth-child(1) {\n  align-self: flex-end;\n}\n.ffi-card:nth-child(2) {\n  align-self: flex-end;\n  margin-right: 60px;\n}\n.ffi-card:nth-child(3) {\n  align-self: flex-end;\n  margin-right: 20px;\n}\n.ffi-card:nth-child(4) {\n  align-self: flex-end;\n  margin-right: 80px;\n}\n.ffi-card:nth-child(5) {\n  align-self: flex-end;\n  margin-right: 40px;\n}\n.ffi-card:nth-child(6) {\n  align-self: flex-end;\n}\n.ffi-card:hover {\n  transform: scale(1.08) translateY(-2px);\n  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);\n}\n.ffi-icon {\n  width: 38px;\n  height: 38px;\n  border-radius: 10px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n}\n.ffi-icon .material-icons-round {\n  font-size: 20px !important;\n}\n.showcase-section {\n  padding: 100px 0;\n  background: #F8FAFC;\n  border-top: 1px solid #E2E8F0;\n}\n.familles-carousel {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 20px;\n}\n.famille-card {\n  border-radius: 20px;\n  border: 1px solid #E2E8F0;\n  overflow: hidden;\n  background: #ffffff;\n  transition: all 0.25s;\n}\n.famille-card:hover {\n  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);\n  transform: translateY(-4px);\n  border-color: #BFDBFE;\n}\n.fc-header {\n  display: flex;\n  align-items: center;\n  gap: 14px;\n  padding: 20px;\n}\n.fc-avatar {\n  width: 52px;\n  height: 52px;\n  border-radius: 14px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 22px;\n  font-weight: 800;\n  flex-shrink: 0;\n}\n.fc-identity h3 {\n  font-size: 16px;\n  font-weight: 700;\n  color: #0F172A;\n  margin: 0 0 3px;\n}\n.fc-origine {\n  display: flex;\n  align-items: center;\n  gap: 3px;\n  font-size: 12px;\n  color: #6B7280;\n}\n.fc-origine .material-icons-round {\n  font-size: 13px !important;\n}\n.fc-stats {\n  display: flex;\n  align-items: center;\n  padding: 16px 20px;\n  border-top: 1px solid #E2E8F0;\n}\n.fc-stat {\n  flex: 1;\n  text-align: center;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n.fc-stat-val {\n  font-size: 22px;\n  font-weight: 800;\n  line-height: 1;\n}\n.fc-stat-label {\n  font-size: 10px;\n  font-weight: 500;\n  color: #9CA3AF;\n  text-transform: uppercase;\n  letter-spacing: 0.05em;\n}\n.fc-divider {\n  width: 1px;\n  height: 32px;\n  background: #E2E8F0;\n}\n.testimonials-section {\n  padding: 100px 0;\n  background:\n    linear-gradient(\n      135deg,\n      #0A1FA8 0%,\n      #1445F5 60%,\n      #1E40AF 100%);\n  overflow: hidden;\n}\n.testimonial-carousel {\n  overflow: hidden;\n  border-radius: 24px;\n}\n.testimonial-track {\n  display: flex;\n  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);\n}\n.testimonial-slide {\n  min-width: 100%;\n  padding: 0 20px;\n}\n.testimonial-card {\n  background: rgba(255, 255, 255, 0.07);\n  border: 1px solid rgba(255, 255, 255, 0.12);\n  -webkit-backdrop-filter: blur(10px);\n  backdrop-filter: blur(10px);\n  border-radius: 24px;\n  padding: 40px 48px;\n  max-width: 800px;\n  margin: 0 auto;\n}\n.testi-quote {\n  position: relative;\n  margin-bottom: 28px;\n}\n.testi-quote .quote-icon {\n  font-size: 48px !important;\n  color: rgba(147, 197, 253, 0.35);\n  position: absolute;\n  top: -12px;\n  left: -8px;\n}\n.testi-quote p {\n  font-size: 18px;\n  color: rgba(255, 255, 255, 0.85);\n  line-height: 1.8;\n  font-style: italic;\n  padding-left: 32px;\n}\n.testi-author {\n  display: flex;\n  align-items: center;\n  gap: 14px;\n}\n.testi-avatar {\n  width: 52px;\n  height: 52px;\n  border-radius: 50%;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 16px;\n  font-weight: 700;\n  flex-shrink: 0;\n}\n.testi-author div:last-child {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n.testi-author div:last-child strong {\n  font-size: 15px;\n  font-weight: 600;\n  color: #fff;\n}\n.testi-author div:last-child span {\n  font-size: 13px;\n  color: rgba(255, 255, 255, 0.5);\n}\n.carousel-controls {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  gap: 16px;\n  margin-top: 32px;\n}\n.carousel-btn {\n  width: 40px;\n  height: 40px;\n  border-radius: 50%;\n  background: rgba(255, 255, 255, 0.1);\n  border: 1px solid rgba(255, 255, 255, 0.15);\n  color: #fff;\n  cursor: pointer;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  transition: all 0.2s;\n}\n.carousel-btn:hover {\n  background: rgba(255, 255, 255, 0.2);\n}\n.carousel-dots {\n  display: flex;\n  gap: 8px;\n}\n.dot {\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  background: rgba(255, 255, 255, 0.3);\n  border: none;\n  cursor: pointer;\n  transition: all 0.2s;\n}\n.dot.active {\n  background: #fff;\n  width: 24px;\n  border-radius: 4px;\n}\n.cta-section {\n  padding: 100px 0;\n  background:\n    linear-gradient(\n      135deg,\n      #EFF6FF 0%,\n      #F5F3FF 100%);\n  overflow: hidden;\n  position: relative;\n}\n.cta-content {\n  position: relative;\n  z-index: 2;\n  text-align: center;\n}\n.cta-badge {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  padding: 6px 16px;\n  background: #EFF6FF;\n  border: 1px solid #BFDBFE;\n  border-radius: 30px;\n  font-size: 12px;\n  font-weight: 600;\n  color: #1445F5;\n  margin-bottom: 20px;\n}\n.cta-badge .material-icons-round {\n  font-size: 15px !important;\n}\n.cta-content h2 {\n  font-size: 42px;\n  font-weight: 800;\n  color: #0F172A;\n  margin-bottom: 14px;\n  letter-spacing: -0.5px;\n}\n.cta-content p {\n  font-size: 16px;\n  color: #6B7280;\n  margin-bottom: 40px;\n}\n.cta-actions {\n  display: flex;\n  gap: 16px;\n  justify-content: center;\n  flex-wrap: wrap;\n}\n.cta-btn {\n  display: inline-flex;\n  align-items: center;\n  gap: 10px;\n  padding: 14px 28px;\n  border-radius: 16px;\n  font-size: 15px;\n  font-weight: 600;\n  text-decoration: none;\n  transition: all 0.25s;\n}\n.cta-btn .material-icons-round {\n  font-size: 20px !important;\n}\n.cta-btn:hover {\n  text-decoration: none;\n  transform: translateY(-2px);\n}\n.cta-btn-famille {\n  background:\n    linear-gradient(\n      135deg,\n      #EC4899,\n      #8B5CF6);\n  color: #fff;\n  box-shadow: 0 4px 20px rgba(236, 72, 153, 0.35);\n}\n.cta-btn-famille:hover {\n  box-shadow: 0 8px 32px rgba(236, 72, 153, 0.45);\n}\n.cta-btn-admin {\n  background: #ffffff;\n  color: #0F172A;\n  border: 1.5px solid #E5E7EB;\n  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);\n}\n.cta-btn-admin:hover {\n  border-color: #BFDBFE;\n  color: #1445F5;\n}\n.cta-blob {\n  position: absolute;\n  width: 600px;\n  height: 600px;\n  border-radius: 50%;\n  background:\n    linear-gradient(\n      135deg,\n      #BFDBFE,\n      #DDD6FE);\n  opacity: 0.3;\n  right: -200px;\n  top: -200px;\n  filter: blur(80px);\n  pointer-events: none;\n}\n.landing-footer {\n  background: #0A1FA8;\n  padding: 28px 0;\n}\n.footer-inner {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  flex-wrap: wrap;\n  gap: 16px;\n}\n.footer-brand {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  color: rgba(255, 255, 255, 0.85);\n  font-weight: 600;\n  font-size: 15px;\n}\n.footer-brand .material-icons-round {\n  font-size: 20px !important;\n  color: #93C5FD;\n}\n.footer-sep {\n  color: rgba(255, 255, 255, 0.3);\n}\n.footer-by {\n  color: rgba(255, 255, 255, 0.4);\n  font-size: 12px;\n  font-weight: 400;\n}\n.footer-links {\n  display: flex;\n  gap: 24px;\n}\n.footer-links a {\n  color: rgba(255, 255, 255, 0.5);\n  font-size: 13px;\n  text-decoration: none;\n  transition: color 0.2s;\n}\n.footer-links a:hover {\n  color: rgba(255, 255, 255, 0.9);\n  text-decoration: none;\n}\n.footer-copy {\n  color: rgba(255, 255, 255, 0.3);\n  font-size: 12px;\n}\n@keyframes fadeInUp {\n  from {\n    opacity: 0;\n    transform: translateY(24px);\n  }\n  to {\n    opacity: 1;\n    transform: translateY(0);\n  }\n}\n@keyframes blobFloat {\n  0%, 100% {\n    transform: translate(0, 0) scale(1);\n  }\n  33% {\n    transform: translate(20px, -30px) scale(1.05);\n  }\n  66% {\n    transform: translate(-15px, 15px) scale(0.95);\n  }\n}\n@keyframes float {\n  0%, 100% {\n    transform: translateY(0);\n  }\n  50% {\n    transform: translateY(-12px);\n  }\n}\n@keyframes floatCenter {\n  0%, 100% {\n    transform: translate(-50%, -50%) translateY(0);\n  }\n  50% {\n    transform: translate(-50%, -50%) translateY(-12px);\n  }\n}\n@media (max-width: 1024px) {\n  .features-layout {\n    gap: 48px;\n  }\n  .fl-left h2 {\n    font-size: 34px;\n  }\n}\n@media (max-width: 900px) {\n  .features-layout {\n    grid-template-columns: 1fr;\n    gap: 40px;\n  }\n  .fl-right {\n    padding-top: 0;\n    flex-direction: row;\n    flex-wrap: wrap;\n  }\n  .fl-feat-icons {\n    flex-direction: row;\n    flex-wrap: wrap;\n  }\n  .ffi-card {\n    align-self: auto !important;\n    margin-right: 0 !important;\n  }\n  .familles-carousel {\n    grid-template-columns: repeat(2, 1fr);\n  }\n  .stats-grid {\n    grid-template-columns: repeat(2, 1fr);\n  }\n  .nav-links {\n    display: none;\n  }\n  .hero-title {\n    font-size: 40px;\n  }\n  .sol-cards {\n    grid-template-columns: 1fr;\n    max-width: 400px;\n  }\n  .fn-1,\n  .fn-2,\n  .fn-4,\n  .fn-5 {\n    display: none;\n  }\n  .fn-3 {\n    top: 50%;\n    left: 50%;\n  }\n}\n@media (max-width: 640px) {\n  .hero-blue {\n    min-height: 280px;\n  }\n  .hero-white {\n    padding: 48px 20px 60px;\n  }\n  .hero-title {\n    font-size: 30px;\n    letter-spacing: -0.5px;\n  }\n  .features-section,\n  .showcase-section,\n  .testimonials-section,\n  .cta-section,\n  .solution-section {\n    padding: 64px 0;\n  }\n  .familles-carousel,\n  .stats-grid {\n    grid-template-columns: 1fr;\n  }\n  .landing-nav {\n    padding: 0 20px;\n  }\n  .btn-nav-admin,\n  .btn-nav-famille,\n  .btn-nav-logout {\n    display: none;\n  }\n  .nav-hamburger {\n    display: flex;\n  }\n  .footer-inner {\n    flex-direction: column;\n    text-align: center;\n  }\n  .cta-content h2 {\n    font-size: 28px;\n  }\n  .section-header-landing h2 {\n    font-size: 26px;\n  }\n  .fl-left h2 {\n    font-size: 28px;\n  }\n  .sol-floats .sf-node:not(.sf-main) {\n    display: none;\n  }\n  .testimonial-card {\n    padding: 28px 24px;\n  }\n  .testi-quote p {\n    font-size: 15px;\n  }\n}\n/*# sourceMappingURL=landing.component.css.map */\n'] }]
-  }], () => [{ type: AuthService }, { type: Router }], null);
+    args: [{ selector: "app-landing", standalone: false, template: `<!-- ===== NAVBAR ===== -->\r
+<nav class="landing-nav">\r
+  <a routerLink="/" class="nav-logo">\r
+    <svg width="26" height="26" viewBox="0 0 120 120" fill="none">\r
+      <rect x="50" y="60" width="20" height="40" fill="#8B4513" rx="2"/>\r
+      <path d="M60 60 L40 40" stroke="#8B4513" stroke-width="6" stroke-linecap="round"/>\r
+      <path d="M60 60 L80 40" stroke="#8B4513" stroke-width="6" stroke-linecap="round"/>\r
+      <circle cx="35" cy="35" r="10" fill="#2E7D32"/>\r
+      <circle cx="85" cy="35" r="10" fill="#2E7D32"/>\r
+      <circle cx="60" cy="25" r="10" fill="#81C784"/>\r
+    </svg>\r
+    <span>Mam Buudu</span>\r
+  </a>\r
+  <div class="nav-links">\r
+    <a href="#features" class="nav-link">Fonctionnalit\xE9s</a>\r
+    <a href="#familles" class="nav-link">Familles</a>\r
+    <a href="#tarifs" class="nav-link">Tarifs</a>\r
+    <a href="#temoignages" class="nav-link">T\xE9moignages</a>\r
+    <a href="#faq" class="nav-link">FAQ</a>\r
+  </div>\r
+  <div class="nav-actions">\r
+    <div class="theme-switch" *ngIf="isLoggedIn">\r
+      <button class="theme-switch-btn" (click)="toggleThemeMenu()" [class.open]="themeMenuOpen" aria-haspopup="listbox" [attr.aria-expanded]="themeMenuOpen">\r
+        <span class="theme-switch-dot" [style.background]="currentThemeColor"></span>\r
+        <span class="theme-switch-name">{{ currentThemeLabel }}</span>\r
+        <span class="material-icons-round theme-switch-chevron">expand_more</span>\r
+      </button>\r
+      <div class="theme-switch-overlay" *ngIf="themeMenuOpen" (click)="themeMenuOpen = false"></div>\r
+      <div class="theme-switch-menu" *ngIf="themeMenuOpen" role="listbox">\r
+        <button class="theme-switch-option" *ngFor="let t of themeService.themes"\r
+                [class.active]="themeService.current === t.name"\r
+                (click)="selectTheme(t.name)" role="option" [attr.aria-selected]="themeService.current === t.name">\r
+          <span class="theme-switch-dot" [style.background]="t.color"></span>\r
+          <span class="theme-switch-label">{{ t.label }}</span>\r
+          <span class="material-icons-round theme-switch-check" *ngIf="themeService.current === t.name">check</span>\r
+        </button>\r
+      </div>\r
+    </div>\r
+    <ng-container *ngIf="!isLoggedIn">\r
+      <a routerLink="/famille/login" class="btn-nav-famille">\r
+        <span class="material-icons-round">people</span>\r
+        Espace Famille\r
+      </a>\r
+      <a routerLink="/auth/login" class="btn-nav-admin">\r
+        <span class="material-icons-round">manage_accounts</span>\r
+        Administration\r
+      </a>\r
+    </ng-container>\r
+    <ng-container *ngIf="isLoggedIn">\r
+      <a [routerLink]="dashboardRoute" class="btn-nav-famille">\r
+        <span class="material-icons-round">dashboard</span>\r
+        Mon espace\r
+      </a>\r
+      <button class="btn-nav-logout" (click)="logout()">\r
+        <span class="material-icons-round">logout</span>\r
+        Se d\xE9connecter\r
+      </button>\r
+    </ng-container>\r
+    <button class="nav-hamburger" (click)="navOpen = !navOpen" aria-label="Menu">\r
+      <span class="material-icons-round">{{ navOpen ? 'close' : 'menu' }}</span>\r
+    </button>\r
+  </div>\r
+</nav>\r
+\r
+<!-- ===== MOBILE NAV SHEET ===== -->\r
+<div class="nav-mobile-overlay" *ngIf="navOpen" (click)="navOpen=false"></div>\r
+<div class="nav-mobile-sheet" [class.open]="navOpen">\r
+  <div class="nms-header">\r
+    <div class="nav-logo nms-logo">\r
+      <svg width="24" height="24" viewBox="0 0 120 120" fill="none">\r
+        <rect x="50" y="60" width="20" height="40" fill="#8B4513" rx="2"/>\r
+        <path d="M60 60 L40 40" stroke="#8B4513" stroke-width="6" stroke-linecap="round"/>\r
+        <path d="M60 60 L80 40" stroke="#8B4513" stroke-width="6" stroke-linecap="round"/>\r
+        <circle cx="35" cy="35" r="10" fill="#2E7D32"/>\r
+        <circle cx="85" cy="35" r="10" fill="#2E7D32"/>\r
+        <circle cx="60" cy="25" r="10" fill="#81C784"/>\r
+      </svg>\r
+      <span>Mam Buudu</span>\r
+    </div>\r
+    <button class="nms-close" (click)="navOpen=false">\r
+      <span class="material-icons-round">close</span>\r
+    </button>\r
+  </div>\r
+  <div class="nms-links">\r
+    <a href="#features" class="nms-link" (click)="navOpen=false">\r
+      <span class="material-icons-round">star</span>Fonctionnalit\xE9s\r
+    </a>\r
+    <a href="#familles" class="nms-link" (click)="navOpen=false">\r
+      <span class="material-icons-round">family_restroom</span>Familles\r
+    </a>\r
+    <a href="#tarifs" class="nms-link" (click)="navOpen=false">\r
+      <span class="material-icons-round">sell</span>Tarifs\r
+    </a>\r
+    <a href="#temoignages" class="nms-link" (click)="navOpen=false">\r
+      <span class="material-icons-round">format_quote</span>T\xE9moignages\r
+    </a>\r
+    <a href="#faq" class="nms-link" (click)="navOpen=false">\r
+      <span class="material-icons-round">help_outline</span>FAQ\r
+    </a>\r
+  </div>\r
+  <div class="nms-theme-picker" *ngIf="isLoggedIn">\r
+    <span class="nms-theme-label">Th\xE8me</span>\r
+    <div class="nms-theme-dots">\r
+      <button class="nms-theme-dot" *ngFor="let t of themeService.themes"\r
+              [style.background]="t.color" [class.active]="themeService.current === t.name"\r
+              (click)="selectTheme(t.name)" [title]="t.label"></button>\r
+    </div>\r
+  </div>\r
+  <div class="nms-actions">\r
+    <ng-container *ngIf="!isLoggedIn">\r
+      <a routerLink="/famille/login" class="nms-btn nms-btn-famille" (click)="navOpen=false">\r
+        <span class="material-icons-round">people</span>Espace Famille\r
+      </a>\r
+      <a routerLink="/auth/login" class="nms-btn nms-btn-admin" (click)="navOpen=false">\r
+        <span class="material-icons-round">manage_accounts</span>Administration\r
+      </a>\r
+    </ng-container>\r
+    <ng-container *ngIf="isLoggedIn">\r
+      <a [routerLink]="dashboardRoute" class="nms-btn nms-btn-famille" (click)="navOpen=false">\r
+        <span class="material-icons-round">dashboard</span>Mon espace\r
+      </a>\r
+      <button class="nms-btn nms-btn-logout" (click)="logout(); navOpen=false">\r
+        <span class="material-icons-round">logout</span>Se d\xE9connecter\r
+      </button>\r
+    </ng-container>\r
+  </div>\r
+</div>\r
+\r
+<!-- ===== HERO ===== -->\r
+<section class="hero">\r
+  <div class="hero-sparks">\r
+    <div class="spark" style="left:12%; animation-delay:0s"></div>\r
+    <div class="spark" style="left:24%; animation-delay:1.4s; width:4px; height:4px;"></div>\r
+    <div class="spark" style="left:38%; animation-delay:2.6s"></div>\r
+    <div class="spark" style="left:55%; animation-delay:0.7s; width:4px; height:4px;"></div>\r
+    <div class="spark" style="left:68%; animation-delay:3.4s"></div>\r
+    <div class="spark" style="left:81%; animation-delay:1.9s; width:4px; height:4px;"></div>\r
+  </div>\r
+\r
+  <div class="hero-inner">\r
+    <div>\r
+      <span class="hero-badge fade-up-1">\r
+        <span class="material-icons-round">auto_awesome</span>\r
+        Application g\xE9n\xE9alogique africaine\r
+      </span>\r
+      <h1 class="hero-title fade-up-2">\r
+        L'histoire de votre<br/>\r
+        <span class="accent">famille</span>,<br/>\r
+        pr\xE9serv\xE9e pour toujours\r
+      </h1>\r
+      <p class="hero-sub fade-up-3">\r
+        Construisez l'arbre g\xE9n\xE9alogique de votre famille, partagez vos stories et connectez les g\xE9n\xE9rations \xE0 travers le temps.\r
+      </p>\r
+\r
+      <div class="hero-entries fade-up-4">\r
+        <ng-container *ngIf="!isLoggedIn">\r
+          <a routerLink="/famille/login" class="entry-card">\r
+            <div class="entry-icon famille"><span class="material-icons-round">family_restroom</span></div>\r
+            <div class="entry-info"><strong>Espace Famille</strong><span>Pour les membres de la famille</span></div>\r
+            <span class="material-icons-round arrow">arrow_forward</span>\r
+          </a>\r
+          <a routerLink="/auth/login" class="entry-card">\r
+            <div class="entry-icon admin"><span class="material-icons-round">admin_panel_settings</span></div>\r
+            <div class="entry-info"><strong>Espace Admin</strong><span>Pour les gestionnaires</span></div>\r
+            <span class="material-icons-round arrow">arrow_forward</span>\r
+          </a>\r
+        </ng-container>\r
+        <ng-container *ngIf="isLoggedIn">\r
+          <a [routerLink]="dashboardRoute" class="entry-card">\r
+            <div class="entry-icon famille"><span class="material-icons-round">dashboard</span></div>\r
+            <div class="entry-info"><strong>Retour \xE0 mon espace</strong><span>{{ userName }}</span></div>\r
+            <span class="material-icons-round arrow">arrow_forward</span>\r
+          </a>\r
+          <button class="entry-card" (click)="logout()">\r
+            <div class="entry-icon admin"><span class="material-icons-round">logout</span></div>\r
+            <div class="entry-info"><strong>Se d\xE9connecter</strong><span>Quitter la session</span></div>\r
+            <span class="material-icons-round arrow">arrow_forward</span>\r
+          </button>\r
+        </ng-container>\r
+      </div>\r
+    </div>\r
+\r
+    <div class="hero-tree-wrap">\r
+      <svg width="480" height="560" viewBox="0 0 480 560" fill="none">\r
+        <!-- Racines -->\r
+        <path class="tree-line g-root" d="M240 520 C 220 500, 200 495, 175 505" stroke="#8B4513" stroke-width="3" fill="none" opacity="0.55"/>\r
+        <path class="tree-line g-root" d="M240 520 C 260 500, 280 495, 305 505" stroke="#8B4513" stroke-width="3" fill="none" opacity="0.55"/>\r
+        <path class="tree-line g-root" d="M240 520 L 240 545" stroke="#8B4513" stroke-width="4" opacity="0.55"/>\r
+        <!-- Tronc + g\xE9n\xE9ration 1 -->\r
+        <path class="tree-line g-trunk" d="M240 520 L 240 400" stroke="#8B4513" stroke-width="7" stroke-linecap="round"/>\r
+        <path class="tree-line g-trunk" d="M240 400 C 210 380, 180 365, 150 340" stroke="#8B4513" stroke-width="5" fill="none" stroke-linecap="round"/>\r
+        <path class="tree-line g-trunk" d="M240 400 C 270 380, 300 365, 330 340" stroke="#8B4513" stroke-width="5" fill="none" stroke-linecap="round"/>\r
+        <path class="tree-line g-trunk" d="M240 400 L 240 330" stroke="#8B4513" stroke-width="5" stroke-linecap="round"/>\r
+        <!-- G\xE9n\xE9ration 2 -->\r
+        <path class="tree-line g-1" d="M150 340 C 130 315, 115 300, 95 280" stroke="#8B4513" stroke-width="3.5" fill="none" stroke-linecap="round"/>\r
+        <path class="tree-line g-1" d="M150 340 C 155 310, 150 290, 140 265" stroke="#8B4513" stroke-width="3.5" fill="none" stroke-linecap="round"/>\r
+        <path class="tree-line g-1" d="M330 340 C 350 315, 365 300, 385 280" stroke="#8B4513" stroke-width="3.5" fill="none" stroke-linecap="round"/>\r
+        <path class="tree-line g-1" d="M330 340 C 325 310, 330 290, 340 265" stroke="#8B4513" stroke-width="3.5" fill="none" stroke-linecap="round"/>\r
+        <path class="tree-line g-1" d="M240 330 C 225 305, 225 290, 235 265" stroke="#8B4513" stroke-width="3.5" fill="none" stroke-linecap="round"/>\r
+        <path class="tree-line g-1" d="M240 330 C 255 305, 255 290, 245 265" stroke="#8B4513" stroke-width="3.5" fill="none" stroke-linecap="round"/>\r
+        <!-- G\xE9n\xE9ration 3 (fines) -->\r
+        <path class="tree-line g-2" d="M95 280 C 85 260, 82 245, 88 225" stroke="#8B4513" stroke-width="2.5" fill="none" stroke-linecap="round"/>\r
+        <path class="tree-line g-2" d="M140 265 C 135 245, 138 230, 148 210" stroke="#8B4513" stroke-width="2.5" fill="none" stroke-linecap="round"/>\r
+        <path class="tree-line g-2" d="M385 280 C 395 260, 398 245, 392 225" stroke="#8B4513" stroke-width="2.5" fill="none" stroke-linecap="round"/>\r
+        <path class="tree-line g-2" d="M340 265 C 345 245, 342 230, 332 210" stroke="#8B4513" stroke-width="2.5" fill="none" stroke-linecap="round"/>\r
+        <path class="tree-line g-2" d="M235 265 C 225 240, 228 222, 220 200" stroke="#8B4513" stroke-width="2.5" fill="none" stroke-linecap="round"/>\r
+        <path class="tree-line g-2" d="M245 265 C 255 240, 252 222, 260 200" stroke="#8B4513" stroke-width="2.5" fill="none" stroke-linecap="round"/>\r
+\r
+        <!-- Feuillage -->\r
+        <circle class="leaf" style="animation-delay:1.4s, 1.9s" cx="88" cy="220" r="16" fill="#2E7D32"/>\r
+        <circle class="leaf" style="animation-delay:1.5s, 2.1s" cx="148" cy="205" r="14" fill="#81C784"/>\r
+        <circle class="leaf" style="animation-delay:1.6s, 1.7s" cx="220" cy="196" r="16" fill="#2E7D32"/>\r
+        <circle class="leaf" style="animation-delay:1.65s, 2.4s" cx="260" cy="196" r="14" fill="#81C784"/>\r
+        <circle class="leaf" style="animation-delay:1.55s, 2.0s" cx="332" cy="205" r="14" fill="#2E7D32"/>\r
+        <circle class="leaf" style="animation-delay:1.45s, 1.85s" cx="392" cy="220" r="16" fill="#81C784"/>\r
+\r
+        <circle class="leaf" style="animation-delay:1.0s, 2.6s" cx="95" cy="280" r="9" fill="#3B82F6" opacity="0.85"/>\r
+        <circle class="leaf" style="animation-delay:1.05s, 2.2s" cx="140" cy="265" r="8" fill="#EC4899" opacity="0.85"/>\r
+        <circle class="leaf" style="animation-delay:0.75s, 2.8s" cx="240" cy="330" r="9" fill="#F59E0B" opacity="0.85"/>\r
+        <circle class="leaf" style="animation-delay:1.05s, 2.35s" cx="340" cy="265" r="8" fill="#EC4899" opacity="0.85"/>\r
+        <circle class="leaf" style="animation-delay:1.0s, 1.95s" cx="385" cy="280" r="9" fill="#3B82F6" opacity="0.85"/>\r
+\r
+        <circle class="leaf" style="animation-delay:0.65s, 3.0s" cx="150" cy="340" r="10" fill="#8B5CF6" opacity="0.9"/>\r
+        <circle class="leaf" style="animation-delay:0.65s, 2.5s" cx="330" cy="340" r="10" fill="#8B5CF6" opacity="0.9"/>\r
+      </svg>\r
+    </div>\r
+  </div>\r
+</section>\r
+\r
+<!-- ===== STATS ===== -->\r
+<section class="stats-section">\r
+  <div class="container stats-grid">\r
+    <div class="stat-box">\r
+      <div class="stat-icon"><span class="material-icons-round">family_restroom</span></div>\r
+      <div><div class="stat-number">{{ formatStat(stats.familles) }}+</div><div class="stat-label">Familles</div></div>\r
+    </div>\r
+    <div class="stat-box">\r
+      <div class="stat-icon"><span class="material-icons-round">people</span></div>\r
+      <div><div class="stat-number">{{ formatStat(stats.membres) }}+</div><div class="stat-label">Membres</div></div>\r
+    </div>\r
+    <div class="stat-box">\r
+      <div class="stat-icon"><span class="material-icons-round">favorite</span></div>\r
+      <div><div class="stat-number">{{ formatStat(stats.unions) }}+</div><div class="stat-label">Unions</div></div>\r
+    </div>\r
+    <div class="stat-box">\r
+      <div class="stat-icon"><span class="material-icons-round">auto_stories</span></div>\r
+      <div><div class="stat-number">{{ formatStat(stats.stories) }}+</div><div class="stat-label">Stories</div></div>\r
+    </div>\r
+  </div>\r
+</section>\r
+\r
+<!-- ===== SOLUTION ===== -->\r
+<section class="solution">\r
+  <div class="container">\r
+    <div class="sec-head">\r
+      <span class="sec-tag">Notre solution</span>\r
+      <h2>Mam Buudu simplifie la g\xE9n\xE9alogie, pour toutes les familles.</h2>\r
+      <p>De la cr\xE9ation de l'arbre au partage des stories \u2014 une solution compl\xE8te, accessible en ligne ou hors ligne.</p>\r
+    </div>\r
+    <div class="sol-grid">\r
+      <div class="sol-card">\r
+        <div class="sol-icon"><span class="material-icons-round">account_tree</span></div>\r
+        <h3>Sans code, sans effort</h3>\r
+        <p>Construisez votre arbre g\xE9n\xE9alogique facilement, sans aucune comp\xE9tence technique. En ligne ou hors ligne.</p>\r
+      </div>\r
+      <div class="sol-card">\r
+        <div class="sol-icon"><span class="material-icons-round">share</span></div>\r
+        <h3>Partage en famille</h3>\r
+        <p>Invitez les membres, partagez les stories et connectez les g\xE9n\xE9rations en temps r\xE9el, depuis n'importe o\xF9.</p>\r
+      </div>\r
+    </div>\r
+  </div>\r
+</section>\r
+\r
+<!-- ===== FEATURES ===== -->\r
+<section class="features" id="features">\r
+  <div class="container">\r
+    <div class="feat-layout">\r
+      <div class="feat-left">\r
+        <span class="sec-tag">Bienvenue sur Mam Buudu</span>\r
+        <h2>G\xE9n\xE9alogie nouvelle g\xE9n\xE9ration</h2>\r
+        <p>Construite pour \xE9quiper chaque famille d'outils modernes pour pr\xE9server et partager leur histoire. Nous rempla\xE7ons les albums \xE9parpill\xE9s et la m\xE9moire orale par une plateforme num\xE9rique s\xE9curis\xE9e, accessible \xE0 toute la famille.</p>\r
+      </div>\r
+      <div class="feat-grid">\r
+        <div class="feat-card" *ngFor="let f of features">\r
+          <div class="feat-icon" [style.background]="f.color + '18'">\r
+            <span class="material-icons-round" [style.color]="f.color">{{ f.icon }}</span>\r
+          </div>\r
+          <h4>{{ f.title }}</h4>\r
+          <p>{{ f.desc }}</p>\r
+        </div>\r
+      </div>\r
+    </div>\r
+  </div>\r
+</section>\r
+\r
+<!-- ===== TARIFS ===== -->\r
+<section class="pricing" id="tarifs" *ngIf="plans.length > 0">\r
+  <div class="container">\r
+    <div class="sec-head">\r
+      <span class="sec-tag">Tarifs</span>\r
+      <h2>Un plan pour chaque famille</h2>\r
+      <p>Commencez gratuitement, \xE9voluez quand votre arbre grandit. Sans engagement.</p>\r
+    </div>\r
+    <div class="pricing-grid">\r
+      <div class="price-card" *ngFor="let p of plans" [class.price-card-highlight]="p.nom === 'premium'">\r
+        <span class="price-badge" *ngIf="p.nom === 'premium'">Le plus populaire</span>\r
+        <h3 class="price-label">{{ p.label }}</h3>\r
+        <div class="price-value">\r
+          <span class="price-amount">{{ formatPrix(p) }}</span>\r
+          <span class="price-period" *ngIf="p.prix > 0">/an</span>\r
+        </div>\r
+        <ul class="price-features">\r
+          <li *ngFor="let f of p.features">\r
+            <span class="material-icons-round">check_circle</span>{{ f }}\r
+          </li>\r
+        </ul>\r
+        <a routerLink="/auth/register" class="price-cta" [class.price-cta-primary]="p.nom === 'premium'">\r
+          {{ p.prix === 0 ? 'Commencer gratuitement' : 'Choisir ce plan' }}\r
+        </a>\r
+      </div>\r
+    </div>\r
+  </div>\r
+</section>\r
+\r
+<!-- ===== FAMILLES ===== -->\r
+<section class="familles" id="familles">\r
+  <div class="container">\r
+    <div class="sec-head">\r
+      <span class="sec-tag">Familles</span>\r
+      <h2>Des familles qui nous font confiance</h2>\r
+      <p>Rejoignez des centaines de familles qui ont choisi Mam Buudu pour pr\xE9server leur patrimoine.</p>\r
+    </div>\r
+    <div class="fam-grid">\r
+      <div class="fam-card" *ngFor="let f of familles">\r
+        <div class="fam-head">\r
+          <div class="fam-avatar" [style.background]="f.color + '22'" [style.color]="f.color">{{ f.initiale }}</div>\r
+          <div>\r
+            <p class="fam-name">Famille {{ f.nom }}</p>\r
+            <span class="fam-origin"><span class="material-icons-round">place</span>{{ f.origine }}</span>\r
+          </div>\r
+        </div>\r
+        <div class="fam-stats">\r
+          <div class="fam-stat"><span class="fam-stat-val" [style.color]="f.color">{{ f.membres }}</span><span class="fam-stat-label">Membres</span></div>\r
+          <div class="fam-stat"><span class="fam-stat-val" [style.color]="f.color">{{ f.generations }}</span><span class="fam-stat-label">G\xE9n\xE9rations</span></div>\r
+          <div class="fam-stat"><span class="fam-stat-val" [style.color]="f.color">{{ f.unions }}</span><span class="fam-stat-label">Unions</span></div>\r
+        </div>\r
+      </div>\r
+    </div>\r
+  </div>\r
+</section>\r
+\r
+<!-- ===== TESTIMONIALS ===== -->\r
+<section class="testimonials" id="temoignages">\r
+  <div class="container">\r
+    <div class="sec-head">\r
+      <span class="sec-tag sec-tag-dark">T\xE9moignages</span>\r
+      <h2>Ce que disent nos utilisateurs</h2>\r
+      <p>Ils ont choisi Mam Buudu pour connecter leur famille \xE0 travers les g\xE9n\xE9rations.</p>\r
+    </div>\r
+    <div class="testi-wrap" *ngIf="testimonials[currentSlide] as t">\r
+      <div class="testi-card">\r
+        <span class="material-icons-round testi-quote-icon">format_quote</span>\r
+        <p class="testi-text">{{ t.texte }}</p>\r
+        <div class="testi-author">\r
+          <div class="testi-avatar" [style.background]="t.color + '33'" [style.color]="t.color">{{ t.initiale }}</div>\r
+          <div><div class="testi-name">{{ t.nom }}</div><div class="testi-role">{{ t.role }}</div></div>\r
+        </div>\r
+      </div>\r
+      <div class="testi-dots">\r
+        <button class="testi-dot" *ngFor="let s of testimonials; let i = index"\r
+                [class.active]="i === currentSlide" (click)="goToSlide(i)"></button>\r
+      </div>\r
+    </div>\r
+  </div>\r
+</section>\r
+\r
+<!-- ===== APPLICATION MOBILE ===== -->\r
+<section class="mobile-download">\r
+  <div class="container mobile-download-inner">\r
+    <div class="mdl-text">\r
+      <span class="sec-tag">Application mobile</span>\r
+      <h2>Emportez l'arbre de votre famille partout</h2>\r
+      <p>L'application mobile Mam Buudu est en cours de finalisation pour Android et iOS \u2014 retrouvez votre arbre, vos stories et vos proches, m\xEAme hors connexion.</p>\r
+      <div class="mdl-badges">\r
+        <span class="store-badge store-badge-soon">\r
+          <span class="material-icons-round">apple</span>\r
+          <span class="store-badge-text"><small>Bient\xF4t sur</small>App Store</span>\r
+        </span>\r
+        <span class="store-badge store-badge-soon">\r
+          <span class="material-icons-round">shop</span>\r
+          <span class="store-badge-text"><small>Bient\xF4t sur</small>Google Play</span>\r
+        </span>\r
+      </div>\r
+    </div>\r
+    <div class="mdl-visual">\r
+      <svg width="220" height="300" viewBox="0 0 220 300" fill="none">\r
+        <rect x="10" y="10" width="200" height="280" rx="28" fill="#0F2A1E" stroke="#123B27" stroke-width="2"/>\r
+        <rect x="20" y="34" width="180" height="232" rx="10" fill="#F0FDF4"/>\r
+        <circle cx="110" cy="22" r="3" fill="#123B27"/>\r
+        <circle cx="60" cy="90" r="16" fill="#81C784"/>\r
+        <circle cx="110" cy="70" r="20" fill="#2E7D32"/>\r
+        <circle cx="160" cy="90" r="16" fill="#81C784"/>\r
+        <path d="M60 106 L60 140 M110 90 L110 140 M160 106 L160 140" stroke="#8B4513" stroke-width="3"/>\r
+        <path d="M60 140 L110 140 L160 140" stroke="#8B4513" stroke-width="3"/>\r
+        <rect x="40" y="150" width="140" height="10" rx="5" fill="#DCFCE7"/>\r
+        <rect x="40" y="170" width="100" height="10" rx="5" fill="#DCFCE7"/>\r
+        <rect x="40" y="190" width="120" height="10" rx="5" fill="#DCFCE7"/>\r
+      </svg>\r
+    </div>\r
+  </div>\r
+</section>\r
+\r
+<!-- ===== FAQ ===== -->\r
+<section class="faq" id="faq">\r
+  <div class="container">\r
+    <div class="faq-head">\r
+      <div>\r
+        <span class="sec-tag">FAQ</span>\r
+        <h2>Foire aux questions</h2>\r
+      </div>\r
+      <div class="faq-toggle-all">\r
+        <button class="faq-toggle-btn" (click)="setAllFaq(true)">D\xE9velopper tout</button>\r
+        <button class="faq-toggle-btn" [disabled]="!allFaqOpen" (click)="setAllFaq(false)">R\xE9duire tout</button>\r
+      </div>\r
+    </div>\r
+    <div class="faq-list">\r
+      <div class="faq-item" *ngFor="let f of faqs; let i = index" [class.open]="f.open">\r
+        <button class="faq-question" (click)="toggleFaq(i)">\r
+          <span class="faq-num">{{ (i + 1).toString().padStart(2, '0') }}/</span>\r
+          <span class="faq-question-text">{{ f.question }}</span>\r
+          <span class="material-icons-round faq-icon">{{ f.open ? 'remove' : 'add' }}</span>\r
+        </button>\r
+        <div class="faq-answer" *ngIf="f.open">\r
+          <p>{{ f.reponse }}</p>\r
+        </div>\r
+      </div>\r
+    </div>\r
+  </div>\r
+</section>\r
+\r
+<!-- ===== CTA FINAL ===== -->\r
+<section class="cta">\r
+  <div class="container">\r
+    <div class="cta-box">\r
+      <h2>Pr\xEAt \xE0 connecter votre famille ?</h2>\r
+      <p>Rejoignez des milliers de familles qui pr\xE9servent leur histoire avec Mam Buudu.</p>\r
+      <div class="cta-actions">\r
+        <a routerLink="/famille/login" class="cta-btn cta-btn-primary">\r
+          <span class="material-icons-round">family_restroom</span>\r
+          Acc\xE9der \xE0 mon espace famille\r
+        </a>\r
+        <a routerLink="/auth/login" class="cta-btn cta-btn-ghost">\r
+          <span class="material-icons-round">admin_panel_settings</span>\r
+          Espace administrateur\r
+        </a>\r
+      </div>\r
+    </div>\r
+  </div>\r
+</section>\r
+\r
+<!-- ===== FOOTER ===== -->\r
+<footer class="landing-footer">\r
+  <div class="container footer-inner">\r
+    <div class="footer-brand">\r
+      <svg width="18" height="18" viewBox="0 0 120 120" fill="none">\r
+        <rect x="50" y="60" width="20" height="40" fill="#8B4513" rx="2"/>\r
+        <path d="M60 60 L40 40" stroke="#8B4513" stroke-width="6" stroke-linecap="round"/>\r
+        <path d="M60 60 L80 40" stroke="#8B4513" stroke-width="6" stroke-linecap="round"/>\r
+        <circle cx="35" cy="35" r="10" fill="#2E7D32"/><circle cx="85" cy="35" r="10" fill="#2E7D32"/><circle cx="60" cy="25" r="10" fill="#81C784"/>\r
+      </svg>\r
+      <span>Mam Buudu</span>\r
+      <span class="footer-sep">\xB7</span>\r
+      <span class="footer-by">par Pbs</span>\r
+    </div>\r
+    <div class="footer-links">\r
+      <a routerLink="/famille/login">Espace Famille</a>\r
+      <a routerLink="/auth/login">Administration</a>\r
+      <a routerLink="/auth/register">Cr\xE9er un espace</a>\r
+    </div>\r
+    <div class="footer-copy">\xA9 2026 Pbs. Tous droits r\xE9serv\xE9s.</div>\r
+  </div>\r
+</footer>\r
+`, styles: ['@charset "UTF-8";\n\n/* src/app/landing/landing.component.scss */\n:host {\n  display: block;\n  font-family:\n    "Poppins",\n    -apple-system,\n    BlinkMacSystemFont,\n    "Segoe UI",\n    sans-serif;\n  overflow-x: hidden;\n  color: #0F172A;\n  background: #ffffff;\n}\n* {\n  box-sizing: border-box;\n}\na {\n  color: var(--primary);\n  text-decoration: none;\n}\nh1,\nh2,\nh3 {\n  text-wrap: balance;\n  margin: 0;\n}\n.container {\n  max-width: 1160px;\n  margin: 0 auto;\n  padding: 0 24px;\n}\n@keyframes fadeUp {\n  from {\n    opacity: 0;\n    transform: translateY(16px);\n  }\n  to {\n    opacity: 1;\n    transform: translateY(0);\n  }\n}\n@keyframes drawLine {\n  to {\n    stroke-dashoffset: 0;\n  }\n}\n@keyframes leafPop {\n  from {\n    opacity: 0;\n    transform: scale(0);\n  }\n  to {\n    opacity: 1;\n    transform: scale(1);\n  }\n}\n@keyframes leafFloat {\n  0%, 100% {\n    transform: translateY(0) scale(1);\n  }\n  50% {\n    transform: translateY(-5px) scale(1);\n  }\n}\n@keyframes sparkRise {\n  0% {\n    opacity: 0;\n    transform: translateY(0);\n  }\n  15% {\n    opacity: 0.9;\n  }\n  85% {\n    opacity: 0.5;\n  }\n  100% {\n    opacity: 0;\n    transform: translateY(-90px);\n  }\n}\n@keyframes ctaGlow {\n  0%, 100% {\n    box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary-light) 40%, transparent);\n  }\n  50% {\n    box-shadow: 0 0 0 8px color-mix(in srgb, var(--primary-light) 0%, transparent);\n  }\n}\n@keyframes statPop {\n  from {\n    opacity: 0;\n    transform: translateY(8px);\n  }\n  to {\n    opacity: 1;\n    transform: translateY(0);\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  :host * {\n    animation: none !important;\n    transition: none !important;\n  }\n}\n.fade-up-1 {\n  animation: fadeUp 0.6s ease 0.05s both;\n}\n.fade-up-2 {\n  animation: fadeUp 0.6s ease 0.18s both;\n}\n.fade-up-3 {\n  animation: fadeUp 0.6s ease 0.3s both;\n}\n.fade-up-4 {\n  animation: fadeUp 0.6s ease 0.42s both;\n}\n.landing-nav {\n  height: 76px;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 0 40px;\n  border-bottom: 1px solid rgba(15, 23, 42, 0.06);\n  position: fixed;\n  top: 0;\n  left: 0;\n  right: 0;\n  z-index: 60;\n  background: rgba(255, 255, 255, 0.72);\n  backdrop-filter: blur(14px) saturate(160%);\n  -webkit-backdrop-filter: blur(14px) saturate(160%);\n  transition: background 0.2s ease, box-shadow 0.2s ease;\n}\n.nav-logo {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  font-size: 17px;\n  font-weight: 800;\n  color: #0F172A;\n}\n.nav-links {\n  display: flex;\n  align-items: center;\n  gap: 36px;\n}\n.nav-link {\n  font-size: 14px;\n  font-weight: 500;\n  color: #4B5563;\n}\n.nav-link:hover {\n  color: #0F172A;\n}\n.nav-actions {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n}\n.btn-nav-famille,\n.btn-nav-admin,\n.btn-nav-logout {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  padding: 10px 18px;\n  border-radius: 11px;\n  font-size: 13.5px;\n  font-weight: 600;\n  cursor: pointer;\n  border: none;\n  white-space: nowrap;\n}\n.btn-nav-famille .material-icons-round,\n.btn-nav-admin .material-icons-round,\n.btn-nav-logout .material-icons-round {\n  font-size: 17px !important;\n}\n.btn-nav-famille {\n  background: var(--sidebar-dark);\n  color: #ffffff;\n}\n.btn-nav-famille:hover {\n  background: var(--primary);\n}\n.btn-nav-admin {\n  background: var(--primary-bg);\n  color: var(--primary);\n}\n.btn-nav-admin:hover {\n  background: var(--primary-border);\n}\n.btn-nav-logout {\n  background: #FEF2F2;\n  color: #DC2626;\n}\n.btn-nav-logout:hover {\n  background: #FEE2E2;\n}\n.theme-switch {\n  position: relative;\n}\n.theme-switch-btn {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 8px 12px 8px 10px;\n  border-radius: 11px;\n  background: rgba(15, 23, 42, 0.04);\n  border: 1px solid rgba(15, 23, 42, 0.08);\n  cursor: pointer;\n  font-family: inherit;\n  transition: background 0.15s ease, border-color 0.15s ease;\n}\n.theme-switch-btn:hover,\n.theme-switch-btn.open {\n  background: rgba(15, 23, 42, 0.07);\n  border-color: rgba(15, 23, 42, 0.14);\n}\n.theme-switch-dot {\n  width: 14px;\n  height: 14px;\n  border-radius: 50%;\n  flex-shrink: 0;\n  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.6), 0 0 0 3px rgba(15, 23, 42, 0.08);\n}\n.theme-switch-name {\n  font-size: 13px;\n  font-weight: 600;\n  color: #374151;\n}\n.theme-switch-chevron {\n  font-size: 18px !important;\n  color: #9CA3AF;\n  transition: transform 0.15s ease;\n}\n.theme-switch-btn.open .theme-switch-chevron {\n  transform: rotate(180deg);\n}\n.theme-switch-overlay {\n  position: fixed;\n  inset: 0;\n  z-index: 69;\n}\n.theme-switch-menu {\n  position: absolute;\n  top: calc(100% + 8px);\n  right: 0;\n  z-index: 70;\n  width: 190px;\n  background: #ffffff;\n  border: 1px solid #EEF1F5;\n  border-radius: 14px;\n  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.14);\n  padding: 6px;\n  animation: fadeUp 0.15s ease both;\n}\n.theme-switch-option {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  width: 100%;\n  padding: 9px 10px;\n  border-radius: 9px;\n  background: none;\n  border: none;\n  cursor: pointer;\n  text-align: left;\n  font-family: inherit;\n}\n.theme-switch-option:hover {\n  background: #F9FAFB;\n}\n.theme-switch-option.active {\n  background: var(--primary-bg);\n}\n.theme-switch-label {\n  flex: 1;\n  font-size: 13.5px;\n  font-weight: 500;\n  color: #0F172A;\n}\n.theme-switch-check {\n  font-size: 16px !important;\n  color: var(--primary);\n}\n.nms-theme-picker {\n  padding: 4px 20px 16px;\n  border-bottom: 1px solid #EEF1F5;\n}\n.nms-theme-label {\n  font-size: 11.5px;\n  font-weight: 700;\n  color: #9CA3AF;\n  text-transform: uppercase;\n  letter-spacing: 0.05em;\n}\n.nms-theme-dots {\n  display: flex;\n  gap: 10px;\n  margin-top: 10px;\n}\n.nms-theme-dot {\n  width: 26px;\n  height: 26px;\n  border-radius: 50%;\n  border: none;\n  cursor: pointer;\n  padding: 0;\n  box-shadow: 0 0 0 2px #ffffff, 0 0 0 3px transparent;\n  transition: box-shadow 0.15s ease;\n}\n.nms-theme-dot.active {\n  box-shadow: 0 0 0 2px #ffffff, 0 0 0 3px #0F172A;\n}\n.nav-hamburger {\n  display: none;\n  width: 40px;\n  height: 40px;\n  border-radius: 10px;\n  border: none;\n  background: #F3F4F6;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  color: #0F172A;\n}\n.nav-mobile-overlay {\n  position: fixed;\n  inset: 0;\n  background: rgba(0, 0, 0, 0.4);\n  z-index: 40;\n}\n.nav-mobile-sheet {\n  position: fixed;\n  top: 0;\n  right: 0;\n  height: 100%;\n  width: 300px;\n  max-width: 84vw;\n  background: #ffffff;\n  z-index: 50;\n  transform: translateX(100%);\n  transition: transform 0.25s ease;\n  display: flex;\n  flex-direction: column;\n  box-shadow: -8px 0 30px rgba(0, 0, 0, 0.12);\n}\n.nav-mobile-sheet.open {\n  transform: translateX(0);\n}\n.nms-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 18px 20px;\n  border-bottom: 1px solid #EEF1F5;\n}\n.nms-logo {\n  font-size: 15px;\n}\n.nms-close {\n  width: 34px;\n  height: 34px;\n  border-radius: 9px;\n  border: none;\n  background: #F3F4F6;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n}\n.nms-links {\n  display: flex;\n  flex-direction: column;\n  padding: 12px 10px;\n  gap: 2px;\n}\n.nms-link {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 12px 12px;\n  border-radius: 10px;\n  font-size: 14px;\n  font-weight: 500;\n  color: #374151;\n}\n.nms-link .material-icons-round {\n  font-size: 19px !important;\n  color: #9CA3AF;\n}\n.nms-link:hover {\n  background: #F9FAFB;\n}\n.nms-actions {\n  margin-top: auto;\n  padding: 16px;\n  border-top: 1px solid #EEF1F5;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n.nms-btn {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 13px 16px;\n  border-radius: 12px;\n  font-size: 14px;\n  font-weight: 600;\n  border: none;\n  cursor: pointer;\n  width: 100%;\n}\n.nms-btn .material-icons-round {\n  font-size: 19px !important;\n}\n.nms-btn-famille {\n  background: var(--sidebar-dark);\n  color: #ffffff;\n}\n.nms-btn-admin {\n  background: var(--primary-bg);\n  color: var(--primary);\n}\n.nms-btn-logout {\n  background: #FEF2F2;\n  color: #DC2626;\n}\n.hero {\n  position: relative;\n  overflow: hidden;\n  background:\n    linear-gradient(\n      160deg,\n      var(--sidebar-dark) 0%,\n      var(--primary-dark) 55%,\n      var(--primary) 100%);\n  padding: 76px 40px 0;\n}\n.hero-sparks {\n  position: absolute;\n  inset: 0;\n  overflow: hidden;\n  pointer-events: none;\n}\n.spark {\n  position: absolute;\n  bottom: 60px;\n  width: 5px;\n  height: 5px;\n  border-radius: 50%;\n  background: #A6E3AF;\n  box-shadow: 0 0 8px 2px rgba(166, 227, 175, 0.7);\n  animation: sparkRise 5.5s ease-in infinite;\n}\n.hero-inner {\n  position: relative;\n  max-width: 1160px;\n  margin: 0 auto;\n  display: grid;\n  grid-template-columns: 1fr 480px;\n  gap: 40px;\n  align-items: center;\n  padding-bottom: 70px;\n}\n.hero-badge {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  padding: 8px 16px;\n  border-radius: 999px;\n  background: rgba(255, 255, 255, 0.08);\n  border: 1px solid rgba(255, 255, 255, 0.16);\n  color: #C7F0D3;\n  font-size: 12.5px;\n  font-weight: 600;\n  margin-bottom: 22px;\n}\n.hero-badge .material-icons-round {\n  font-size: 15px !important;\n  color: var(--primary-light);\n}\n.hero-title {\n  font-size: 46px;\n  font-weight: 800;\n  line-height: 1.14;\n  letter-spacing: -1px;\n  color: #ffffff;\n}\n.hero-title .accent {\n  background:\n    linear-gradient(\n      90deg,\n      var(--primary-light),\n      var(--primary-bg));\n  -webkit-background-clip: text;\n  background-clip: text;\n  -webkit-text-fill-color: transparent;\n}\n.hero-sub {\n  margin: 20px 0 0;\n  font-size: 16px;\n  line-height: 1.6;\n  color: rgba(255, 255, 255, 0.62);\n  max-width: 46ch;\n}\n.hero-entries {\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  margin-top: 32px;\n  max-width: 420px;\n}\n.entry-card {\n  display: flex;\n  align-items: center;\n  gap: 14px;\n  padding: 15px 18px;\n  border-radius: 16px;\n  background: rgba(255, 255, 255, 0.06);\n  border: 1px solid rgba(255, 255, 255, 0.14);\n  cursor: pointer;\n  transition: transform 0.15s, background 0.15s;\n  text-align: left;\n  width: 100%;\n  font-family: inherit;\n}\n.entry-card:hover {\n  transform: translateX(3px);\n  background: rgba(255, 255, 255, 0.1);\n}\n.entry-icon {\n  width: 42px;\n  height: 42px;\n  border-radius: 12px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  flex-shrink: 0;\n}\n.entry-icon.famille {\n  background: var(--primary-light);\n  color: #0B2914;\n}\n.entry-icon.admin {\n  background: rgba(255, 255, 255, 0.12);\n  color: #ffffff;\n}\n.entry-info {\n  flex: 1;\n  display: flex;\n  flex-direction: column;\n}\n.entry-info strong {\n  color: #ffffff;\n  font-size: 14px;\n  font-weight: 700;\n}\n.entry-info span {\n  color: rgba(255, 255, 255, 0.5);\n  font-size: 12px;\n}\n.entry-card .arrow {\n  color: rgba(255, 255, 255, 0.4);\n  font-size: 18px !important;\n}\n.hero-tree-wrap {\n  position: relative;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n}\n.tree-line {\n  stroke-dasharray: 400;\n  stroke-dashoffset: 400;\n  animation: drawLine 0.9s ease forwards;\n}\n.tree-line.g-root {\n  animation-delay: 0s;\n}\n.tree-line.g-trunk {\n  animation-delay: 0.15s;\n}\n.tree-line.g-1 {\n  animation-delay: 0.55s;\n}\n.tree-line.g-2 {\n  animation-delay: 0.95s;\n}\n.leaf {\n  transform-box: fill-box;\n  transform-origin: center;\n  opacity: 0;\n  animation: leafPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both, leafFloat 3.2s ease-in-out infinite;\n}\n.stats-section {\n  background: var(--sidebar-dark);\n  padding: 26px 0 30px;\n}\n.stats-grid {\n  display: grid;\n  grid-template-columns: repeat(4, 1fr);\n  gap: 16px;\n}\n.stat-box {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 4px 8px;\n}\n.stat-icon {\n  width: 40px;\n  height: 40px;\n  border-radius: 11px;\n  background: rgba(255, 255, 255, 0.08);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  flex-shrink: 0;\n}\n.stat-icon .material-icons-round {\n  color: var(--primary-light);\n  font-size: 19px !important;\n}\n.stat-number {\n  font-size: 22px;\n  font-weight: 800;\n  color: #ffffff;\n  line-height: 1.1;\n  animation: statPop 0.5s ease both;\n  font-variant-numeric: tabular-nums;\n}\n.stat-box:nth-child(1) .stat-number {\n  animation-delay: 0.55s;\n}\n.stat-box:nth-child(2) .stat-number {\n  animation-delay: 0.65s;\n}\n.stat-box:nth-child(3) .stat-number {\n  animation-delay: 0.75s;\n}\n.stat-box:nth-child(4) .stat-number {\n  animation-delay: 0.85s;\n}\n.stat-label {\n  font-size: 12px;\n  color: rgba(255, 255, 255, 0.5);\n}\n.sec-tag {\n  display: inline-flex;\n  align-items: center;\n  padding: 6px 14px;\n  border-radius: 999px;\n  background: var(--primary-bg);\n  color: var(--primary);\n  font-size: 11.5px;\n  font-weight: 700;\n  letter-spacing: 0.03em;\n  text-transform: uppercase;\n}\n.sec-tag-dark {\n  background: rgba(255, 255, 255, 0.1);\n  color: var(--primary-light);\n}\n.sec-head {\n  text-align: center;\n  max-width: 620px;\n  margin: 0 auto 48px;\n}\n.sec-head h2 {\n  font-size: 32px;\n  font-weight: 800;\n  letter-spacing: -0.6px;\n  margin: 14px 0 12px;\n  color: #0F172A;\n}\n.sec-head p {\n  font-size: 15px;\n  color: #6B7280;\n  line-height: 1.6;\n  margin: 0;\n}\n.solution {\n  padding: 100px 0;\n  background: #ffffff;\n}\n.sol-grid {\n  display: grid;\n  grid-template-columns: repeat(2, 1fr);\n  gap: 20px;\n  margin-top: 44px;\n}\n.sol-card {\n  padding: 34px;\n  border-radius: 22px;\n  border: 1px solid #EEF1F5;\n  background: #FAFBFC;\n  transition:\n    transform 0.2s ease,\n    box-shadow 0.2s ease,\n    border-color 0.2s ease;\n}\n.sol-card:hover {\n  transform: translateY(-4px);\n  box-shadow: 0 14px 30px rgba(15, 42, 30, 0.08);\n  border-color: #DCE5DF;\n}\n.sol-icon {\n  width: 52px;\n  height: 52px;\n  border-radius: 15px;\n  background: var(--sidebar-dark);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  margin-bottom: 20px;\n}\n.sol-icon .material-icons-round {\n  color: var(--primary-light);\n  font-size: 24px !important;\n}\n.sol-card h3 {\n  font-size: 18px;\n  font-weight: 700;\n  margin-bottom: 8px;\n}\n.sol-card p {\n  font-size: 14px;\n  color: #6B7280;\n  line-height: 1.65;\n  margin: 0;\n}\n.features {\n  padding: 100px 0;\n  background: #FAFBFC;\n}\n.feat-layout {\n  display: grid;\n  grid-template-columns: 380px 1fr;\n  gap: 60px;\n  align-items: start;\n}\n.feat-left .sec-tag {\n  margin-bottom: 18px;\n}\n.feat-left h2 {\n  font-size: 30px;\n  font-weight: 800;\n  letter-spacing: -0.6px;\n  margin: 0 0 14px;\n}\n.feat-left p {\n  font-size: 14.5px;\n  color: #6B7280;\n  line-height: 1.65;\n}\n.feat-grid {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 16px;\n}\n.feat-card {\n  background: #ffffff;\n  border: 1px solid #EEF1F5;\n  border-radius: 18px;\n  padding: 24px 20px;\n  transition: transform 0.2s ease, box-shadow 0.2s ease;\n}\n.feat-card:hover {\n  transform: translateY(-4px);\n  box-shadow: 0 14px 28px rgba(15, 23, 42, 0.07);\n}\n.feat-icon {\n  width: 44px;\n  height: 44px;\n  border-radius: 13px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  margin-bottom: 16px;\n}\n.feat-icon .material-icons-round {\n  font-size: 21px !important;\n}\n.feat-card h4 {\n  font-size: 14.5px;\n  font-weight: 700;\n  margin: 0 0 6px;\n  color: #0F172A;\n}\n.feat-card p {\n  font-size: 12.5px;\n  color: #6B7280;\n  line-height: 1.55;\n  margin: 0;\n}\n.familles {\n  padding: 100px 0;\n  background: #ffffff;\n}\n.fam-grid {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 18px;\n  margin-top: 44px;\n}\n.fam-card {\n  border: 1px solid #EEF1F5;\n  border-radius: 20px;\n  overflow: hidden;\n  transition: transform 0.2s ease, box-shadow 0.2s ease;\n}\n.fam-card:hover {\n  transform: translateY(-4px);\n  box-shadow: 0 14px 28px rgba(15, 23, 42, 0.07);\n}\n.fam-head {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 20px;\n}\n.fam-avatar {\n  width: 46px;\n  height: 46px;\n  border-radius: 13px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-weight: 800;\n  font-size: 16px;\n  flex-shrink: 0;\n}\n.fam-name {\n  font-size: 15px;\n  font-weight: 700;\n  color: #0F172A;\n  margin: 0;\n}\n.fam-origin {\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  font-size: 12px;\n  color: #6B7280;\n  margin-top: 2px;\n}\n.fam-origin .material-icons-round {\n  font-size: 13px !important;\n}\n.fam-stats {\n  display: flex;\n  border-top: 1px solid #F3F4F6;\n}\n.fam-stat {\n  flex: 1;\n  text-align: center;\n  padding: 14px 0;\n}\n.fam-stat + .fam-stat {\n  border-left: 1px solid #F3F4F6;\n}\n.fam-stat-val {\n  display: block;\n  font-size: 17px;\n  font-weight: 800;\n}\n.fam-stat-label {\n  font-size: 10.5px;\n  color: #6B7280;\n  text-transform: uppercase;\n  letter-spacing: 0.03em;\n}\n.testimonials {\n  padding: 100px 0;\n  background: var(--sidebar-dark);\n}\n.testimonials .sec-head p {\n  color: rgba(255, 255, 255, 0.55);\n}\n.testimonials .sec-head h2 {\n  color: #ffffff;\n}\n.testi-wrap {\n  max-width: 720px;\n  margin: 0 auto;\n}\n.testi-card {\n  background: rgba(255, 255, 255, 0.05);\n  border: 1px solid rgba(255, 255, 255, 0.1);\n  border-radius: 24px;\n  padding: 40px;\n}\n.testi-quote-icon {\n  color: var(--primary-light);\n  font-size: 30px !important;\n  margin-bottom: 14px;\n  display: block;\n}\n.testi-text {\n  font-size: 17px;\n  line-height: 1.65;\n  color: rgba(255, 255, 255, 0.88);\n  margin: 0 0 26px;\n  font-weight: 300;\n}\n.testi-author {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n}\n.testi-avatar {\n  width: 44px;\n  height: 44px;\n  border-radius: 13px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-weight: 700;\n  font-size: 14px;\n  flex-shrink: 0;\n}\n.testi-name {\n  font-size: 14px;\n  font-weight: 700;\n  color: #ffffff;\n}\n.testi-role {\n  font-size: 12px;\n  color: rgba(255, 255, 255, 0.65);\n}\n.testi-dots {\n  display: flex;\n  justify-content: center;\n  gap: 8px;\n  margin-top: 26px;\n}\n.testi-dot {\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  background: rgba(255, 255, 255, 0.25);\n  border: none;\n  cursor: pointer;\n  padding: 0;\n  transition: all 0.2s ease;\n}\n.testi-dot.active {\n  background: var(--primary-light);\n  width: 22px;\n  border-radius: 5px;\n}\n.pricing {\n  padding: 100px 0;\n  background: #FAFBFC;\n}\n.pricing-grid {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 20px;\n  margin-top: 44px;\n  align-items: stretch;\n}\n.price-card {\n  position: relative;\n  background: #ffffff;\n  border: 1px solid #EEF1F5;\n  border-radius: 22px;\n  padding: 32px 28px;\n  display: flex;\n  flex-direction: column;\n  transition:\n    transform 0.2s ease,\n    box-shadow 0.2s ease,\n    border-color 0.2s ease;\n}\n.price-card:hover {\n  transform: translateY(-4px);\n  box-shadow: 0 14px 30px rgba(15, 42, 30, 0.08);\n  border-color: #DCE5DF;\n}\n.price-card-highlight {\n  border-color: var(--primary);\n  box-shadow: 0 14px 30px color-mix(in srgb, var(--primary) 12%, transparent);\n}\n.price-badge {\n  position: absolute;\n  top: -13px;\n  left: 50%;\n  transform: translateX(-50%);\n  background: var(--primary);\n  color: #ffffff;\n  font-size: 11px;\n  font-weight: 700;\n  padding: 5px 14px;\n  border-radius: 999px;\n  white-space: nowrap;\n}\n.price-label {\n  font-size: 17px;\n  font-weight: 700;\n  color: #0F172A;\n  margin: 6px 0 14px;\n}\n.price-value {\n  display: flex;\n  align-items: baseline;\n  gap: 4px;\n  margin-bottom: 22px;\n}\n.price-amount {\n  font-size: 30px;\n  font-weight: 800;\n  color: #0F172A;\n  letter-spacing: -0.5px;\n}\n.price-period {\n  font-size: 13px;\n  color: #6B7280;\n}\n.price-features {\n  list-style: none;\n  margin: 0 0 26px;\n  padding: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 11px;\n  flex: 1;\n}\n.price-features li {\n  display: flex;\n  align-items: flex-start;\n  gap: 8px;\n  font-size: 13.5px;\n  color: #374151;\n  line-height: 1.4;\n}\n.price-features .material-icons-round {\n  font-size: 17px !important;\n  color: var(--primary);\n  flex-shrink: 0;\n  margin-top: 1px;\n}\n.price-cta {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 12px;\n  border-radius: 12px;\n  font-size: 13.5px;\n  font-weight: 700;\n  text-align: center;\n  background: var(--primary-bg);\n  color: var(--primary);\n  border: 1px solid var(--primary-border);\n}\n.price-cta:hover {\n  background: var(--primary-border);\n  text-decoration: none;\n}\n.price-cta-primary {\n  background: var(--primary);\n  color: #ffffff;\n  border-color: var(--primary);\n}\n.price-cta-primary:hover {\n  background: var(--primary-dark);\n}\n.mobile-download {\n  padding: 90px 0;\n  background:\n    linear-gradient(\n      135deg,\n      var(--primary-dark),\n      var(--primary));\n}\n.mobile-download-inner {\n  display: grid;\n  grid-template-columns: 1fr auto;\n  align-items: center;\n  gap: 48px;\n}\n.mdl-text .sec-tag {\n  background: rgba(255, 255, 255, 0.1);\n  color: var(--primary-light);\n  margin-bottom: 16px;\n}\n.mdl-text h2 {\n  font-size: 30px;\n  font-weight: 800;\n  color: #ffffff;\n  letter-spacing: -0.5px;\n  margin: 0 0 14px;\n}\n.mdl-text p {\n  font-size: 14.5px;\n  color: rgba(255, 255, 255, 0.65);\n  line-height: 1.65;\n  max-width: 460px;\n  margin: 0 0 26px;\n}\n.mdl-badges {\n  display: flex;\n  gap: 12px;\n  flex-wrap: wrap;\n}\n.store-badge {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 10px 18px;\n  border-radius: 13px;\n  background: rgba(255, 255, 255, 0.08);\n  border: 1px solid rgba(255, 255, 255, 0.15);\n  color: #ffffff;\n}\n.store-badge .material-icons-round {\n  font-size: 24px !important;\n}\n.store-badge-text {\n  display: flex;\n  flex-direction: column;\n  font-size: 13.5px;\n  font-weight: 700;\n  line-height: 1.3;\n}\n.store-badge-text small {\n  font-size: 10px;\n  font-weight: 400;\n  color: rgba(255, 255, 255, 0.55);\n  text-transform: none;\n}\n.store-badge-soon {\n  opacity: 0.85;\n  cursor: default;\n}\n.mdl-visual {\n  display: flex;\n  justify-content: center;\n}\n.mdl-visual svg {\n  filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.35));\n}\n.faq {\n  padding: 100px 0;\n  background: #ffffff;\n}\n.faq-head {\n  display: flex;\n  align-items: flex-end;\n  justify-content: space-between;\n  gap: 20px;\n  flex-wrap: wrap;\n  margin-bottom: 40px;\n}\n.faq-head h2 {\n  font-size: 30px;\n  font-weight: 800;\n  letter-spacing: -0.5px;\n  margin: 10px 0 0;\n  color: #0F172A;\n}\n.faq-toggle-all {\n  display: flex;\n  gap: 10px;\n}\n.faq-toggle-btn {\n  padding: 9px 16px;\n  border-radius: 10px;\n  border: 1.5px solid #EEF1F5;\n  background: #ffffff;\n  color: #374151;\n  font-size: 12.5px;\n  font-weight: 600;\n  cursor: pointer;\n  transition: all 0.15s ease;\n}\n.faq-toggle-btn:hover:not(:disabled) {\n  border-color: var(--primary);\n  color: var(--primary);\n}\n.faq-toggle-btn:disabled {\n  opacity: 0.4;\n  cursor: not-allowed;\n}\n.faq-list {\n  max-width: 780px;\n  margin: 0 auto;\n  display: flex;\n  flex-direction: column;\n}\n.faq-item {\n  border-bottom: 1px solid #EEF1F5;\n}\n.faq-question {\n  width: 100%;\n  display: flex;\n  align-items: center;\n  gap: 16px;\n  padding: 22px 4px;\n  background: none;\n  border: none;\n  cursor: pointer;\n  text-align: left;\n  font-family: inherit;\n}\n.faq-num {\n  font-size: 13px;\n  font-weight: 700;\n  color: var(--primary);\n  flex-shrink: 0;\n}\n.faq-question-text {\n  flex: 1;\n  font-size: 15.5px;\n  font-weight: 600;\n  color: #0F172A;\n}\n.faq-icon {\n  flex-shrink: 0;\n  width: 30px;\n  height: 30px;\n  border-radius: 50%;\n  background: var(--primary-bg);\n  color: var(--primary);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 18px !important;\n}\n.faq-item.open .faq-icon {\n  background: var(--primary);\n  color: #ffffff;\n}\n.faq-answer {\n  padding: 0 4px 24px 44px;\n  animation: fadeUp 0.2s ease;\n}\n.faq-answer p {\n  margin: 0;\n  font-size: 14px;\n  color: #6B7280;\n  line-height: 1.65;\n}\n.cta {\n  padding: 90px 0;\n  background: #ffffff;\n}\n.cta-box {\n  max-width: 1160px;\n  margin: 0 auto;\n  padding: 56px;\n  border-radius: 28px;\n  text-align: center;\n  background:\n    linear-gradient(\n      135deg,\n      var(--primary-dark),\n      var(--primary));\n  position: relative;\n  overflow: hidden;\n}\n.cta-box h2 {\n  font-size: 30px;\n  font-weight: 800;\n  color: #ffffff;\n  letter-spacing: -0.5px;\n}\n.cta-box p {\n  font-size: 15px;\n  color: rgba(255, 255, 255, 0.6);\n  margin: 14px 0 30px;\n}\n.cta-actions {\n  display: flex;\n  justify-content: center;\n  gap: 12px;\n  flex-wrap: wrap;\n}\n.cta-btn {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 13px 24px;\n  border-radius: 13px;\n  font-size: 14px;\n  font-weight: 700;\n  cursor: pointer;\n  border: none;\n}\n.cta-btn .material-icons-round {\n  font-size: 18px !important;\n}\n.cta-btn-primary {\n  background: var(--primary-light);\n  color: #0B2914;\n  animation: ctaGlow 2.4s ease-in-out infinite;\n}\n.cta-btn-primary:hover {\n  animation: none;\n}\n.cta-btn-ghost {\n  background: rgba(255, 255, 255, 0.08);\n  color: #ffffff;\n  border: 1px solid rgba(255, 255, 255, 0.18);\n}\n.landing-footer {\n  padding: 28px 0;\n  border-top: 1px solid #EEF1F5;\n}\n.footer-inner {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  flex-wrap: wrap;\n  gap: 12px;\n}\n.footer-brand {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 13.5px;\n  font-weight: 700;\n  color: #0F172A;\n}\n.footer-sep {\n  color: #D1D5DB;\n}\n.footer-by {\n  color: #6B7280;\n  font-weight: 400;\n}\n.footer-links {\n  display: flex;\n  gap: 22px;\n}\n.footer-links a {\n  font-size: 13px;\n  color: #6B7280;\n}\n.footer-links a:hover {\n  color: #0F172A;\n}\n.footer-copy {\n  font-size: 12px;\n  color: #6B7280;\n}\n@media (max-width: 900px) {\n  .landing-nav {\n    padding: 0 20px;\n  }\n  .nav-links,\n  .nav-actions .btn-nav-famille,\n  .nav-actions .btn-nav-admin,\n  .nav-actions .btn-nav-logout,\n  .theme-switch {\n    display: none;\n  }\n  .nav-hamburger {\n    display: flex;\n  }\n  .hero {\n    padding: 76px 20px 0;\n  }\n  .hero-inner {\n    grid-template-columns: 1fr;\n    padding-bottom: 40px;\n    text-align: center;\n  }\n  .hero-title {\n    font-size: 32px;\n  }\n  .hero-entries {\n    margin-left: auto;\n    margin-right: auto;\n  }\n  .hero-tree-wrap svg {\n    width: 280px;\n    height: auto;\n  }\n  .stats-grid {\n    grid-template-columns: repeat(2, 1fr);\n  }\n  .sol-grid,\n  .fam-grid {\n    grid-template-columns: 1fr;\n  }\n  .feat-layout {\n    grid-template-columns: 1fr;\n    gap: 32px;\n  }\n  .feat-grid {\n    grid-template-columns: repeat(2, 1fr);\n  }\n  .solution,\n  .features,\n  .familles,\n  .testimonials,\n  .pricing,\n  .faq {\n    padding: 64px 0;\n  }\n  .pricing-grid {\n    grid-template-columns: 1fr;\n    max-width: 380px;\n    margin-left: auto;\n    margin-right: auto;\n  }\n  .mobile-download {\n    padding: 56px 0;\n  }\n  .mobile-download-inner {\n    grid-template-columns: 1fr;\n    text-align: center;\n    gap: 32px;\n  }\n  .mdl-text p {\n    margin-left: auto;\n    margin-right: auto;\n  }\n  .mdl-badges {\n    justify-content: center;\n  }\n  .mdl-visual svg {\n    width: 160px;\n    height: auto;\n  }\n  .faq-question-text {\n    font-size: 14px;\n  }\n  .faq-answer {\n    padding-left: 4px;\n  }\n  .cta-box {\n    padding: 36px 24px;\n  }\n  .footer-inner {\n    flex-direction: column;\n    align-items: flex-start;\n  }\n}\n/*# sourceMappingURL=landing.component.css.map */\n'] }]
+  }], () => [{ type: AuthService }, { type: Router }, { type: ApiService }, { type: ThemeService }], null);
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(LandingComponent, { className: "LandingComponent", filePath: "src/app/landing/landing.component.ts", lineNumber: 29 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(LandingComponent, { className: "LandingComponent", filePath: "src/app/landing/landing.component.ts", lineNumber: 33 });
 })();
 
 // src/app/app-routing-module.ts
@@ -1888,20 +1737,20 @@ var routes = [
   { path: "", component: LandingComponent, pathMatch: "full" },
   {
     path: "auth",
-    loadChildren: () => import("./chunk-M6DCLXMR.js").then((m) => m.AuthModule)
+    loadChildren: () => import("./chunk-Q35R3XT6.js").then((m) => m.AuthModule)
   },
   {
     path: "app",
     canActivate: [authGuard, roleGuard(["admin", "gestionnaire"])],
-    loadChildren: () => import("./chunk-N5JJG7CE.js").then((m) => m.ShellModule)
+    loadChildren: () => import("./chunk-LDD3O4HF.js").then((m) => m.ShellModule)
   },
   {
     path: "famille",
-    loadChildren: () => import("./chunk-NNF72IDD.js").then((m) => m.FamilleModule)
+    loadChildren: () => import("./chunk-YJ6ZM5SY.js").then((m) => m.FamilleModule)
   },
   {
     path: "superadmin",
-    loadChildren: () => import("./chunk-OXCOKT2F.js").then((m) => m.SuperAdminModule)
+    loadChildren: () => import("./chunk-J4PJBCWH.js").then((m) => m.SuperAdminModule)
   },
   { path: "**", redirectTo: "" }
 ];
@@ -1922,6 +1771,97 @@ var AppRoutingModule = class _AppRoutingModule {
   }], null, null);
 })();
 
+// src/app/core/toast-container.component.ts
+function ToastContainerComponent_div_0_div_1_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r1 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 3)(1, "span", 4);
+    \u0275\u0275text(2);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(3, "span", 5);
+    \u0275\u0275text(4);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(5, "button", 6);
+    \u0275\u0275listener("click", function ToastContainerComponent_div_0_div_1_Template_button_click_5_listener() {
+      const t_r2 = \u0275\u0275restoreView(_r1).$implicit;
+      const ctx_r2 = \u0275\u0275nextContext(2);
+      return \u0275\u0275resetView(ctx_r2.dismiss(t_r2.id));
+    });
+    \u0275\u0275elementStart(6, "span", 7);
+    \u0275\u0275text(7, "close");
+    \u0275\u0275elementEnd()()();
+  }
+  if (rf & 2) {
+    const t_r2 = ctx.$implicit;
+    const ctx_r2 = \u0275\u0275nextContext(2);
+    \u0275\u0275classMap("toast-" + t_r2.type);
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(ctx_r2.iconFor(t_r2.type));
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(t_r2.message);
+  }
+}
+function ToastContainerComponent_div_0_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 1);
+    \u0275\u0275template(1, ToastContainerComponent_div_0_div_1_Template, 8, 4, "div", 2);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const toasts_r4 = ctx.ngIf;
+    const ctx_r2 = \u0275\u0275nextContext();
+    \u0275\u0275advance();
+    \u0275\u0275property("ngForOf", toasts_r4)("ngForTrackBy", ctx_r2.trackById);
+  }
+}
+var ToastContainerComponent = class _ToastContainerComponent {
+  toastService;
+  toasts$;
+  constructor(toastService) {
+    this.toastService = toastService;
+    this.toasts$ = this.toastService.toasts$;
+  }
+  iconFor(type) {
+    return type === "success" ? "check_circle" : type === "error" ? "error" : "info";
+  }
+  dismiss(id) {
+    this.toastService.dismiss(id);
+  }
+  trackById(_, item) {
+    return item.id;
+  }
+  static \u0275fac = function ToastContainerComponent_Factory(__ngFactoryType__) {
+    return new (__ngFactoryType__ || _ToastContainerComponent)(\u0275\u0275directiveInject(ToastService));
+  };
+  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _ToastContainerComponent, selectors: [["app-toast-container"]], standalone: false, decls: 2, vars: 3, consts: [["class", "toast-stack", 4, "ngIf"], [1, "toast-stack"], ["class", "toast", 3, "class", 4, "ngFor", "ngForOf", "ngForTrackBy"], [1, "toast"], [1, "material-icons-round", "toast-icon"], [1, "toast-message"], ["aria-label", "Fermer", 1, "toast-close", 3, "click"], [1, "material-icons-round"]], template: function ToastContainerComponent_Template(rf, ctx) {
+    if (rf & 1) {
+      \u0275\u0275template(0, ToastContainerComponent_div_0_Template, 2, 2, "div", 0);
+      \u0275\u0275pipe(1, "async");
+    }
+    if (rf & 2) {
+      \u0275\u0275property("ngIf", \u0275\u0275pipeBind1(1, 1, ctx.toasts$));
+    }
+  }, dependencies: [NgForOf, NgIf, AsyncPipe], styles: ["\n\n[_nghost-%COMP%] {\n  position: fixed;\n  top: 20px;\n  right: 20px;\n  z-index: 9999;\n  pointer-events: none;\n}\n.toast-stack[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  max-width: 380px;\n}\n.toast[_ngcontent-%COMP%] {\n  pointer-events: auto;\n  display: flex;\n  align-items: flex-start;\n  gap: 10px;\n  padding: 14px 14px 14px 16px;\n  border-radius: 12px;\n  background: #fff;\n  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.08);\n  border-left: 4px solid #9CA3AF;\n  animation: _ngcontent-%COMP%_toastIn 0.25s ease-out;\n  font-size: 13.5px;\n  line-height: 1.5;\n}\n@keyframes _ngcontent-%COMP%_toastIn {\n  from {\n    opacity: 0;\n    transform: translateX(24px);\n  }\n  to {\n    opacity: 1;\n    transform: translateX(0);\n  }\n}\n.toast-success[_ngcontent-%COMP%] {\n  border-left-color: #10B981;\n}\n.toast-success[_ngcontent-%COMP%]   .toast-icon[_ngcontent-%COMP%] {\n  color: #10B981;\n}\n.toast-error[_ngcontent-%COMP%] {\n  border-left-color: #EF4444;\n}\n.toast-error[_ngcontent-%COMP%]   .toast-icon[_ngcontent-%COMP%] {\n  color: #EF4444;\n}\n.toast-info[_ngcontent-%COMP%] {\n  border-left-color: #3B82F6;\n}\n.toast-info[_ngcontent-%COMP%]   .toast-icon[_ngcontent-%COMP%] {\n  color: #3B82F6;\n}\n.toast-icon[_ngcontent-%COMP%] {\n  font-size: 20px !important;\n  flex-shrink: 0;\n  margin-top: 1px;\n}\n.toast-message[_ngcontent-%COMP%] {\n  flex: 1;\n  color: #1F2937;\n}\n.toast-close[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 22px;\n  height: 22px;\n  flex-shrink: 0;\n  border: none;\n  background: transparent;\n  cursor: pointer;\n  border-radius: 6px;\n  color: #9CA3AF;\n}\n.toast-close[_ngcontent-%COMP%]   .material-icons-round[_ngcontent-%COMP%] {\n  font-size: 16px !important;\n}\n.toast-close[_ngcontent-%COMP%]:hover {\n  background: #F3F4F6;\n  color: #374151;\n}\n@media (max-width: 480px) {\n  [_nghost-%COMP%] {\n    top: auto;\n    bottom: 16px;\n    left: 16px;\n    right: 16px;\n  }\n  .toast-stack[_ngcontent-%COMP%] {\n    max-width: 100%;\n  }\n}\n/*# sourceMappingURL=toast-container.component.css.map */"] });
+};
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(ToastContainerComponent, [{
+    type: Component,
+    args: [{ selector: "app-toast-container", standalone: false, template: `<div class="toast-stack" *ngIf="toasts$ | async as toasts">\r
+  <div class="toast" *ngFor="let t of toasts; trackBy: trackById" [class]="'toast-' + t.type">\r
+    <span class="material-icons-round toast-icon">{{ iconFor(t.type) }}</span>\r
+    <span class="toast-message">{{ t.message }}</span>\r
+    <button class="toast-close" (click)="dismiss(t.id)" aria-label="Fermer">\r
+      <span class="material-icons-round">close</span>\r
+    </button>\r
+  </div>\r
+</div>\r
+`, styles: ["/* src/app/core/toast-container.component.scss */\n:host {\n  position: fixed;\n  top: 20px;\n  right: 20px;\n  z-index: 9999;\n  pointer-events: none;\n}\n.toast-stack {\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  max-width: 380px;\n}\n.toast {\n  pointer-events: auto;\n  display: flex;\n  align-items: flex-start;\n  gap: 10px;\n  padding: 14px 14px 14px 16px;\n  border-radius: 12px;\n  background: #fff;\n  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.08);\n  border-left: 4px solid #9CA3AF;\n  animation: toastIn 0.25s ease-out;\n  font-size: 13.5px;\n  line-height: 1.5;\n}\n@keyframes toastIn {\n  from {\n    opacity: 0;\n    transform: translateX(24px);\n  }\n  to {\n    opacity: 1;\n    transform: translateX(0);\n  }\n}\n.toast-success {\n  border-left-color: #10B981;\n}\n.toast-success .toast-icon {\n  color: #10B981;\n}\n.toast-error {\n  border-left-color: #EF4444;\n}\n.toast-error .toast-icon {\n  color: #EF4444;\n}\n.toast-info {\n  border-left-color: #3B82F6;\n}\n.toast-info .toast-icon {\n  color: #3B82F6;\n}\n.toast-icon {\n  font-size: 20px !important;\n  flex-shrink: 0;\n  margin-top: 1px;\n}\n.toast-message {\n  flex: 1;\n  color: #1F2937;\n}\n.toast-close {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 22px;\n  height: 22px;\n  flex-shrink: 0;\n  border: none;\n  background: transparent;\n  cursor: pointer;\n  border-radius: 6px;\n  color: #9CA3AF;\n}\n.toast-close .material-icons-round {\n  font-size: 16px !important;\n}\n.toast-close:hover {\n  background: #F3F4F6;\n  color: #374151;\n}\n@media (max-width: 480px) {\n  :host {\n    top: auto;\n    bottom: 16px;\n    left: 16px;\n    right: 16px;\n  }\n  .toast-stack {\n    max-width: 100%;\n  }\n}\n/*# sourceMappingURL=toast-container.component.css.map */\n"] }]
+  }], () => [{ type: ToastService }], null);
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(ToastContainerComponent, { className: "ToastContainerComponent", filePath: "src/app/core/toast-container.component.ts", lineNumber: 11 });
+})();
+
 // src/app/app.ts
 var App = class _App {
   router;
@@ -1940,16 +1880,16 @@ var App = class _App {
   static \u0275fac = function App_Factory(__ngFactoryType__) {
     return new (__ngFactoryType__ || _App)(\u0275\u0275directiveInject(Router), \u0275\u0275directiveInject(Renderer2), \u0275\u0275directiveInject(ThemeService));
   };
-  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _App, selectors: [["app-root"]], standalone: false, decls: 1, vars: 0, template: function App_Template(rf, ctx) {
+  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _App, selectors: [["app-root"]], standalone: false, decls: 2, vars: 0, template: function App_Template(rf, ctx) {
     if (rf & 1) {
-      \u0275\u0275element(0, "router-outlet");
+      \u0275\u0275element(0, "router-outlet")(1, "app-toast-container");
     }
-  }, dependencies: [RouterOutlet], encapsulation: 2 });
+  }, dependencies: [RouterOutlet, ToastContainerComponent], encapsulation: 2 });
 };
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(App, [{
     type: Component,
-    args: [{ selector: "app-root", standalone: false, template: "<router-outlet></router-outlet>\n" }]
+    args: [{ selector: "app-root", standalone: false, template: "<router-outlet></router-outlet>\r\n<app-toast-container></app-toast-container>\r\n" }]
   }], () => [{ type: Router }, { type: Renderer2 }, { type: ThemeService }], null);
 })();
 (() => {
@@ -1958,6 +1898,9 @@ var App = class _App {
 
 // src/app/core/jwt.interceptor.ts
 var jwtInterceptor = (req, next) => {
+  if (req.url.includes("/api/superadmin")) {
+    return next(req);
+  }
   const token = localStorage.getItem("mb_token");
   if (token) {
     req = req.clone({ setHeaders: { Authorization: `Bearer ${token}` } });
@@ -1972,6 +1915,23 @@ var loadingInterceptor = (req, next) => {
   return next(req).pipe(finalize(() => loading.stop()));
 };
 
+// src/app/core/error.interceptor.ts
+var SILENT_PREFIXES = ["/api/auth/"];
+var errorInterceptor = (req, next) => {
+  const toast = inject(ToastService);
+  return next(req).pipe(catchError((err) => {
+    if (err instanceof HttpErrorResponse) {
+      const isSilent = SILENT_PREFIXES.some((p) => req.url.includes(p));
+      if (!isSilent) {
+        const backendMessage = err.error?.error;
+        const message = backendMessage || (err.status === 0 ? "Connexion au serveur impossible. V\xE9rifiez votre r\xE9seau." : "Une erreur est survenue. R\xE9essayez.");
+        toast.error(message);
+      }
+    }
+    return throwError(() => err);
+  }));
+};
+
 // src/app/app-module.ts
 var AppModule = class _AppModule {
   static \u0275fac = function AppModule_Factory(__ngFactoryType__) {
@@ -1980,7 +1940,7 @@ var AppModule = class _AppModule {
   static \u0275mod = /* @__PURE__ */ \u0275\u0275defineNgModule({ type: _AppModule, bootstrap: [App] });
   static \u0275inj = /* @__PURE__ */ \u0275\u0275defineInjector({ providers: [
     provideBrowserGlobalErrorListeners(),
-    provideHttpClient(withInterceptors([jwtInterceptor, loadingInterceptor]))
+    provideHttpClient(withInterceptors([jwtInterceptor, loadingInterceptor, errorInterceptor]))
   ], imports: [
     BrowserModule,
     AppRoutingModule,
@@ -1994,7 +1954,7 @@ var AppModule = class _AppModule {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(AppModule, [{
     type: NgModule,
     args: [{
-      declarations: [App, LandingComponent],
+      declarations: [App, LandingComponent, ToastContainerComponent],
       imports: [
         BrowserModule,
         AppRoutingModule,
@@ -2005,7 +1965,7 @@ var AppModule = class _AppModule {
       ],
       providers: [
         provideBrowserGlobalErrorListeners(),
-        provideHttpClient(withInterceptors([jwtInterceptor, loadingInterceptor]))
+        provideHttpClient(withInterceptors([jwtInterceptor, loadingInterceptor, errorInterceptor]))
       ],
       bootstrap: [App]
     }]
@@ -2016,20 +1976,4 @@ var AppModule = class _AppModule {
 platformBrowser().bootstrapModule(AppModule, {
   ngZoneEventCoalescing: true
 }).catch((err) => console.error(err));
-/*! Bundled license information:
-
-@angular/service-worker/fesm2022/service-worker.mjs:
-  (**
-   * @license Angular v20.3.21
-   * (c) 2010-2025 Google LLC. https://angular.dev/
-   * License: MIT
-   *)
-  (*!
-   * @license
-   * Copyright Google LLC All Rights Reserved.
-   *
-   * Use of this source code is governed by an MIT-style license that can be
-   * found in the LICENSE file at https://angular.dev/license
-   *)
-*/
 //# sourceMappingURL=main.js.map

@@ -12,8 +12,12 @@ import { AuthService } from '../../services/auth.service';
 })
 export class StoriesComponent implements OnInit, OnDestroy {
   loading = true;
+  loadingMore = false;
   erreur = '';
   stories: Story[] = [];
+  page = 1;
+  readonly pageSize = 20;
+  totalPages = 1;
 
   searchQuery = '';
   selectedTag = 'tous';
@@ -23,6 +27,7 @@ export class StoriesComponent implements OnInit, OnDestroy {
 
   showForm = false;
   saving = false;
+  formErreur: string | null = null;
   form: { titre: string; caption: string; tag: string; mediaFile: File | null; mediaPreview: string | null; mediaType: 'photo' | 'video' | null } =
     { titre: '', caption: '', tag: 'Souvenir', mediaFile: null, mediaPreview: null, mediaType: null };
 
@@ -43,10 +48,31 @@ export class StoriesComponent implements OnInit, OnDestroy {
   load(): void {
     this.loading = true;
     this.erreur = '';
-    this.api.getStories().pipe(catchError(() => of([]))).subscribe(data => {
-      this.stories = data;
-      this.loading = false;
-    });
+    this.page = 1;
+    this.api.getStories(this.page, this.pageSize)
+      .pipe(catchError(() => of(null)))
+      .subscribe(res => {
+        if (!res) { this.erreur = 'Impossible de charger les stories.'; this.loading = false; return; }
+        this.stories = res.data;
+        this.totalPages = res.totalPages;
+        this.loading = false;
+      });
+  }
+
+  loadMore(): void {
+    if (this.loadingMore || this.page >= this.totalPages) return;
+    this.loadingMore = true;
+    const nextPage = this.page + 1;
+    this.api.getStories(nextPage, this.pageSize)
+      .pipe(catchError(() => of(null)))
+      .subscribe(res => {
+        if (res) {
+          this.stories = [...this.stories, ...res.data];
+          this.page = res.page;
+          this.totalPages = res.totalPages;
+        }
+        this.loadingMore = false;
+      });
   }
 
   get storiesFiltrees(): Story[] {
@@ -60,6 +86,8 @@ export class StoriesComponent implements OnInit, OnDestroy {
       return matchTag && matchSearch;
     });
   }
+
+  trackById(_: number, item: Story): string { return item.id; }
 
   initiales(s: Story): string {
     return ((s.auteurPrenom?.[0] ?? '') + (s.auteurNom?.[0] ?? '')).toUpperCase();
@@ -97,6 +125,7 @@ export class StoriesComponent implements OnInit, OnDestroy {
   openForm(): void {
     this.form = { titre: '', caption: '', tag: 'Souvenir', mediaFile: null, mediaPreview: null, mediaType: null };
     this.resetAudio();
+    this.formErreur = null;
     this.showForm = true;
   }
 
@@ -165,7 +194,11 @@ export class StoriesComponent implements OnInit, OnDestroy {
 
   submitForm(): void {
     const hasContent = this.form.caption.trim() || this.form.mediaFile || this.audioBlob;
-    if (!hasContent) return;
+    if (!hasContent) {
+      this.formErreur = 'Ajoutez un texte ou un média pour publier une story.';
+      return;
+    }
+    this.formErreur = null;
     this.saving = true;
 
     const publish = (mediaUrl?: string, mediaType?: string) => {
@@ -182,19 +215,19 @@ export class StoriesComponent implements OnInit, OnDestroy {
           this.saving = false;
           this.resetAudio();
         },
-        error: () => { this.saving = false; }
+        error: (err) => { this.saving = false; this.formErreur = err?.error?.error ?? 'Erreur lors de la publication.'; }
       });
     };
 
     if (this.audioBlob) {
       this.api.uploadStoryAudio(this.audioBlob).subscribe({
         next: ({ mediaUrl, mediaType }) => publish(mediaUrl, mediaType),
-        error: () => { this.saving = false; }
+        error: () => { this.saving = false; this.formErreur = "Erreur lors de l'envoi de l'audio."; }
       });
     } else if (this.form.mediaFile) {
       this.api.uploadStoryMedia(this.form.mediaFile).subscribe({
         next: ({ mediaUrl, mediaType }) => publish(mediaUrl, mediaType),
-        error: () => { this.saving = false; }
+        error: () => { this.saving = false; this.formErreur = "Erreur lors de l'envoi du média."; }
       });
     } else {
       publish();
@@ -203,8 +236,9 @@ export class StoriesComponent implements OnInit, OnDestroy {
 
   deleteStory(id: string): void {
     if (!confirm('Supprimer cette story ?')) return;
-    this.api.deleteStory(id).subscribe(() => {
-      this.stories = this.stories.filter(s => s.id !== id);
+    this.api.deleteStory(id).subscribe({
+      next: () => { this.stories = this.stories.filter(s => s.id !== id); },
+      error: () => { this.formErreur = 'Erreur lors de la suppression de la story.'; },
     });
   }
 

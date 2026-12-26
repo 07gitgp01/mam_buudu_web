@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { Personne, getInitiales, estVivant, extractAnnee, getNomComplet, getPhotoUrl, getAgeLabel } from '../../../models/personne.model';
+import { compterGenerations } from '../../../models/generations';
 import { ApiService } from '../../../services/api.service';
 import { AuthService } from '../../../services/auth.service';
 
@@ -53,11 +54,7 @@ export class FamilleHomeComponent implements OnInit {
         this.totalMembres  = personnes.length;
         this.totalUnions   = unions.length;
         this.toutes        = personnes;
-        const annees = personnes.map(p => extractAnnee(p.dateNaissance)).filter((a): a is number => a !== null);
-        if (annees.length > 0) {
-          const spread = Math.max(...annees) - Math.min(...annees);
-          this.totalGenerations = Math.max(1, Math.round(spread / 25));
-        }
+        this.totalGenerations = compterGenerations(personnes, unions);
         this.recentPersonnes = [...personnes]
           .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
           .slice(0, 6);
@@ -79,7 +76,10 @@ export class FamilleHomeComponent implements OnInit {
     return Math.round(((withDate + withLieu) / (this.toutes.length * 2)) * 100);
   }
 
-  get anniversairesProches(): { p: Personne; jours: number; dateStr: string }[] {
+  trackByPersonneId(_: number, item: Personne): string { return item.id; }
+  trackByAnniversaire(_: number, item: { p: Personne }): string { return item.p.id; }
+
+  get anniversairesProches(): { p: Personne; jours: number; dateStr: string; jourNum: number; moisAbbr: string }[] {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     return this.toutes
@@ -92,9 +92,11 @@ export class FamilleHomeComponent implements OnInit {
         const yr    = today.getFullYear();
         let next    = new Date(yr, month, day);
         if (next < today) next = new Date(yr + 1, month, day);
-        const jours   = Math.round((next.getTime() - today.getTime()) / 86_400_000);
-        const dateStr = next.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
-        return { p, jours, dateStr };
+        const jours    = Math.round((next.getTime() - today.getTime()) / 86_400_000);
+        const dateStr  = next.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+        const jourNum  = next.getDate();
+        const moisAbbr = next.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '').toUpperCase();
+        return { p, jours, dateStr, jourNum, moisAbbr };
       })
       .filter((x): x is NonNullable<typeof x> => x !== null && x.jours <= 60)
       .sort((a, b) => a.jours - b.jours)

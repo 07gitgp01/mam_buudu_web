@@ -4,11 +4,13 @@ import {
   getNomComplet, getAgeLabel, getPhotoUrl,
 } from '../../models/personne.model';
 import { Union } from '../../models/union.model';
+import { compterGenerations } from '../../models/generations';
 import { ApiService } from '../../services/api.service';
 import { forkJoin, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
+import { ToastService } from '../../core/toast.service';
 
 /** Branche d'union pour une personne polygame */
 export interface UnionBranch {
@@ -59,11 +61,16 @@ export class TreeComponent implements OnInit, OnDestroy {
 
   // ── Stats ────────────────────────────────────────────────────────────────
   get totalPersonnes(): number { return this.allPersonnes.length; }
-  get totalGenerations(): number { return this.treeDepth(this.treeRoots); }
+  totalGenerations = 0;
 
-  private treeDepth(nodes: TreeNode[]): number {
-    if (!nodes.length) return 0;
-    return 1 + Math.max(...nodes.map(n => this.treeDepth(n.children)));
+  trackByNode(_: number, node: TreeNode): string { return node.p1.id; }
+  trackByPersonneId(_: number, p: Personne): string { return p.id; }
+  trackByBranch(_: number, branch: UnionBranch): string { return branch.union?.id ?? branch.partner?.id ?? String(_); }
+
+  /** Construit l'arbre affiché et compte ses générations. */
+  private afficherArbre(personnes: Personne[], unions: Union[]): void {
+    this.treeRoots        = this.buildTree(personnes, unions);
+    this.totalGenerations = compterGenerations(personnes, unions);
   }
 
   // ── Sélection de racine ──────────────────────────────────────────────────
@@ -107,6 +114,7 @@ export class TreeComponent implements OnInit, OnDestroy {
   quickAddSearch   = '';
   quickAddSelected = '';
   quickAddSaving   = false;
+  quickAddErreur: string | null = null;
   quickCreateForm  = { prenoms: '', nomNaissance: '', nomUsage: '', sexe: 'M', dateNaissance: '' };
 
   // ── Mode kiosque ─────────────────────────────────────────────────────────
@@ -126,21 +134,49 @@ export class TreeComponent implements OnInit, OnDestroy {
     }
   };
 
-  constructor(private api: ApiService) {}
+  constructor(private api: ApiService, private toast: ToastService) {}
 
   ngOnInit(): void {
     document.addEventListener('pointerover', this.onDocPointerOver, { passive: true });
+    this.reload();
+  }
+
+  private reload(): void {
+    this.loading = true;
+    this.erreur = '';
     forkJoin({ personnes: this.api.getPersonnes(), unions: this.api.getUnions() }).subscribe({
       next: ({ personnes, unions }) => {
         this.allPersonnes = personnes;
         this.allUnions    = unions;
-        this.treeRoots    = this.buildTree(personnes, unions);
+        this.afficherArbre(personnes, unions);
         this.loading      = false;
       },
       error: () => {
         this.erreur  = 'Impossible de charger l\'arbre.';
         this.loading = false;
       },
+    });
+  }
+
+  /* ===== Import GEDCOM ===== */
+  importing = false;
+
+  onGedcomFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = ''; // permet de resélectionner le même fichier ensuite
+    if (!file || this.importing) return;
+
+    this.importing = true;
+    this.api.importGedcom(file).subscribe({
+      next: (res) => {
+        this.importing = false;
+        this.toast.success(`Import réussi : ${res.personnesCreees} personne(s) et ${res.unionsCreees} union(s) créées.`);
+        this.reload();
+      },
+      // Pas de toast d'erreur ici : l'intercepteur HTTP global en affiche déjà un
+      // automatiquement avec le message renvoyé par le backend.
+      error: () => { this.importing = false; },
     });
   }
 
@@ -243,10 +279,10 @@ export class TreeComponent implements OnInit, OnDestroy {
     this.rootSearchQuery = '';
     this.resetView();
     if (!p) {
-      this.treeRoots = this.buildTree(this.allPersonnes, this.allUnions);
+      this.afficherArbre(this.allPersonnes, this.allUnions);
     } else {
       const sub = this.extractSubtree(p.id);
-      this.treeRoots = this.buildTree(sub.personnes, sub.unions);
+      this.afficherArbre(sub.personnes, sub.unions);
     }
   }
 
@@ -292,12 +328,14 @@ export class TreeComponent implements OnInit, OnDestroy {
       sexe: mode === 'partner' ? (node.p1.sexe === 'M' ? 'F' : 'M') : 'M',
       dateNaissance: '',
     };
+    this.quickAddErreur = null;
     this.showQuickAdd = true;
   }
 
   closeQuickAdd(): void {
     this.showQuickAdd = false; this.quickAddTarget = null;
     this.quickAddMode = null; this.quickAddSelected = '';
+    this.quickAddErreur = null;
   }
 
   get quickAddPersonnes(): Personne[] {
@@ -324,6 +362,16 @@ export class TreeComponent implements OnInit, OnDestroy {
 
   saveQuickAdd(): void {
     if (this.quickAddSaving || !this.quickAddTarget || !this.quickAddMode) return;
+
+    if (this.quickAddTab === 'select' && !this.quickAddSelected) {
+      this.quickAddErreur = 'Sélectionnez un membre.';
+      return;
+    }
+    if (this.quickAddTab === 'create' && (!this.quickCreateForm.prenoms.trim() || !this.quickCreateForm.nomNaissance.trim())) {
+      this.quickAddErreur = 'Le prénom et le nom de naissance sont requis.';
+      return;
+    }
+    this.quickAddErreur = null;
     this.quickAddSaving = true;
 
     const personObs = this.quickAddTab === 'select'
@@ -351,11 +399,14 @@ export class TreeComponent implements OnInit, OnDestroy {
         this.allPersonnes = personnes;
         this.allUnions    = unions;
         const sub = this.rootPersonId ? this.extractSubtree(this.rootPersonId) : { personnes, unions };
-        this.treeRoots = this.buildTree(sub.personnes, sub.unions);
+        this.afficherArbre(sub.personnes, sub.unions);
         this.quickAddSaving = false;
         this.closeQuickAdd();
       },
-      error: () => { this.quickAddSaving = false; },
+      error: (err) => {
+        this.quickAddSaving = false;
+        this.quickAddErreur = err?.error?.error ?? "Erreur lors de l'ajout.";
+      },
     });
   }
 

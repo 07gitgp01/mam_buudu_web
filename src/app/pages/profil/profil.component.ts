@@ -4,8 +4,7 @@ import { forkJoin } from 'rxjs';
 import { AuthService, AuthUser } from '../../services/auth.service';
 import { ApiService } from '../../services/api.service';
 import { ThemeService } from '../../services/theme.service';
-import { HttpClient } from '@angular/common/http';
-import { API_BASE_URL } from '../../core/api.config';
+import { PushNotificationService } from '../../core/push-notification.service';
 
 interface FamilleInfo {
   id:   string;
@@ -41,15 +40,25 @@ export class ProfilComponent implements OnInit {
   pwError = '';
   showPwSection = false;
 
+  /* ---- Notifications push ---- */
+  pushSupported = false;
+  pushEnabled = false;
+  pushBusy = false;
+
   constructor(
     public auth: AuthService,
     private api: ApiService,
     public theme: ThemeService,
     private router: Router,
-    private http: HttpClient,
+    private push: PushNotificationService,
   ) {}
 
   ngOnInit(): void {
+    this.pushSupported = this.push.isSupported;
+    if (this.pushSupported) {
+      this.push.isSubscribed().then(v => this.pushEnabled = v);
+    }
+
     this.user = this.auth.getUser();
     if (this.user) {
       this.editForm = {
@@ -131,8 +140,8 @@ export class ProfilComponent implements OnInit {
     }
     this.editSaving = true;
     this.editError = '';
-    this.http.patch<any>(`${API_BASE_URL}/api/auth/me`, this.editForm).subscribe({
-      next: (res) => {
+    this.api.updateProfile(this.editForm).subscribe({
+      next: () => {
         const updated: AuthUser = {
           ...this.user!,
           prenom:    this.editForm.prenom,
@@ -140,7 +149,7 @@ export class ProfilComponent implements OnInit {
           email:     this.editForm.email || undefined,
           telephone: this.editForm.telephone || undefined,
         };
-        (this.auth as any).save(localStorage.getItem('mb_token')!, updated);
+        this.auth.updateUser(updated);
         this.user = updated;
         this.editSaving = false;
         this.editSuccess = true;
@@ -169,7 +178,7 @@ export class ProfilComponent implements OnInit {
     }
     this.pwSaving = true;
     this.pwError = '';
-    this.http.post(`${API_BASE_URL}/api/auth/change-password`, {
+    this.api.changePassword({
       ancienPassword:  this.pwForm.ancien,
       nouveauPassword: this.pwForm.nouveau,
     }).subscribe({
@@ -202,4 +211,16 @@ export class ProfilComponent implements OnInit {
   }
 
   codeCopied = false;
+
+  async togglePush(): Promise<void> {
+    if (this.pushBusy) return;
+    this.pushBusy = true;
+    if (this.pushEnabled) {
+      await this.push.unsubscribe();
+      this.pushEnabled = false;
+    } else {
+      this.pushEnabled = await this.push.subscribe();
+    }
+    this.pushBusy = false;
+  }
 }

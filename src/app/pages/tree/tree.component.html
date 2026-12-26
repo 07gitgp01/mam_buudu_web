@@ -54,7 +54,7 @@
             <button class="root-list-item root-list-all" [class.active]="!rootPersonId" (click)="setRoot(null)">
               <span class="material-icons-round">account_tree</span>Arbre complet
             </button>
-            <button class="root-list-item" *ngFor="let p of rootCandidates"
+            <button class="root-list-item" *ngFor="let p of rootCandidates; trackBy: trackByPersonneId"
                     [class.active]="rootPersonId === p.id" (click)="setRoot(p)">
               <div class="root-list-avatar" [class.male]="p.sexe==='M'" [class.female]="p.sexe==='F'">
                 {{ getInitiales(p) }}
@@ -81,6 +81,13 @@
       <span class="material-icons-round">account_tree</span>
       <h3>Arbre vide</h3>
       <p>Ajoutez des membres et des unions pour construire l'arbre familial.</p>
+      <p class="empty-state-or" *ngIf="totalPersonnes === 0">— ou —</p>
+      <label class="btn-outline btn-sm" *ngIf="totalPersonnes === 0" [class.disabled]="importing">
+        <span class="material-icons-round spin" *ngIf="importing">sync</span>
+        <span class="material-icons-round" *ngIf="!importing">file_upload</span>
+        {{ importing ? 'Import en cours...' : 'Importer un fichier GEDCOM' }}
+        <input type="file" accept=".ged,.gedcom" hidden [disabled]="importing" (change)="onGedcomFileSelected($event)" />
+      </label>
     </div>
 
     <!-- ══════════════════════════════════════════════════════
@@ -194,7 +201,7 @@
             <div class="ts-branch">
               <div class="ts-hbar" [style.marginLeft.px]="155" [style.marginRight.px]="155"></div>
               <div class="ts-children-row">
-                <div class="ts-child-col" *ngFor="let br of node.unions">
+                <div class="ts-child-col" *ngFor="let br of node.unions; trackBy: trackByBranch">
                   <div class="ts-up"></div>
                   <div class="ts-subtree">
 
@@ -266,7 +273,7 @@
                              [style.marginLeft.px]="barInset(br.children[0])"
                              [style.marginRight.px]="barInset(br.children[br.children.length-1])"></div>
                         <div class="ts-children-row">
-                          <div class="ts-child-col" *ngFor="let child of br.children">
+                          <div class="ts-child-col" *ngFor="let child of br.children; trackBy: trackByNode">
                             <div class="ts-up"></div>
                             <ng-container [ngTemplateOutlet]="nodeRef" [ngTemplateOutletContext]="{ node: child }"></ng-container>
                           </div>
@@ -328,7 +335,7 @@
               </div>
               <!-- Rangée d'enfants -->
               <div class="ts-children-row">
-                <div class="ts-child-col" *ngFor="let child of node.children">
+                <div class="ts-child-col" *ngFor="let child of node.children; trackBy: trackByNode">
                   <div class="ts-up"></div>
                   <ng-container [ngTemplateOutlet]="nodeRef"
                                 [ngTemplateOutletContext]="{ node: child }">
@@ -344,7 +351,7 @@
 
       <!-- Racines de l'arbre -->
       <div class="ts-roots">
-        <ng-container *ngFor="let root of treeRoots">
+        <ng-container *ngFor="let root of treeRoots; trackBy: trackByNode">
           <ng-container [ngTemplateOutlet]="nodeRef"
                         [ngTemplateOutletContext]="{ node: root }">
           </ng-container>
@@ -436,7 +443,7 @@
       </div>
       <div class="person-select-list">
         <div class="person-select-item"
-             *ngFor="let p of quickAddPersonnes"
+             *ngFor="let p of quickAddPersonnes; trackBy: trackByPersonneId"
              [class.selected]="quickAddSelected === p.id"
              (click)="quickAddSelected = p.id">
           <div class="avatar avatar-sm" [class.male]="p.sexe==='M'" [class.female]="p.sexe==='F'">
@@ -474,6 +481,9 @@
 
   </div>
 
+  <div class="error-state" *ngIf="quickAddErreur">
+    <span class="material-icons-round">error_outline</span>{{ quickAddErreur }}
+  </div>
   <div class="panel-footer">
     <button class="btn-ghost" (click)="closeQuickAdd()">Annuler</button>
     <button class="btn-primary" (click)="saveQuickAdd()" [disabled]="quickAddSaving || (quickAddTab==='select' && !quickAddSelected) || (quickAddTab==='create' && (!quickCreateForm.prenoms || !quickCreateForm.nomNaissance))">

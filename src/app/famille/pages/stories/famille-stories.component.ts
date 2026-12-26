@@ -12,7 +12,11 @@ import { AuthService } from '../../../services/auth.service';
 })
 export class FamilleStoriesComponent implements OnInit {
   loading = true;
+  loadingMore = false;
   stories: Story[] = [];
+  page = 1;
+  readonly pageSize = 20;
+  totalPages = 1;
 
   searchQuery = '';
   selectedTag = 'tous';
@@ -22,6 +26,7 @@ export class FamilleStoriesComponent implements OnInit {
 
   showForm = false;
   saving = false;
+  formErreur: string | null = null;
   form: { titre: string; caption: string; tag: string; mediaFile: File | null; mediaPreview: string | null; mediaType: 'photo' | 'video' | null } =
     { titre: '', caption: '', tag: 'Souvenir', mediaFile: null, mediaPreview: null, mediaType: null };
 
@@ -31,11 +36,35 @@ export class FamilleStoriesComponent implements OnInit {
 
   load(): void {
     this.loading = true;
-    this.api.getStories().pipe(catchError(() => of([]))).subscribe(data => {
-      this.stories = data;
-      this.loading = false;
-    });
+    this.page = 1;
+    this.api.getStories(this.page, this.pageSize)
+      .pipe(catchError(() => of(null)))
+      .subscribe(res => {
+        if (res) {
+          this.stories = res.data;
+          this.totalPages = res.totalPages;
+        }
+        this.loading = false;
+      });
   }
+
+  loadMore(): void {
+    if (this.loadingMore || this.page >= this.totalPages) return;
+    this.loadingMore = true;
+    const nextPage = this.page + 1;
+    this.api.getStories(nextPage, this.pageSize)
+      .pipe(catchError(() => of(null)))
+      .subscribe(res => {
+        if (res) {
+          this.stories = [...this.stories, ...res.data];
+          this.page = res.page;
+          this.totalPages = res.totalPages;
+        }
+        this.loadingMore = false;
+      });
+  }
+
+  trackById(_: number, item: Story): string { return item.id; }
 
   get storiesFiltrees(): Story[] {
     return this.stories.filter(s => {
@@ -82,6 +111,7 @@ export class FamilleStoriesComponent implements OnInit {
 
   openForm(): void {
     this.form = { titre: '', caption: '', tag: 'Souvenir', mediaFile: null, mediaPreview: null, mediaType: null };
+    this.formErreur = null;
     this.showForm = true;
   }
 
@@ -102,7 +132,11 @@ export class FamilleStoriesComponent implements OnInit {
   }
 
   submitForm(): void {
-    if (!this.form.caption.trim() && !this.form.mediaFile) return;
+    if (!this.form.caption.trim() && !this.form.mediaFile) {
+      this.formErreur = 'Ajoutez un texte ou un média pour publier une story.';
+      return;
+    }
+    this.formErreur = null;
     this.saving = true;
     const publish = (mediaUrl?: string, mediaType?: string) => {
       this.api.createStory({
@@ -113,13 +147,13 @@ export class FamilleStoriesComponent implements OnInit {
         mediaType,
       }).subscribe({
         next: s => { this.stories.unshift(s); this.showForm = false; this.saving = false; },
-        error: () => { this.saving = false; }
+        error: (err) => { this.saving = false; this.formErreur = err?.error?.error ?? 'Erreur lors de la publication.'; }
       });
     };
     if (this.form.mediaFile) {
       this.api.uploadStoryMedia(this.form.mediaFile).subscribe({
         next: ({ mediaUrl, mediaType }) => publish(mediaUrl, mediaType),
-        error: () => { this.saving = false; }
+        error: () => { this.saving = false; this.formErreur = "Erreur lors de l'envoi du média."; }
       });
     } else {
       publish();
@@ -128,8 +162,9 @@ export class FamilleStoriesComponent implements OnInit {
 
   deleteStory(id: string): void {
     if (!confirm('Supprimer cette story ?')) return;
-    this.api.deleteStory(id).subscribe(() => {
-      this.stories = this.stories.filter(s => s.id !== id);
+    this.api.deleteStory(id).subscribe({
+      next: () => { this.stories = this.stories.filter(s => s.id !== id); },
+      error: () => { this.formErreur = 'Erreur lors de la suppression de la story.'; },
     });
   }
 

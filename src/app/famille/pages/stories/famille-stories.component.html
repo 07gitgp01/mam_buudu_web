@@ -59,7 +59,7 @@
 
     <!-- Grille stories -->
     <div class="fs-grid" *ngIf="storiesFiltrees.length > 0">
-      <div class="fs-card" *ngFor="let s of storiesFiltrees">
+      <div class="fs-card" *ngFor="let s of storiesFiltrees; trackBy: trackById">
 
         <div class="fs-card-header">
           <div class="fs-author">
@@ -125,6 +125,14 @@
       </button>
     </div>
 
+    <!-- Charger plus -->
+    <div class="load-more-row" *ngIf="page < totalPages">
+      <button class="btn-secondary" [disabled]="loadingMore" (click)="loadMore()">
+        <span class="btn-spinner" *ngIf="loadingMore"></span>
+        <ng-container *ngIf="!loadingMore">Charger plus</ng-container>
+      </button>
+    </div>
+
   </ng-container>
 
 </div>
@@ -184,11 +192,15 @@
       </div>
 
       <div class="fs-form-group">
-        <label>Votre histoire *</label>
+        <label>Votre histoire <span class="fs-optional">(texte ou média requis)</span></label>
         <textarea [(ngModel)]="form.caption" rows="5"
                   placeholder="Racontez ce beau moment à toute la famille…"
                   class="fs-input fs-textarea"></textarea>
       </div>
+    </div>
+
+    <div class="error-state" *ngIf="formErreur" style="margin:0 20px 12px">
+      <span class="material-icons-round">error_outline</span>{{ formErreur }}
     </div>
 
     <div class="fs-modal-foot">

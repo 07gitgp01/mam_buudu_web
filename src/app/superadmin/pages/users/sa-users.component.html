@@ -25,6 +25,12 @@
     </select>
   </div>
 
+  @if (actionErreur) {
+    <div class="error-state" style="margin-bottom:16px">
+      <span class="material-icons-round">error_outline</span>{{ actionErreur }}
+    </div>
+  }
+
   @if (loading) {
     <div class="sa-loading">Chargement...</div>
   } @else {
@@ -51,7 +57,7 @@
                 }
               </td>
               <td>{{ u.email || u.telephone }}</td>
-              <td>{{ u._count?.familleMembres }}</td>
+              <td>{{ u._count.familleMembres }}</td>
               <td>
                 <select class="sa-role-select" [ngModel]="u.platformRole" (ngModelChange)="setRole(u, $event || null)"
                         [disabled]="actionLoading === u.id">
@@ -87,7 +93,7 @@
     <div class="sa-pagination">
       <button [disabled]="page <= 1" (click)="page = page - 1; load()">&#8249; Précédent</button>
       <span>Page {{ page }} / {{ data?.pages }}</span>
-      <button [disabled]="page >= data?.pages" (click)="page = page + 1; load()">Suivant &#8250;</button>
+      <button [disabled]="page >= (data?.pages ?? 1)" (click)="page = page + 1; load()">Suivant &#8250;</button>
     </div>
   }
 </div>

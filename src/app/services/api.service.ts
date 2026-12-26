@@ -5,7 +5,10 @@ import { API_BASE_URL } from '../core/api.config';
 import { Personne } from '../models/personne.model';
 import { Union } from '../models/union.model';
 import { Famille } from '../models/utilisateur.model';
-import { Story } from '../models/story.model';
+import { Story, PaginatedStories } from '../models/story.model';
+import { Membre, Plan, Subscription, NotificationItem } from '../models/plateforme.model';
+import { PaginatedActivity } from '../models/activity.model';
+import { PaginatedPhotos } from '../models/photo.model';
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -13,9 +16,16 @@ export class ApiService {
 
   constructor(private http: HttpClient) {}
 
+  /* === Import GEDCOM === */
+  importGedcom(file: File): Observable<{ personnesCreees: number; unionsCreees: number }> {
+    const fd = new FormData();
+    fd.append('fichier', file);
+    return this.http.post<{ personnesCreees: number; unionsCreees: number }>(`${this.base}/api/import/gedcom`, fd);
+  }
+
   /* === Famille === */
-  getCurrentFamille(): Observable<{ famille: Famille; membres: any[] }> {
-    return this.http.get<any>(`${this.base}/api/familles/current`);
+  getCurrentFamille(): Observable<{ famille: Famille; membres: Membre[] }> {
+    return this.http.get<{ famille: Famille; membres: Membre[] }>(`${this.base}/api/familles/current`);
   }
 
   searchFamilles(nom: string): Observable<Famille[]> {
@@ -100,25 +110,42 @@ export class ApiService {
     return this.http.delete<void>(`${this.base}/api/unions/${unionId}/enfants/${enfantId}`);
   }
 
-  getFamilleDetails(): Observable<any> {
-    return this.http.get<any>(`${this.base}/api/familles/current`);
+  getFamilleDetails(): Observable<{ famille: Famille; membres: Membre[] }> {
+    return this.http.get<{ famille: Famille; membres: Membre[] }>(`${this.base}/api/familles/current`);
   }
 
-  changeMemberRole(userId: string, role: string): Observable<any> {
-    return this.http.patch<any>(`${this.base}/api/familles/membres/${userId}/role`, { role });
+  changeMemberRole(userId: string, role: string): Observable<{ message: string; userId: string; role: string }> {
+    return this.http.patch<{ message: string; userId: string; role: string }>(`${this.base}/api/familles/membres/${userId}/role`, { role });
   }
 
-  createMemberAccount(data: { telephone?: string; email?: string; password: string; nom: string; prenom: string; role: string; personneId?: string }): Observable<any> {
-    return this.http.post<any>(`${this.base}/api/auth/membres/create`, data);
+  createMemberAccount(data: { telephone?: string; email?: string; password: string; nom: string; prenom: string; role: string; personneId?: string }): Observable<{ message: string; membre: Membre['user'] & { role: string } }> {
+    return this.http.post<{ message: string; membre: Membre['user'] & { role: string } }>(`${this.base}/api/auth/membres/create`, data);
   }
 
   getViewonlyCredentials(): Observable<{ viewonlyUsername: string; viewonlyPassword: string; familleCode: string }> {
     return this.http.get<any>(`${this.base}/api/auth/viewonly-credentials`);
   }
 
+  regenerateViewonlyPassword(): Observable<{ viewonlyUsername: string; viewonlyPassword: string; familleCode: string }> {
+    return this.http.post<any>(`${this.base}/api/auth/viewonly-credentials/regenerate`, {});
+  }
+
+  updateProfile(data: { prenom: string; nom: string; email?: string; telephone?: string }): Observable<any> {
+    return this.http.patch<any>(`${this.base}/api/auth/me`, data);
+  }
+
+  changePassword(data: { ancienPassword: string; nouveauPassword: string }): Observable<any> {
+    return this.http.post<any>(`${this.base}/api/auth/change-password`, data);
+  }
+
+  /* === Historique / activité === */
+  getActivity(page = 1, limit = 30): Observable<PaginatedActivity> {
+    return this.http.get<PaginatedActivity>(`${this.base}/api/activity`, { params: { page, limit } });
+  }
+
   /* === Stories === */
-  getStories(): Observable<Story[]> {
-    return this.http.get<Story[]>(`${this.base}/api/stories`);
+  getStories(page = 1, limit = 20): Observable<PaginatedStories> {
+    return this.http.get<PaginatedStories>(`${this.base}/api/stories`, { params: { page, limit } });
   }
 
   createStory(data: { titre?: string; caption: string; tag?: string; mediaUrl?: string; mediaType?: string; expiresAt?: string; privacy?: string }): Observable<Story> {
@@ -170,6 +197,11 @@ export class ApiService {
     });
   }
 
+  /* === Galerie familiale === */
+  getGalerie(page = 1, limit = 24): Observable<PaginatedPhotos> {
+    return this.http.get<PaginatedPhotos>(`${this.base}/api/photos`, { params: { page, limit } });
+  }
+
   /* === Albums photos === */
   getPhotos(personneId: string): Observable<any[]> {
     return this.http.get<any[]>(`${this.base}/api/photos/${personneId}`);
@@ -193,16 +225,16 @@ export class ApiService {
   }
 
   /* === Abonnement & plans === */
-  getSubscription(): Observable<any> {
-    return this.http.get<any>(`${this.base}/api/subscription`);
+  getSubscription(): Observable<Subscription> {
+    return this.http.get<Subscription>(`${this.base}/api/subscription`);
   }
 
-  getPlans(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.base}/api/subscription/plans`);
+  getPlans(): Observable<Plan[]> {
+    return this.http.get<Plan[]>(`${this.base}/api/subscription/plans`);
   }
 
   checkoutPlan(planId: string): Observable<{ paymentUrl: string; transactionId: string }> {
-    return this.http.post<any>(`${this.base}/api/subscription/checkout`, { planId });
+    return this.http.post<{ paymentUrl: string; transactionId: string }>(`${this.base}/api/subscription/checkout`, { planId });
   }
 
   /* === Export === */
@@ -211,8 +243,8 @@ export class ApiService {
   }
 
   /* === Notifications === */
-  getNotifications(): Observable<{ notifications: any[]; nonLues: number }> {
-    return this.http.get<any>(`${this.base}/api/notifications`);
+  getNotifications(): Observable<{ notifications: NotificationItem[]; nonLues: number }> {
+    return this.http.get<{ notifications: NotificationItem[]; nonLues: number }>(`${this.base}/api/notifications`);
   }
 
   markNotificationRead(id: string): Observable<void> {

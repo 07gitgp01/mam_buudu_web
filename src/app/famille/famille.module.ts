@@ -1,3 +1,4 @@
+import { GoogleLoginComponent } from '../core/google/google-login.component';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
@@ -14,6 +15,8 @@ import { FamilleArbreComponent }    from './pages/arbre/famille-arbre.component'
 import { FamilleTimelineComponent } from './pages/timeline/famille-timeline.component';
 import { FamilleProfilComponent }   from './pages/profil/famille-profil.component';
 import { FamilleInviterComponent }  from './pages/inviter/famille-inviter.component';
+import { FamilleGalerieComponent }  from './pages/galerie/famille-galerie.component';
+import { LogoComponent } from '../shared/logo.component';
 
 @NgModule({
   declarations: [
@@ -26,9 +29,12 @@ import { FamilleInviterComponent }  from './pages/inviter/famille-inviter.compon
     FamilleTimelineComponent,
     FamilleProfilComponent,
     FamilleInviterComponent,
+    FamilleGalerieComponent,
   ],
   imports: [
+    GoogleLoginComponent,
     CommonModule,
+    LogoComponent,
     RouterModule,
     FormsModule,
     ReactiveFormsModule,

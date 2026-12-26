@@ -13,7 +13,7 @@
           <h1 class="adm-hero-title">{{ famille?.nom || 'Famille' }}</h1>
           <div class="adm-hero-code" *ngIf="famille?.code">
             <span class="material-icons-round">key</span>
-            <span class="adm-code-val">{{ famille.code }}</span>
+            <span class="adm-code-val">{{ famille?.code }}</span>
             <button class="adm-copy-code" (click)="copyFamilleCode()" [title]="viewonlyCopied === 'familleCode' ? 'Copié !' : 'Copier le code'">
               <span class="material-icons-round">{{ viewonlyCopied === 'familleCode' ? 'check' : 'content_copy' }}</span>
             </button>
@@ -92,7 +92,7 @@
             Comptes membres
             <span class="adm-count-badge">{{ filteredMembres.length }}/{{ membres.length }}</span>
           </div>
-          <button class="btn-primary btn-sm" (click)="showCreateForm = true">
+          <button class="btn-primary btn-sm" (click)="createErreur = null; showCreateForm = true">
             <span class="material-icons-round">person_add</span>
             Nouveau
           </button>
@@ -116,6 +116,10 @@
             {{ f.label }}
             <span class="adm-filter-count" *ngIf="f.key !== 'tous'">{{ countRole(f.key) }}</span>
           </button>
+        </div>
+
+        <div class="error-state" *ngIf="roleErreur" style="margin-bottom:12px">
+          <span class="material-icons-round">error_outline</span>{{ roleErreur }}
         </div>
 
         <!-- Liste membres -->
@@ -242,6 +246,11 @@
               {{ viewonlyCopied === 'share' ? 'Copié !' : 'Partager' }}
             </button>
           </div>
+
+          <button class="adm-viewonly-regen" (click)="regenerateViewonlyPassword()" [disabled]="regeneratingViewonly">
+            <span class="material-icons-round">autorenew</span>
+            {{ regeneratingViewonly ? 'Régénération...' : 'Régénérer le mot de passe' }}
+          </button>
         </div>
 
         <!-- Abonnement -->
@@ -251,7 +260,7 @@
               <span class="material-icons-round">workspace_premium</span>
               Abonnement
             </div>
-            <span class="adm-plan-badge" [class.adm-plan-badge--paid]="subscription.plan?.prix > 0">
+            <span class="adm-plan-badge" [class.adm-plan-badge--paid]="!!subscription.plan && subscription.plan.prix > 0">
               {{ subscription.plan?.label ?? 'Gratuit' }}
             </span>
           </div>
@@ -281,7 +290,7 @@
             <span class="material-icons-round">bolt</span>
             Passer à Premium
           </button>
-          <button class="adm-manage-btn" (click)="showPlanModal = true" *ngIf="subscription.plan?.prix > 0">
+          <button class="adm-manage-btn" (click)="showPlanModal = true" *ngIf="subscription.plan && subscription.plan.prix > 0">
             <span class="material-icons-round">manage_accounts</span>
             Gérer l'abonnement
           </button>
@@ -467,9 +476,9 @@
                placeholder="exemple@email.com" class="form-control" />
       </div>
       <div class="form-group">
-        <label>Téléphone</label>
+        <label>Téléphone <span class="required">*</span></label>
         <input type="tel" name="telephone" [(ngModel)]="createForm.telephone"
-               placeholder="+221 77 000 00 00" class="form-control" />
+               required placeholder="+221 77 000 00 00" class="form-control" />
       </div>
       <div class="form-group">
         <label>Mot de passe <span class="required">*</span></label>
@@ -499,6 +508,9 @@
 
   </div>
 
+  <div class="error-state" *ngIf="createErreur">
+    <span class="material-icons-round">error_outline</span>{{ createErreur }}
+  </div>
   <div class="panel-footer">
     <button class="btn-ghost" (click)="showCreateForm = false">Annuler</button>
     <button class="btn-primary" (click)="createMember()" [disabled]="saving">
