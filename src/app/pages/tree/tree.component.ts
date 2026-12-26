@@ -4,6 +4,7 @@ import {
   getNomComplet, getAgeLabel, getPhotoUrl,
 } from '../../models/personne.model';
 import { Union } from '../../models/union.model';
+import { compterGenerations } from '../../models/generations';
 import { ApiService } from '../../services/api.service';
 import { forkJoin, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
@@ -60,15 +61,16 @@ export class TreeComponent implements OnInit, OnDestroy {
 
   // ── Stats ────────────────────────────────────────────────────────────────
   get totalPersonnes(): number { return this.allPersonnes.length; }
-  get totalGenerations(): number { return this.treeDepth(this.treeRoots); }
+  totalGenerations = 0;
 
   trackByNode(_: number, node: TreeNode): string { return node.p1.id; }
   trackByPersonneId(_: number, p: Personne): string { return p.id; }
   trackByBranch(_: number, branch: UnionBranch): string { return branch.union?.id ?? branch.partner?.id ?? String(_); }
 
-  private treeDepth(nodes: TreeNode[]): number {
-    if (!nodes.length) return 0;
-    return 1 + Math.max(...nodes.map(n => this.treeDepth(n.children)));
+  /** Construit l'arbre affiché et compte ses générations. */
+  private afficherArbre(personnes: Personne[], unions: Union[]): void {
+    this.treeRoots        = this.buildTree(personnes, unions);
+    this.totalGenerations = compterGenerations(personnes, unions);
   }
 
   // ── Sélection de racine ──────────────────────────────────────────────────
@@ -146,7 +148,7 @@ export class TreeComponent implements OnInit, OnDestroy {
       next: ({ personnes, unions }) => {
         this.allPersonnes = personnes;
         this.allUnions    = unions;
-        this.treeRoots    = this.buildTree(personnes, unions);
+        this.afficherArbre(personnes, unions);
         this.loading      = false;
       },
       error: () => {
@@ -277,10 +279,10 @@ export class TreeComponent implements OnInit, OnDestroy {
     this.rootSearchQuery = '';
     this.resetView();
     if (!p) {
-      this.treeRoots = this.buildTree(this.allPersonnes, this.allUnions);
+      this.afficherArbre(this.allPersonnes, this.allUnions);
     } else {
       const sub = this.extractSubtree(p.id);
-      this.treeRoots = this.buildTree(sub.personnes, sub.unions);
+      this.afficherArbre(sub.personnes, sub.unions);
     }
   }
 
@@ -397,7 +399,7 @@ export class TreeComponent implements OnInit, OnDestroy {
         this.allPersonnes = personnes;
         this.allUnions    = unions;
         const sub = this.rootPersonId ? this.extractSubtree(this.rootPersonId) : { personnes, unions };
-        this.treeRoots = this.buildTree(sub.personnes, sub.unions);
+        this.afficherArbre(sub.personnes, sub.unions);
         this.quickAddSaving = false;
         this.closeQuickAdd();
       },

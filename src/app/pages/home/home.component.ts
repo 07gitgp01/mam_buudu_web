@@ -3,7 +3,8 @@ import { Router } from '@angular/router';
 import { Personne, getInitiales, estVivant, extractAnnee, getAgeLabel, getNomComplet, getPhotoUrl } from '../../models/personne.model';
 import { ApiService } from '../../services/api.service';
 import { AuthService, AuthUser } from '../../services/auth.service';
-import { forkJoin } from 'rxjs';
+import { compterGenerations } from '../../models/generations';
+import { catchError, forkJoin, map, of } from 'rxjs';
 
 @Component({
   selector: 'app-home',
@@ -24,7 +25,8 @@ export class HomeComponent implements OnInit {
   familleCode = '';
   loading = true;
 
-  stats = [
+  /** value null = nombre inconnu (échec de l'appel) : affiché « – » plutôt qu'un faux zéro. */
+  stats: { icon: string; label: string; value: number | null; color: string }[] = [
     { icon: 'people',               label: 'Membres',     value: 0,   color: 'blue'   },
     { icon: 'account_tree',         label: 'Générations', value: 0,   color: 'indigo' },
     { icon: 'favorite',             label: 'Unions',      value: 0,   color: 'pink'   },
@@ -53,22 +55,18 @@ export class HomeComponent implements OnInit {
       personnes: this.api.getPersonnes(),
       unions:    this.api.getUnions(),
       famille:   this.api.getCurrentFamille(),
+      // Seul le total nous intéresse ; un échec ne doit pas bloquer l'accueil.
+      stories:   this.api.getStories(1, 1).pipe(map(r => r.total), catchError(() => of(null))),
     }).subscribe({
-      next: ({ personnes, unions, famille }) => {
+      next: ({ personnes, unions, famille, stories }) => {
         const f = (famille as any).famille ?? famille;
         this.nomFamille  = f.nom ?? '';
         this.familleCode = f.code ?? f.codeUnique ?? '';
         this.toutes = personnes;
         this.stats[0].value = personnes.length;
+        this.stats[1].value = compterGenerations(personnes, unions);
         this.stats[2].value = unions.length;
-
-        // Calcul approximatif des générations par plage de naissance
-        const annees = personnes.map(p => extractAnnee(p.dateNaissance)).filter((a): a is number => a !== null);
-        if (annees.length > 0) {
-          const min = Math.min(...annees);
-          const max = Math.max(...annees);
-          this.stats[1].value = Math.max(1, Math.round((max - min) / 25));
-        }
+        this.stats[3].value = stories;
 
         this.recentPersonnes = [...personnes]
           .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())

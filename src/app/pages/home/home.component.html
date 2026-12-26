@@ -56,7 +56,7 @@
 
   <div class="home-hero-stats-row">
     <div class="home-hero-stat" *ngFor="let s of stats">
-      <span class="hhs-value">{{ s.value }}</span>
+      <span class="hhs-value">{{ s.value ?? '–' }}</span>
       <span class="hhs-label">{{ s.label }}</span>
     </div>
   </div>
@@ -262,10 +262,10 @@
       </div>
     </div>
 
-    <div class="aside-card">
+    <div class="aside-card" *ngIf="stats[3].value !== null">
       <div class="fact-row">
         <span class="material-icons-round">auto_stories</span>
-        <p>{{ stats[3].value }} story{{ stats[3].value > 1 ? 'ies' : '' }} partagée{{ stats[3].value > 1 ? 's' : '' }} par la famille — racontez la vôtre.</p>
+        <p>{{ stats[3].value }} {{ stats[3].value! > 1 ? 'stories partagées' : 'story partagée' }} par la famille — racontez la vôtre.</p>
       </div>
     </div>
   </div>

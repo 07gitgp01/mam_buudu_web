@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { Personne, getInitiales, estVivant, extractAnnee, getNomComplet, getPhotoUrl, getAgeLabel } from '../../../models/personne.model';
+import { compterGenerations } from '../../../models/generations';
 import { ApiService } from '../../../services/api.service';
 import { AuthService } from '../../../services/auth.service';
 
@@ -53,11 +54,7 @@ export class FamilleHomeComponent implements OnInit {
         this.totalMembres  = personnes.length;
         this.totalUnions   = unions.length;
         this.toutes        = personnes;
-        const annees = personnes.map(p => extractAnnee(p.dateNaissance)).filter((a): a is number => a !== null);
-        if (annees.length > 0) {
-          const spread = Math.max(...annees) - Math.min(...annees);
-          this.totalGenerations = Math.max(1, Math.round(spread / 25));
-        }
+        this.totalGenerations = compterGenerations(personnes, unions);
         this.recentPersonnes = [...personnes]
           .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
           .slice(0, 6);
